@@ -123,6 +123,15 @@ for code, ex in EXAMS:
             t = uniq(f"Label the image ({lec}, image {k}): name each numbered label ({n}).")
             FC.append([sec, t, "See the labeled image.", [], ""]); CQIMG[t] = key + "q"; CAIMG[t] = key + "a"
             IMGS[key + "q"] = f"{IMG}/{key}q.jpg"; IMGS[key + "a"] = f"{IMG}/{key}a.jpg"
+    rp = os.path.join(SPECS, "repeats.json")  # hand-reviewed items whose fact another item already tests
+    if not ex and os.path.exists(rp):
+        R = json.load(open(rp)); rq = {tuple(x) for x in R["QS"]}; rf = {tuple(x) for x in R["FC"]}
+        QS[:] = [x for x in QS if (x[0], x[1]) not in rq]; FC[:] = [x for x in FC if (x[0], x[1], x[2]) not in rf]
+        for m, L in ((QIMG, QS), (AIMG, QS), (CQIMG, FC), (CAIMG, FC)):
+            keep = {x[1] for x in L}
+            for t in [t for t in m if t not in keep]: del m[t]
+        used = set(QIMG.values()) | set(AIMG.values()) | set(CQIMG.values()) | set(CAIMG.values())
+        for k in [k for k in IMGS if k not in used]: del IMGS[k]
     secs = [t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
