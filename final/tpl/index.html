@@ -1266,7 +1266,7 @@ function closeDialog() { const d = $("missedDlg"); if (d) d.remove(); }
 // Matching question: a dropdown per row, then Check.
 const rowOrder = {};
 function renderTri(c, q, store, box) {
-  const T = TRIQ[q.text], keys = T.photos || [], P = !!T.photos, TX = !!T.third, PL = TX ? "" : "Photo ", CA = T.cause, causes = CA ? (qOrder[q.id + "~c"] ||= shuf([...new Set(CA)])) : [], LC = x => ["I", "II", "III", "IV", "V", "VI"][causes.indexOf(x)], descs = qOrder[q.id] ||= shuf([...new Set(q.match.map(m => m[1]))]), pics = qOrder[q.id + "~p"] ||= shuf(keys.slice());
+  const T = TRIQ[q.text], keys = T.photos || [], P = !!T.photos, TX = !!T.third, PL = TX ? "" : "Photo ", CA = T.cause, causes = CA ? (qOrder[q.id + "~c"] ||= shuf([...new Set(CA)])) : [], LC = x => ["I", "II", "III", "IV", "V", "VI"][causes.indexOf(x)], descs = qOrder[q.id] ||= shuf([...new Set(q.match.map(m => m[1]))]), pics = qOrder[q.id + "~p"] ||= shuf([...new Set(keys)]);
   const rows = rowOrder[q.id] ||= shuf(q.match.map((_, i) => i));
   const done = q.id in store, picked = done ? store[q.id].split(" | ").map(v => { const a = v.split(" @ "); return CA ? [a[1], a[2], a[0]] : a; }) : [];
   const LD = d => "ABCDEFGH"[descs.indexOf(d)], LP = k => String(pics.indexOf(k) + 1);
