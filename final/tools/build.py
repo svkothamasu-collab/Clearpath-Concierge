@@ -8,7 +8,14 @@ S = runpy.run_path(spec_path)
 for v in S.get("TRIQ", {}).values():
     if "third" in v: v["photos"] = v["third"]
 J = lambda v: json.dumps(v, ensure_ascii=False)
-def enc(p):
+EXT = bool(os.environ.get("EXT"))
+def enc(p, key=None):
+    if EXT:
+        os.makedirs(f"{out}/img", exist_ok=True); im = Image.open(p).convert("RGB")
+        if im.width > 1200: im = im.resize((1200, round(im.height * 1200 / im.width)))
+        im.save(f"{out}/img/{key}.jpg", "JPEG", quality=80); return f"img/{key}.jpg"
+    return enc_inline(p)
+def enc_inline(p):
     im = Image.open(p); im = im.convert("RGB") if im.mode not in ("RGB",) else im
     if im.width > 1400: im = im.resize((1400, round(im.height * 1400 / im.width)))
     b = io.BytesIO(); im.save(b, "JPEG", quality=82); return "data:image/jpeg;base64," + base64.b64encode(b.getvalue()).decode()
@@ -25,7 +32,7 @@ def common(s, qs, imgs, label, secs):
     s = qsraw(s, qs)
     s = setline(s, "SECTIONS", J(secs))
     s = setline(s, "IMGS", J(imgs))
-    s = setline(s, "DISEASES", J(S.get("DISEASES", [])))
+    s = setline(s, "DISEASES", J(S.get("DISEASES") or ["no-disease-highlight-placeholder"]))
     s = setline(s, "AREA", J({x: S.get("AREA", {}).get(x, x) for x in secs}))
     s = s.replace("const solo = SECTIONS.slice(0, 5)", f"const solo = SECTIONS.slice(0, {S.get('SOLO', 0)})")
     s = s.replace("neu5j", S["KEY"])
@@ -40,13 +47,13 @@ used = lambda maps, extra=(): {k for m in maps for k in m.values()} | set(extra)
 IM = S.get("IMGS", {})
 # quiz
 qk = used([S.get("QIMG", {}), S.get("AIMG", {})])
-s = common(open(os.path.join(os.path.dirname(__file__), "../tpl/index.html")).read(), QS, {k: enc(IM[k]) for k in qk}, "Quiz", S["SECTIONS"])
+s = common(open(os.path.join(os.path.dirname(__file__), "../tpl/index.html")).read(), QS, {k: enc(IM[k], k) for k in qk}, "Quiz", S["SECTIONS"])
 for n in ("PAIRQ", "ONECOL"): s = setline(s, n, f"new Set({J(S.get(n, []))})")
 for n, d in (("SPLIT_EXTRA", []), ("TWO_COL", []), ("EXTRA", {}), ("TABLEQ", {}), ("QIMG", {}), ("AIMG", {}), ("TRIQ", {})): s = setline(s, n, J(S.get(n, d)))
 open(f"{out}/index.html", "w").write(s)
 # flashcards
 ck = used([S.get("CQIMG", {}), S.get("CAIMG", {})])
-c = common(open(os.path.join(os.path.dirname(__file__), "../tpl/cards.html")).read(), FC, {k: enc(IM[k]) for k in ck}, "Flashcards", S.get("CSECTIONS") or list(dict.fromkeys(x[0] for x in FC)))
+c = common(open(os.path.join(os.path.dirname(__file__), "../tpl/cards.html")).read(), FC, {k: enc(IM[k], k) for k in ck}, "Flashcards", S.get("CSECTIONS") or list(dict.fromkeys(x[0] for x in FC)))
 c = setline(c, "QIMG", J(S.get("CQIMG", {}))); c = setline(c, "AIMG", J(S.get("CAIMG", {})))
 open(f"{out}/cards.html", "w").write(c)
 print(out, len(QS), "questions,", len(FC), "flashcards,", len(qk), "+", len(ck), "images,", os.path.getsize(f"{out}/index.html") // 1024, "/", os.path.getsize(f"{out}/cards.html") // 1024, "KB")

@@ -1,0 +1,114 @@
+"""Turn the Neurology Final Sort into quiz + flashcard specs, one per exam, keeping each card's own wording.
+Practice-question cards -> quiz questions; flashcard cards -> flashcards; duplicates skipped.
+usage: python3 tools/gen_sort.py <sorted.json> <notes.json> <media dir> <img out dir> <specs dir>"""
+import sys, json, re, random, collections, os, html
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from io_masks_lib import groups, masked
+from PIL import Image
+SORTED, NOTES, MEDIA, IMG, SPECS = sys.argv[1:6]
+random.seed(7)
+rows = json.load(open(SORTED))
+EXAMS = [("e12", "Exams 1 & 2"), ("e3", "Exam 3"), ("e4", "Exam 4"), ("e5", "Exam 5")]
+CZ = re.compile(r"\{\{c(\d+)::(.*?)(?:::([^}]*?))?\}\}")
+def tidy(s):
+    s = s.replace(" ; ", "\n").replace(";\n", "\n").strip(" ;\n")
+    return re.sub(r"\n{2,}", "\n", re.sub(r"[ \t]+", " ", s)).strip()
+def imgs(s): return re.findall(r"\[IMG ([^\]]+)\]", s)
+def noimg(s): return re.sub(r"\s*\[IMG [^\]]+\]\s*", " ", s)
+def blanks(t): return [(m.group(2).strip(" ;"), (m.group(3) or "").strip()) for m in CZ.finditer(t)]
+def blanked(t, numbered=False):
+    k = [0]
+    def r(m):
+        k[0] += 1; h = (m.group(3) or "").strip()
+        return ("(" + str(k[0]) + ") " if numbered else "") + "_____" + (f" ({h})" if h else "")
+    return CZ.sub(r, t)
+def filled(t): return CZ.sub(lambda m: m.group(2), t)
+def ansfmt(a): return tidy(a)
+def enc_key(name):
+    k = "m" + re.sub(r"[^A-Za-z0-9]", "", name)[:24]
+    return k
+for code, ex in EXAMS:
+    R = [r for r in rows if r["deck"].startswith(ex + " /") and not r.get("dup_of")]
+    decks = list(dict.fromkeys(r["deck"] for r in sorted(R, key=lambda r: r["deck"])))
+    stems = {}
+    toks = lambda t: set(w for w in re.findall(r"[a-z]{3,}", noimg(t).lower()))
+    pool = collections.defaultdict(list)   # single-blank answers per deck, for wrong choices
+    for r in R:
+        b = blanks(r["text"].split("||")[0])
+        if len({x[0].lower() for x in b}) == 1: pool[r["deck"]].append(ansfmt(b[0][0])); stems[ansfmt(b[0][0])] = toks(blanked(r["text"].split("||")[0]))
+        elif not b and "||" in r["text"] and noimg(r["text"].split("||")[1]).strip():
+            x = ansfmt(noimg(r["text"].split("||")[1])); pool[r["deck"]].append(x); stems[x] = toks(r["text"].split("||")[0])
+    allpool = [x for v in pool.values() for x in v]
+    QS, FC, QIMG, AIMG, CQIMG, CAIMG, IMGS = [], [], {}, {}, {}, {}, {}
+    seen = set()
+    def uniq(t):
+        u, k = t, 2
+        while u in seen: u = f"{t} (card {k})"; k += 1
+        seen.add(u); return u
+    def addimg(name):
+        p = os.path.join(MEDIA, name)
+        if not os.path.exists(p) or name.endswith(".svg"): return None
+        k = enc_key(name); IMGS[k] = p; return k
+    def wrongs(ans, deck, stem):
+        isnum = bool(re.search(r"\d", ans)); nw = len(ans.split())
+        cand = [x for x in dict.fromkeys(pool[deck] + allpool) if x.lower() != ans.lower() and x.lower() not in stem.lower() and len(x) < 160]
+        same = [x for x in cand if x in pool[deck]]
+        last = ans.lower().split()[-1] if ans.split() else ""
+        bad = lambda x: bool(re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower())) or len(x) < 2
+        cand = [x for x in cand if not bad(x)]
+        st = toks(stem)
+        def sib(x):
+            o = stems.get(x); return -round(len(st & o) / max(1, len(st | o)), 1) if o else 0
+        def score(x):
+            return (sib(x), 0 if x in same else 1,
+                    0 if (x.split() and x.lower().split()[-1] == last) else 1,
+                    0 if x[:1].isupper() == ans[:1].isupper() else 1,
+                    0 if bool(re.search(r"\d", x)) == isnum else 1,
+                    min(3, abs(len(x.split()) - nw)), random.random())
+        return sorted(cand, key=score)[:3]
+    for r in sorted(R, key=lambda r: decks.index(r["deck"])):
+        sec = r["deck"].split(" / ", 1)[1]
+        front, _, back = r["text"].partition("||")
+        qi, ai = imgs(front), imgs(back)
+        extra = tidy(noimg(back))
+        b = blanks(front)
+        src = f"Source: your {sec} card ({ex})."
+        if r["mode"] == "PQ" and (b or extra):
+            answers = list(dict.fromkeys(x[0] for x in b))
+            if not b:   # basic card: front is the question, back is the answer
+                stem, ans, why = tidy(noimg(front)), extra, src
+                w = wrongs(ans, r["deck"], stem); t = uniq(stem or "Identify this image."); QS.append([sec, t, ans, w, why])
+            elif len(answers) == 1:
+                a = ansfmt(answers[0]); stem = tidy(noimg(blanked(front)))
+                tf = a.upper() in ("TRUE", "FALSE")
+                w = [("FALSE" if a.upper() == "TRUE" else "TRUE")] if tf else wrongs(a, r["deck"], stem)
+                t = uniq(stem); QS.append([sec, t, a, w, ((extra + "\n") if extra else "") + src])
+            else:
+                stem = tidy(noimg(blanked(front, True))); t = uniq("Complete the card (fill in the blanks): " + stem)
+                rws = [[f"Blank {i+1}", ansfmt(x[0])] for i, x in enumerate(b)]
+                QS.append([sec, t, " | ".join(x[1] for x in rws), [], ((extra + "\n") if extra else "") + src, False, rws])
+            if qi and (k := addimg(qi[0])): QIMG[t] = k
+            if ai and (k := addimg(ai[0])): AIMG[t] = k
+            elif len(qi) > 1 and (k := addimg(qi[1])): AIMG[t] = k
+        else:
+            if b: fr, bk = tidy(noimg(blanked(front))), tidy(noimg(filled(front))) + (("\n\n" + extra) if extra else "")
+            else: fr, bk = tidy(noimg(front)), extra or "(No answer on this card.)"
+            t = uniq(fr or "Image card"); FC.append([sec, t, bk, [], ""])
+            if qi and (k := addimg(qi[0])): CQIMG[t] = k
+            if ai and (k := addimg(ai[0])): CAIMG[t] = k
+    # labeled images (image occlusion) -> flashcards
+    os.makedirs(IMG, exist_ok=True)
+    for d in decks + [x for x in sorted({n["deck"] for n in json.load(open(NOTES)) if n["type"] == "Image Occlusion Enhanced" and n["deck"].startswith(ex + " /")}) if x not in decks]:
+        sec = d.split(" / ", 1)[1]
+        for k, (img, o) in enumerate(groups(d).items(), 1):
+            key = enc_key(img); n = masked(img, o, f"{IMG}/{key}q.jpg")
+            Image.open(os.path.join(MEDIA, img)).convert("RGB").save(f"{IMG}/{key}a.jpg", quality=85)
+            t = uniq(f"Label the image ({sec}, image {k}): name each numbered label ({n}).")
+            FC.append([sec, t, "See the labeled image.", [], ""]); CQIMG[t] = key + "q"; CAIMG[t] = key + "a"
+            IMGS[key + "q"] = f"{IMG}/{key}q.jpg"; IMGS[key + "a"] = f"{IMG}/{key}a.jpg"
+            if sec not in decks: decks.append(r"" + d)
+    secs = list(dict.fromkeys([d.split(" / ", 1)[1] for d in decks]))
+    spec = dict(TITLE=f"Neurology Final · {ex}", KICKER=f"Neurology · Final · {ex} · from the Final Sort", H1=f"{ex}: final review", KEY="nfs" + code,
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS)
+    open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
+    print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
