@@ -132,6 +132,15 @@ for code, ex in EXAMS:
             for t in [t for t in m if t not in keep]: del m[t]
         used = set(QIMG.values()) | set(AIMG.values()) | set(CQIMG.values()) | set(CAIMG.values())
         for k in [k for k in IMGS if k not in used]: del IMGS[k]
+    sr = os.path.join(SPECS, "stroke_rules.json")   # stroke vignettes replaced by the rules they test
+    if not ex and os.path.exists(sr):
+        SR = json.load(open(sr)); sec0 = "Hemispheres, blood supply & strokes"
+        pos = next(i for i, q in enumerate(QS) if q[1].startswith(SR["replace_from"]))
+        drop = [q for q in QS if q[0] == sec0 and len(q) < 6 and any(q[1].startswith(x) for x in SR["remove_prefixes"])]
+        assert len(drop) == len(SR["remove_prefixes"]), len(drop)
+        for q in drop: QIMG.pop(q[1], None); AIMG.pop(q[1], None)
+        new = [[sec0, t, a, w, why] for t, a, w, why in SR["QS"]]
+        QS[:] = [q for q in QS[:pos] if q not in drop] + new + [q for q in QS[pos:] if q not in drop]
     if not ex:   # no dropdowns: each blank of a multi-blank card becomes its own question, "Part k of N", in card order
         OPP = [("ipsilateral", "contralateral", "bilateral"), ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),
                ("upper", "lower"), ("higher", "lower"), ("anterior", "posterior"), ("medial", "lateral"), ("left", "right"), ("excitatory", "inhibitory"),

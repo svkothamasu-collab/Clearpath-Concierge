@@ -1,0 +1,117 @@
+{
+ "replace_from": "R face and arm weakness\nBroca's or Wernicke's aphasia",
+ "remove_prefixes": [
+  "R face and arm weakness\n",
+  "R pure motor hemiparesis\n",
+  "R hemiplegia\nR hemianesthesia",
+  "L face and arm weakness\n",
+  "L pure motor hemiparesis\n",
+  "L hemiplegia\nL hemianesthesia",
+  "R leg weakness\nR leg sensory loss",
+  "L leg weakness\nL leg sensory loss",
+  "R homonymous hemianopia\nAlexia without agraphia",
+  "L homonymous hemianopia\nL hemisensory loss"
+ ],
+ "QS": [
+  [
+   "Rule (side): aphasia in a stroke patient means the stroke is in the _____ hemisphere",
+   "left",
+   [
+    "right",
+    "either",
+    "both"
+   ],
+   "Aphasia = left hemisphere (language side).\nSource: your MCA/ACA/PCA infarct cards (Exams 1 & 2) and In-class Practice Quiz card (\"when you see aphasia think left\")."
+  ],
+  [
+   "Rule (side): the weakness and sensory loss from a hemisphere stroke appear on the _____ side of the body",
+   "opposite (contralateral)",
+   [
+    "same (ipsilateral)",
+    "both sides",
+    "dominant-hand"
+   ],
+   "Left stroke → right-sided deficits; right stroke → left-sided deficits.\nSource: your MCA/ACA/PCA infarct cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (artery): face and arm weakness greater than leg weakness points to the _____",
+   "MCA",
+   [
+    "ACA",
+    "PCA",
+    "Anterior choroidal artery (AChA)"
+   ],
+   "Face + arm weakness (more than leg) = MCA.\nSource: your MCA infarct cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (artery): leg weakness with a grasp reflex and behavioral changes points to the _____",
+   "ACA",
+   [
+    "MCA",
+    "PCA",
+    "Anterior choroidal artery (AChA)"
+   ],
+   "Leg weakness + grasp reflex + behavioral changes = ACA.\nSource: your ACA cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (artery): homonymous hemianopia with alexia without agraphia points to the _____",
+   "left PCA",
+   [
+    "left MCA",
+    "left ACA",
+    "right PCA"
+   ],
+   "Vision + alexia = PCA; alexia means the dominant (left) side. Alexia WITHOUT agraphia: can't read but can still write.\nSource: your Left PCA infarct card (Exams 1 & 2) and \"Alexia is due to lesions of dominant occipital cortex\" (Exam 5)."
+  ],
+  [
+   "Rule (transcortical): a stroke with transcortical aphasia points to the _____",
+   "ACA",
+   [
+    "MCA stem",
+    "deep MCA",
+    "PCA"
+   ],
+   "Transcortical aphasia (repetition kept) = ACA, from watershed infarcts at the ACA-MCA border.\nSource: your Left ACA card (Exams 1 & 2) and transcortical aphasia cards (Exam 5)."
+  ],
+  [
+   "Rule (MCA subtype): pure motor hemiparesis only, with no sensory, visual or language loss, is an _____",
+   "MCA deep infarct",
+   [
+    "MCA stem infarct",
+    "MCA infarct",
+    "ACA infarct"
+   ],
+   "Deep = pure motor only (larger deep infarcts can add aphasia or neglect).\nSource: your MCA deep infarct cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (MCA subtype): face and arm weakness and sensory loss, a visual field deficit, and Broca's OR Wernicke's aphasia (not global) is an _____",
+   "MCA infarct",
+   [
+    "MCA deep infarct",
+    "MCA stem infarct",
+    "ACA infarct"
+   ],
+   "MCA infarct = face + arm + one aphasia type (Broca's or Wernicke's) or neglect.\nSource: your MCA infarct cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (MCA subtype): hemiplegia + hemianesthesia + homonymous hemianopia (the whole side) with global aphasia or profound neglect is an _____",
+   "MCA stem infarct",
+   [
+    "MCA deep infarct",
+    "MCA infarct",
+    "ACA infarct"
+   ],
+   "Stem = the three \"hemi-\" words + global aphasia or profound neglect.\nSource: your MCA stem infarct cards (Exams 1 & 2)."
+  ],
+  [
+   "Rule (gaze): in an MCA stroke, the eyes deviate _____",
+   "toward the side of the stroke",
+   [
+    "away from the side of the stroke",
+    "upward",
+    "they do not deviate"
+   ],
+   "Left MCA stroke → left gaze preference; right MCA stroke → right gaze preference.\nSource: your MCA infarct cards (Exams 1 & 2) and Left MCA Infarct card (Exam 5)."
+  ]
+ ]
+}
