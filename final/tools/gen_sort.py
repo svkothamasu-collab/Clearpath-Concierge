@@ -173,6 +173,12 @@ for code, ex in EXAMS:
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
             QIMG.pop(t, None); AIMG.pop(t, None)
         QS[:] = out
+    if not ex:   # answer-side images added on request
+        ADD = {"Lesion of the occipital lobe creates": ("mvisualfieldmap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "visual_field_map.png"),
+               "Your cards: optic tract lesion → contralateral homonymous hemianopsia; occipital lobe lesion → the same WITH macular sparing (center kept).\nMap: right-sided lesions, black = vision lost.")}
+        for q in QS:
+            if q[1] in ADD:
+                k, path, note = ADD[q[1]]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
