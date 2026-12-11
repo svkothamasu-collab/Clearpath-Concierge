@@ -71,7 +71,7 @@ for code, ex in EXAMS:
         cand = [x for x in dict.fromkeys(pool[deck] + allpool) if x.lower() != ans.lower() and x.lower() not in stem.lower() and len(x) < 160]
         same = [x for x in cand if x in pool[deck]]
         last = ans.lower().split()[-1] if ans.split() else ""
-        bad = lambda x: bool(re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower())) or len(x) < 2
+        bad = lambda x: bool(re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower())) or len(x) < 2 or "{{" in x or "\n" in x
         cand = [x for x in cand if not bad(x)]
         st = toks(stem)
         def sib(x):
@@ -132,7 +132,48 @@ for code, ex in EXAMS:
             for t in [t for t in m if t not in keep]: del m[t]
         used = set(QIMG.values()) | set(AIMG.values()) | set(CQIMG.values()) | set(CAIMG.values())
         for k in [k for k in IMGS if k not in used]: del IMGS[k]
-    secs = [t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
+    if not ex:   # no dropdowns: each blank of a multi-blank card becomes its own question, "Part k of N", in card order
+        OPP = [("ipsilateral", "contralateral", "bilateral"), ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),
+               ("upper", "lower"), ("higher", "lower"), ("anterior", "posterior"), ("medial", "lateral"), ("left", "right"), ("excitatory", "inhibitory"),
+               ("hyper", "hypo"), ("superior", "inferior"), ("dorsal", "ventral"), ("afferent", "efferent"), ("motor", "sensory"), ("white", "gray"),
+               ("central", "peripheral"), ("more", "less"), ("agonist", "antagonist"), ("acute", "chronic"), ("positive", "negative"), ("presynaptic", "postsynaptic"),
+               ("internally", "externally"), ("flexion", "extension"), ("abduction", "adduction"), ("proximal", "distal"), ("smaller", "larger"), ("faster", "slower"), ("early", "late")]
+        bpool = collections.defaultdict(list)
+        for q in QS:
+            if len(q) > 6: bpool[q[0]] += [x[1] for x in q[6]]
+        for d, v in pool.items(): bpool[TOPIC[d.split(" / ", 1)[1]]] += v
+        allb = list(dict.fromkeys(x for v in bpool.values() for x in v))
+        YN = {"true", "false", "yes"}
+        def shape(x): return (bool(re.search(r"\d", x)), len(x.split()), x[:1].isupper())
+        def dwrong(a, sec, card, own):
+            al = a.lower(); opp = []
+            for g in OPP:
+                if al in g: opp += [x if a[:1].islower() else x.capitalize() for x in g if x != al]
+            na, wa, ca = shape(a)
+            cand = [x for x in dict.fromkeys(bpool[sec] + allb) if x.lower() not in own and x.lower() not in card.lower() and len(x) < 120
+                    and (x.lower() in YN) == (al in YN) and not re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower()) and len(x) > 1 and x.lower() != "no" and "{{" not in x and "\n" not in x]
+            def score(x):
+                n, w, c = shape(x)
+                return (n != na, min(4, abs(w - wa)), min(5, abs(len(x) - len(a)) // 5), x not in bpool[sec], c != ca, random.random())
+            res = []
+            for x in [y for y in opp if y.lower() not in own] + sorted(cand, key=score):
+                if x.lower() != al and x.lower() not in {y.lower() for y in res}: res.append(x)
+                if len(res) == 3: break
+            return res
+        out = []
+        for q in QS:
+            if len(q) < 7: out.append(q); continue
+            sec, t, _, _, why, _, rws = q
+            card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
+            src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
+            for i, (_, a) in enumerate(rws, 1):
+                nt = uniq(f"Part {i} of {n} · Fill in blank ({i}):\n{card}")
+                out.append([sec, nt, a, dwrong(a, sec, card, own), ((extra + "\n") if extra and i == n else "") + src])
+                if t in QIMG: QIMG[nt] = QIMG[t]
+                if t in AIMG and i == n: AIMG[nt] = AIMG[t]
+            QIMG.pop(t, None); AIMG.pop(t, None)
+        QS[:] = out
+    secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
                 SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS)
