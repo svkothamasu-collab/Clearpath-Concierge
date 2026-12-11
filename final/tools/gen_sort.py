@@ -139,7 +139,7 @@ for code, ex in EXAMS:
         drop = [q for q in QS if q[0] == sec0 and len(q) < 6 and any(q[1].startswith(x) for x in SR["remove_prefixes"])]
         assert len(drop) == len(SR["remove_prefixes"]), len(drop)
         for q in drop: QIMG.pop(q[1], None); AIMG.pop(q[1], None)
-        new = [[sec0, t, a, w, why] for t, a, w, why in SR["QS"]]
+        new = [[sec0, x[0], x[1], x[2], x[3]] + ([False, x[4]] if len(x) > 4 else []) for x in SR["QS"]]
         QS[:] = [q for q in QS[:pos] if q not in drop] + new + [q for q in QS[pos:] if q not in drop]
     if not ex:   # no dropdowns: each blank of a multi-blank card becomes its own question, "Part k of N", in card order
         OPP = [("ipsilateral", "contralateral", "bilateral"), ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),
@@ -171,7 +171,7 @@ for code, ex in EXAMS:
             return res
         out = []
         for q in QS:
-            if len(q) < 7: out.append(q); continue
+            if len(q) < 7 or q[1].startswith("Rule"): out.append(q); continue
             sec, t, _, _, why, _, rws = q
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
@@ -184,7 +184,9 @@ for code, ex in EXAMS:
         QS[:] = out
     if not ex:   # answer-side images added on request
         ADD = {"Lesion of the occipital lobe creates": ("mvisualfieldmap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "visual_field_map.png"),
-               "Your cards: optic tract lesion → contralateral homonymous hemianopsia; occipital lobe lesion → the same WITH macular sparing (center kept).\nMap: right-sided lesions, black = vision lost.")}
+               "Your cards: optic tract lesion → contralateral homonymous hemianopsia; occipital lobe lesion → the same WITH macular sparing (center kept).\nMap: right-sided lesions, black = vision lost."),
+               "Rule (artery): these findings point to the _____\n1. Homonymous hemianopia\n2. Alexia without agraphia": ("mvisualfieldmap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "visual_field_map.png"),
+               "Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the stroke.\nMap: right-sided lesions, black = vision lost. A left PCA stroke is the mirror image (right homonymous hemianopia).")}
         for q in QS:
             if q[1] in ADD:
                 k, path, note = ADD[q[1]]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]

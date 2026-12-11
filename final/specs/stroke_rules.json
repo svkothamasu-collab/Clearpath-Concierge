@@ -74,34 +74,24 @@
    "Transcortical aphasia (repetition kept) = ACA, from watershed infarcts at the ACA-MCA border.\nSource: your Left ACA card (Exams 1 & 2) and transcortical aphasia cards (Exam 5)."
   ],
   [
-   "Rule (MCA subtype): pure motor hemiparesis only, with no sensory, visual or language loss, is an _____",
-   "MCA deep infarct",
+   "Rule (MCA subtype): match each set of findings to its MCA subtype",
+   "MCA deep infarct | MCA infarct | MCA stem infarct",
+   [],
+   "Deep = pure motor only (larger deep infarcts can add aphasia or neglect).\nMCA infarct = face + arm + one aphasia type (Broca's or Wernicke's) or neglect.\nStem = the three \"hemi-\" words + global aphasia or profound neglect.\nSource: your MCA infarct, MCA deep infarct and MCA stem infarct cards (Exams 1 & 2).",
    [
-    "MCA stem infarct",
-    "MCA infarct",
-    "ACA infarct"
-   ],
-   "Deep = pure motor only (larger deep infarcts can add aphasia or neglect).\nSource: your MCA deep infarct cards (Exams 1 & 2)."
-  ],
-  [
-   "Rule (MCA subtype): these findings mean an _____\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field deficit\n4. Broca's OR Wernicke's aphasia (not global)",
-   "MCA infarct",
-   [
-    "MCA deep infarct",
-    "MCA stem infarct",
-    "ACA infarct"
-   ],
-   "MCA infarct = face + arm + one aphasia type (Broca's or Wernicke's) or neglect.\nSource: your MCA infarct cards (Exams 1 & 2)."
-  ],
-  [
-   "Rule (MCA subtype): these findings mean an _____\n1. Hemiplegia\n2. Hemianesthesia\n3. Homonymous hemianopia\n4. Global aphasia or profound neglect",
-   "MCA stem infarct",
-   [
-    "MCA deep infarct",
-    "MCA infarct",
-    "ACA infarct"
-   ],
-   "Stem = the three \"hemi-\" words + global aphasia or profound neglect.\nSource: your MCA stem infarct cards (Exams 1 & 2)."
+    [
+     "Pure motor hemiparesis only (no sensory, visual or language loss)",
+     "MCA deep infarct"
+    ],
+    [
+     "Face and arm weakness + face and arm sensory loss + visual field deficit + Broca's OR Wernicke's aphasia",
+     "MCA infarct"
+    ],
+    [
+     "Hemiplegia + hemianesthesia + homonymous hemianopia + global aphasia or profound neglect",
+     "MCA stem infarct"
+    ]
+   ]
   ],
   [
    "Rule (gaze): in an MCA stroke, the eyes deviate _____",
