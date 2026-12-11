@@ -167,7 +167,7 @@ for code, ex in EXAMS:
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
             for i, (_, a) in enumerate(rws, 1):
-                nt = uniq(f"Part {i} of {n} · Fill in blank ({i}):\n{card}")
+                nt = uniq(f"Part {i} of {n}:\n{card}")
                 out.append([sec, nt, a, dwrong(a, sec, card, own), ((extra + "\n") if extra and i == n else "") + src])
                 if t in QIMG: QIMG[nt] = QIMG[t]
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
