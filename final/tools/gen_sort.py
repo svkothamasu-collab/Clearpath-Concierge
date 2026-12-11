@@ -187,6 +187,10 @@ for code, ex in EXAMS:
                "Your cards: optic tract lesion → contralateral homonymous hemianopsia; occipital lobe lesion → the same WITH macular sparing (center kept).\nMap: right-sided lesions, black = vision lost."),
                "Rule (artery): these findings point to the _____\n1. Homonymous hemianopia\n2. Alexia without agraphia": ("mvisualfieldmap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "visual_field_map.png"),
                "Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the stroke.\nMap: right-sided lesions, black = vision lost. A left PCA stroke is the mirror image (right homonymous hemianopia).")}
+        MAPNOTE = "Map: right-sided lesions, black = vision lost. Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the lesion."
+        for t in ["Lesion of the optic nerve creates", "Lesion of the lateral portion of the optic chiasm creates", "Rule (MCA subtype): match each set of findings to its MCA subtype",
+                  "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion", "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion (card 2)"]:
+            ADD[t] = ("mvisualfieldmap", ADD["Lesion of the occipital lobe creates"][1], MAPNOTE)
         for q in QS:
             if q[1] in ADD:
                 k, path, note = ADD[q[1]]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]
