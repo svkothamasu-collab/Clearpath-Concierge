@@ -74,17 +74,17 @@
    "Transcortical aphasia (repetition kept) = ACA, from watershed infarcts at the ACA-MCA border.\nSource: your Left ACA card (Exams 1 & 2) and transcortical aphasia cards (Exam 5)."
   ],
   [
-   "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss",
+   "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss\n4. Neglect",
    "MCA deep infarct | MCA infarct | MCA stem infarct",
    [],
-   "Shared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss (MCA infarct: \"visual field deficit\"; stem: \"homonymous hemianopia\")\n\nDistinct — MCA infarct (only PART of the side):\n1. Only face and arm (leg mild)\n2. ONE aphasia type: Broca's OR Wernicke's (or neglect, not profound)\n\nDistinct — MCA stem infarct (the WHOLE side):\n1. Hemiplegia (paralysis of the whole side)\n2. Hemianesthesia (sensory loss of the whole side)\n3. GLOBAL aphasia or PROFOUND neglect\n\nDistinct — MCA deep infarct: pure motor only (larger deep infarcts can add aphasia or neglect).\nSource: your MCA infarct, MCA stem infarct and MCA deep infarct cards (Exams 1 & 2).",
+   "Shared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss (MCA infarct: \"visual field deficit\"; stem: \"homonymous hemianopia\")\n4. Neglect (MCA infarct: \"hemineglect\"; stem: \"profound hemineglect\")\n\nDistinct — MCA infarct:\n1. ONE aphasia type: Broca's OR Wernicke's\n\nDistinct — MCA stem infarct (the WHOLE side):\n1. Hemiplegia (paralysis of the whole side)\n2. Hemianesthesia (sensory loss of the whole side)\n3. GLOBAL aphasia or PROFOUND neglect\n\nDistinct — MCA deep infarct:\n1. Pure motor hemiparesis\n\nSource: your MCA infarct, MCA stem infarct and MCA deep infarct cards (Exams 1 & 2).",
    [
     [
-     "Distinct symptoms:\n1. Pure motor hemiparesis only\n2. No sensory or visual loss",
+     "Distinct symptoms:\n1. Pure motor hemiparesis",
      "MCA deep infarct"
     ],
     [
-     "Distinct symptoms:\n1. Only face and arm (leg mild)\n2. Broca's OR Wernicke's aphasia (or neglect)",
+     "Distinct symptoms:\n1. Broca's OR Wernicke's aphasia",
      "MCA infarct"
     ],
     [
