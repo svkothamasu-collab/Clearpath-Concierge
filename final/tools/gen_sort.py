@@ -9,6 +9,22 @@ SORTED, NOTES, MEDIA, IMG, SPECS = sys.argv[1:6]
 random.seed(7)
 rows = json.load(open(SORTED))
 EXAMS = [("e12", "Exams 1 & 2"), ("e3", "Exam 3"), ("e4", "Exam 4"), ("e5", "Exam 5")]
+TOPICS = [("Hemispheres, blood supply & strokes", ["Cerebral Hemispheres & Vascular Supply", "Strokes", "Cortical Syndromes"]),
+  ("Brain environs & imaging", ["Brain Environs", "Intro to Neuroradiology"]),
+  ("Brainstem & cranial nerves", ["Brainstem, CNs, & Spine", "Cranial Neuropathies", "Brainstem Syndromes"]),
+  ("Spinal cord & roots", ["Spine Motor & Sensory", "Spinal Cord Syndromes", "Spinal Root Syndromes"]),
+  ("Cerebellum & tremor", ["Cerebellum", "Cerebellar Disorders"]),
+  ("Basal ganglia & movement disorders", ["Basal Ganglia & Ear", "Movement Disorders"]),
+  ("Neurotransmitters & histology", ["Brain NTs part 1", "Brain NTs part 2", "Brain NTs part 3", "Brain NTs part 4", "Brain NTs part 5", "Brain NTs part 6", "CNS Histology"]),
+  ("Limbic system, dementia & delirium", ["Limbic System", "Dementia/Delirium"]),
+  ("Neuro exam, coma & seizures", ["The Neurological Exam", "Stupor & Coma", "Seizures and Epilepsy"]),
+  ("Nerves, tumors & neurosurgery", ["Peripheral Nerves", "Brain Tumors", "Neurosurgery"]),
+  ("Visual system & neuro-ophthalmology", ["Visual System", "Neuro-ophthalmology"]),
+  ("Hypothalamus, headaches & neuroimmunology", ["Hypothalamus & Pituitary Disease", "Headaches", "Neuroimmunology"])]
+EXCLUDE = {"CT & MRI Images", "Workbook", "In-class Practice Quiz"}
+LEC = [l for _, ls in TOPICS for l in ls]
+TOPIC = {l: t for t, ls in TOPICS for l in ls}
+if os.environ.get("MERGED"): EXAMS = [("all", "")]
 CZ = re.compile(r"\{\{c(\d+)::(.*?)(?:::([^}]*?))?\}\}")
 def tidy(s):
     s = s.replace(" ; ", "\n").replace(";\n", "\n").strip(" ;\n")
@@ -28,8 +44,9 @@ def enc_key(name):
     k = "m" + re.sub(r"[^A-Za-z0-9]", "", name)[:24]
     return k
 for code, ex in EXAMS:
-    R = [r for r in rows if r["deck"].startswith(ex + " /") and not r.get("dup_of")]
-    decks = list(dict.fromkeys(r["deck"] for r in sorted(R, key=lambda r: r["deck"])))
+    R = [r for r in rows if r["deck"].startswith(ex) and not r.get("dup_of") and r["deck"].split(" / ", 1)[1] not in EXCLUDE]
+    R.sort(key=lambda r: LEC.index(r["deck"].split(" / ", 1)[1]))
+    decks = list(dict.fromkeys(r["deck"] for r in R))
     stems = {}
     toks = lambda t: set(w for w in re.findall(r"[a-z]{3,}", noimg(t).lower()))
     pool = collections.defaultdict(list)   # single-blank answers per deck, for wrong choices
@@ -67,12 +84,12 @@ for code, ex in EXAMS:
                     min(3, abs(len(x.split()) - nw)), random.random())
         return sorted(cand, key=score)[:3]
     for r in sorted(R, key=lambda r: decks.index(r["deck"])):
-        sec = r["deck"].split(" / ", 1)[1]
+        lec = r["deck"].split(" / ", 1)[1]; sec = TOPIC[lec]
         front, _, back = r["text"].partition("||")
         qi, ai = imgs(front), imgs(back)
         extra = tidy(noimg(back))
         b = blanks(front)
-        src = f"Source: your {sec} card ({ex})."
+        src = f"Source: your {lec} card ({r['deck'].split(' / ')[0]})."
         if r["mode"] == "PQ" and (b or extra):
             answers = list(dict.fromkeys(x[0] for x in b))
             if not b:   # basic card: front is the question, back is the answer
@@ -98,17 +115,17 @@ for code, ex in EXAMS:
             if ai and (k := addimg(ai[0])): CAIMG[t] = k
     # labeled images (image occlusion) -> flashcards
     os.makedirs(IMG, exist_ok=True)
-    for d in decks + [x for x in sorted({n["deck"] for n in json.load(open(NOTES)) if n["type"] == "Image Occlusion Enhanced" and n["deck"].startswith(ex + " /")}) if x not in decks]:
-        sec = d.split(" / ", 1)[1]
+    for d in decks + [x for x in sorted({n["deck"] for n in json.load(open(NOTES)) if n["type"] == "Image Occlusion Enhanced" and n["deck"].startswith(ex)}) if x not in decks and x.split(" / ", 1)[1] not in EXCLUDE]:
+        lec = d.split(" / ", 1)[1]; sec = TOPIC[lec]
         for k, (img, o) in enumerate(groups(d).items(), 1):
             key = enc_key(img); n = masked(img, o, f"{IMG}/{key}q.jpg")
             Image.open(os.path.join(MEDIA, img)).convert("RGB").save(f"{IMG}/{key}a.jpg", quality=85)
-            t = uniq(f"Label the image ({sec}, image {k}): name each numbered label ({n}).")
+            t = uniq(f"Label the image ({lec}, image {k}): name each numbered label ({n}).")
             FC.append([sec, t, "See the labeled image.", [], ""]); CQIMG[t] = key + "q"; CAIMG[t] = key + "a"
             IMGS[key + "q"] = f"{IMG}/{key}q.jpg"; IMGS[key + "a"] = f"{IMG}/{key}a.jpg"
-            if sec not in decks: decks.append(r"" + d)
-    secs = list(dict.fromkeys([d.split(" / ", 1)[1] for d in decks]))
-    spec = dict(TITLE=f"Neurology Final · {ex}", KICKER=f"Neurology · Final · {ex} · from the Final Sort", H1=f"{ex}: final review", KEY="nfs" + code,
+    secs = [t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
+    QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
+    spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
                 SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS)
     open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
