@@ -1,0 +1,1602 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Neurology Exam 5 · Movement Disorders Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one game column. A header with mode tabs, a level strip, the cascade board (slots joined by arrows), a tile tray, and a notes panel that fills in as you build. Each pathway has its own color. */
+:root {
+  --bg: #eef1f6;
+  --surface: #ffffff;
+  --sunk: #e3e8f0;
+  --fg: #16213a;
+  --muted: #5d6882;
+  --line: #cfd6e3;
+  --classical: #4b4fd6;
+  --lectin: #0f8a83;
+  --alt: #b86e0a;
+  --terminal: #c2347a;
+  --ok: #1d8a52;
+  --bad: #d23c3c;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151f; --surface: #1a2030; --sunk: #141a27; --fg: #e8ecf5; --muted: #98a3bd; --line: #2d3549;
+  --classical: #8f93ff; --lectin: #3fcfc4; --alt: #f0a640; --terminal: #ff6fb0; --ok: #4fd18e; --bad: #ff7272; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11151f; --surface: #1a2030; --sunk: #141a27; --fg: #e8ecf5; --muted: #98a3bd; --line: #2d3549;
+  --classical: #8f93ff; --lectin: #3fcfc4; --alt: #f0a640; --terminal: #ff6fb0; --ok: #4fd18e; --bad: #ff7272; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--fg); font: 16px/1.5 var(--body); padding-inline: 16px; padding-block: 0 56px }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px }
+button { font: inherit; color: inherit }
+button:focus-visible { outline: 3px solid var(--classical); outline-offset: 2px }
+
+header { padding-block: 28px 0; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 14px }
+.kicker { font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+h1 { font: 800 clamp(24px, 5vw, 38px)/1.05 var(--display); margin: 6px 0 0; text-wrap: balance; letter-spacing: -.01em }
+h1 em { font-style: normal; color: var(--terminal) }
+.modes { display: flex; gap: 4px; background: var(--sunk); padding: 4px; border-radius: 10px }
+.modes button { border: 0; background: transparent; padding: 8px 14px; border-radius: 7px; cursor: pointer; font-weight: 700 }
+.modes button[aria-selected="true"] { background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.12) }
+
+.levels { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px }
+.lv { flex: none; border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 128px }
+.lv small { font: 500 11px var(--mono); color: var(--muted); letter-spacing: .05em }
+.lv strong { font-size: 14px }
+.lv .stars { font-size: 13px; letter-spacing: 2px; color: var(--line) }
+.lv .stars b { color: var(--alt); font-weight: 400 }
+.lv[aria-current="true"] { border-color: var(--c) }
+
+.stage { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 18px }
+.stage-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: baseline }
+.stage h2 { font: 800 20px var(--display); margin: 0; color: var(--c) }
+.stage .goal { margin: 4px 0 0; color: var(--muted); max-width: 62ch }
+.score { font: 500 13px var(--mono); color: var(--muted); display: flex; gap: 14px; font-variant-numeric: tabular-nums }
+.score b { color: var(--fg) }
+
+.board { overflow-x: auto }
+.flow { display: flex; align-items: stretch; gap: 8px; min-width: 0 }
+.arrow { flex: none; align-self: center; font: 700 18px var(--mono); color: var(--muted) }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.slot { flex: 1 1 0; min-width: 0; min-height: 112px; border: 2px dashed var(--line); background: var(--sunk); border-radius: 10px; padding: 10px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; text-align: left; transition: border-color .15s, background .15s }
+.slot .tag { font: 700 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.slot .txt { font-weight: 700; font-size: 14px; line-height: 1.35 }
+.slot .txt .f { font-family: var(--mono) }
+.slot.target { border-color: var(--c); border-style: solid }
+.slot.filled { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); cursor: default }
+.slot.shake { animation: shake .35s; border-color: var(--bad); border-style: solid }
+@keyframes shake { 20%, 60% { transform: translateX(-5px) } 40%, 80% { transform: translateX(5px) } }
+
+.tray-label { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px }
+.tile { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 14px; text-align: left; max-width: 100%; box-shadow: 0 2px 0 var(--line); transition: transform .1s, border-color .1s }
+.tile:hover { border-color: var(--c) }
+.tile[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); transform: translateY(-2px) }
+.tile .f { font-family: var(--mono) }
+.hint { min-height: 1.5em; margin: 0; font-weight: 700 }
+.hint.good { color: var(--ok) } .hint.bad { color: var(--bad) }
+
+.notes { border-top: 1px solid var(--line); padding-top: 14px }
+.notes h3 { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px }
+.notes ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 70ch }
+.notes li::marker { color: var(--c); font-weight: 700 }
+
+.win { border: 2px solid var(--c); border-radius: 12px; padding: 16px; display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; background: color-mix(in srgb, var(--c) 8%, var(--surface)) }
+.win h3 { margin: 0; font: 800 18px var(--display) }
+.win p { margin: 2px 0 0; color: var(--muted) }
+.btn { border: 2px solid var(--c); background: var(--c); color: var(--surface); border-radius: 9px; padding: 9px 16px; font-weight: 700; cursor: pointer }
+.btn.ghost { background: transparent; color: var(--c) }
+.btns { display: flex; flex-wrap: wrap; gap: 8px }
+
+/* Rapid fire */
+.rf-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font: 500 13px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+.timer { height: 8px; background: var(--sunk); border-radius: 4px; overflow: hidden }
+.timer i { display: block; height: 100%; background: var(--c); width: 100% }
+.rf-q { font: 800 clamp(18px, 3.4vw, 24px)/1.3 var(--display); margin: 0; text-wrap: balance }
+.rf-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.rf-opts button { border: 2px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px; cursor: pointer; font-weight: 700; text-align: left }
+.rf-opts button:hover:not(:disabled) { border-color: var(--c) }
+.rf-opts button.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)) }
+.rf-opts button.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)) }
+.rf-opts .f { font-family: var(--mono) }
+.big { font: 800 44px var(--display); margin: 0; color: var(--c) }
+.rf-miss { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px }
+.rf-miss span { color: var(--ok); font-weight: 700 }
+
+@media (max-width: 680px) {
+  .flow { flex-direction: column }
+  .arrow { transform: rotate(90deg) }
+  .slot { min-height: 74px }
+  .grid, .rf-opts { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) { .slot, .tile { transition: none } .slot.shake { animation: none } }
+.grid3 { display: grid; grid-template-columns: 110px repeat(3, minmax(0, 1fr)); gap: 8px; align-items: stretch }
+.grid3 .colh { font: 700 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; align-self: end; padding-bottom: 2px }
+.grid3 .rowh { font-weight: 700; font-size: 13px; color: var(--muted); align-self: center }
+.grid3 .slot { min-height: 64px }
+.secs { display: flex; flex-wrap: wrap; gap: 6px }
+.secs button { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-weight: 700; font-size: 14px }
+.secs button[aria-current="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)) }
+.secs .sechead { flex-basis: 100%; font-weight: 700; font-size: 16px; margin: 10px 0 0; padding-bottom: 2px; border-bottom: 2px solid var(--line) }
+.secs .sechead:first-child { margin-top: 0 }
+.secs small { font: 500 11px var(--mono); color: var(--muted); margin-left: 4px }
+.qlist { display: flex; flex-direction: column; gap: 16px }
+.qc { border: 1px solid var(--line); border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
+.qc .qn { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--c) }
+.qc .qt { font-weight: 700; font-size: 17px; margin: 0 }
+.qc .qopts { display: flex; flex-direction: column; gap: 6px }
+.qc .qopts button { display: flex; gap: 10px; text-align: left; border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer }
+.qc .qopts button:hover:not(:disabled) { border-color: var(--c) }
+.qc .qopts button b { font-family: var(--mono); color: var(--muted); flex: none }
+.qc .qopts button.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--surface)) }
+.qc .qopts button.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)) }
+.qc .qopts button:disabled { cursor: default }
+.qc .why { margin: 0; font-size: 14px; color: var(--muted); background: var(--sunk); border-radius: 8px; padding: 8px 10px }
+.qc .qn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.flagbtn { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font: 500 12px var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); cursor: pointer }
+.hidebtn { display: block; margin: 0 0 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: 500 12px var(--mono); color: var(--muted); cursor: pointer }
+.hidebtn:hover { border-color: var(--c) }
+.qopts.twocol.imgrows .mrow { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px }
+.qopts.twocol.imgrows .mrow label { grid-column: 1 / -1 }
+.qopts.twocol.imgrows .mrow .mimg { max-height: 420px; max-width: 100%; width: 100% ; object-fit: contain }
+@media (min-width: 700px) { .qopts.twocol.imgrows { grid-template-columns: minmax(180px, 1fr) 2fr } .qopts.twocol.imgrows .mrow { grid-template-columns: auto auto 1fr !important } .qopts.twocol.imgrows .mrow label { grid-column: 1 / -1 !important } }
+.qc.hidech .mlegend { display: none !important }
+.qc.hidech .qopts.twocol { display: block !important }
+.flagbtn[aria-pressed="true"] { border-color: var(--alt); color: var(--alt); background: color-mix(in srgb, var(--alt) 12%, var(--surface)) }
+.secs.parts { margin-bottom: -4px }
+.secs.parts button { font-family: var(--mono); font-size: 13px }
+.secs .missedtab { border-color: var(--terminal); color: var(--terminal) }
+.secs .missedtab[aria-current="true"] { background: color-mix(in srgb, var(--terminal) 14%, var(--surface)) }
+.secs .flagtab { border-color: var(--alt); color: var(--alt) }
+.secs .flagtab[aria-current="true"] { background: color-mix(in srgb, var(--alt) 14%, var(--surface)) }
+.qopts.match { gap: 10px }
+.mrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 6px 12px; align-items: center; border: 2px solid var(--line); border-radius: 9px; padding: 8px 10px }
+.mrow label { font-weight: 700 }
+.mrow select { font: inherit; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 7px; padding: 7px 8px; width: 100%; min-width: 0 }
+.mrow.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)) }
+.mrow.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)) }
+.qimg { display: block; width: 100%; max-width: 420px; border-radius: 6px; margin: 4px 0 6px }
+.qimg.wide { max-width: 100% }
+.qimg { cursor: zoom-in }
+.qimgtip { margin: -2px 0 6px; font-size: 13px !important; color: var(--muted) }
+.zoomer { position: fixed; inset: 0; z-index: 50; background: #111; display: flex; flex-direction: column }
+.zoomer .zclose { align-self: flex-end; margin: 10px; padding: 8px 14px; border: 0; border-radius: 8px; background: #fff; color: #000; cursor: pointer }
+.zoomer .zwrap { flex: 1; overflow: auto; -webkit-overflow-scrolling: touch }
+.zoomer .zwrap img { display: block; width: 1000px; max-width: none; background: #fff; margin: 0 auto }
+.split { display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 10px; align-items: start }
+.splitL { position: sticky; top: 6px }
+.split .qimg { max-width: 100% }
+.qc .split .qopts * { font-size: 14px !important }
+.mlegend.rightcopy { display: none }
+@media (min-width: 700px) { .split .mlegend.rightcopy { display: grid } .splitL .mlegend { display: none } .qc .split .mlegend.rightcopy * { font-size: 15px !important } }
+.splitL .mlegend { padding: 8px; gap: 4px; margin-top: 4px }
+.qc .splitL .mlegend *, .qc .splitL .qimgtip { font-size: 13px !important }
+.split .mrow { display: flex; flex-wrap: wrap; align-items: center; padding: 4px 6px; gap: 4px 6px }
+.split .mrow label { flex: 0 1 auto; min-width: 0; overflow-wrap: break-word; hyphens: auto }
+.split.wideR { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) }
+.split .mrow select { flex: 0 0 auto; width: auto; min-width: 46px }
+.split .mrow select { padding: 5px 4px }
+.mlegend li { min-width: 0 }
+.mlegend li span { min-width: 0; overflow-wrap: break-word; word-break: break-word; hyphens: auto }
+.setbar { display: flex; flex-wrap: wrap; gap: 8px; margin: 2px 0 8px }
+.setbar button { border: 2px solid #000; background: #fff; border-radius: 9px; padding: 6px 12px; font-size: 14px !important; cursor: pointer }
+.setbar button:disabled { opacity: .35; cursor: default }
+#secs.collapsed > .sechead, #secs.collapsed > button:not(.missedtab):not(.flagtab) { display: none }
+.mimg { display: block; width: 100%; max-width: 360px; border-radius: 6px }
+.mfix { grid-column: 2; color: var(--ok); font-weight: 700; font-size: 14px }
+.btn:disabled { opacity: .45; cursor: default }
+@media (max-width: 560px) { .mrow { grid-template-columns: minmax(0, 1fr) } .mfix { grid-column: 1 } }
+.overlay { position: fixed; inset: 0; z-index: 20; background: color-mix(in srgb, var(--fg) 45%, transparent); display: flex; align-items: center; justify-content: center; padding: 16px }
+.dlg { background: var(--surface); color: var(--fg); border: 2px solid var(--terminal); border-radius: 14px; padding: 22px; max-width: 420px; width: 100%; display: flex; flex-direction: column; gap: 10px; --c: var(--terminal) }
+.dlg h3 { margin: 0; font: 800 22px var(--display); color: var(--terminal) }
+.dlg p { margin: 0 }
+.dlg-list { margin: 0; padding-left: 0; list-style: none; max-height: 40vh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; font-size: 14px; border-block: 1px solid var(--line); padding-block: 8px }
+.misstag { margin-left: 6px; font: 500 11px var(--mono); color: var(--bad); background: color-mix(in srgb, var(--bad) 12%, var(--surface)); border-radius: 999px; padding: 2px 8px; letter-spacing: 0; text-transform: none; white-space: nowrap }
+.sync { margin: 0; font: 500 12px var(--mono); color: var(--muted) }
+.tlist { display: flex; flex-direction: column; margin-top: 6px }
+.trow { display: flex; gap: 14px; align-items: flex-start; padding-block: 12px; border-top: 1px solid var(--line); flex-wrap: wrap }
+.tcount { flex: none; width: 52px; display: flex; flex-direction: column; font-variant-numeric: tabular-nums }
+.tcount strong { font: 800 20px/1 var(--display); color: var(--bad) }
+.tcount small, .tsec { font: 500 11px var(--mono); color: var(--muted); margin-top: 3px }
+.tbody { flex: 1 1 240px; min-width: 0; display: flex; flex-direction: column }
+.tq { font-weight: 700 }
+.ta { color: var(--ok); font-weight: 700 }
+.pill { flex: none; font: 500 11px var(--mono); border-radius: 999px; padding: 3px 9px; align-self: center }
+.pill.still { background: color-mix(in srgb, var(--bad) 12%, var(--surface)); color: var(--bad) }
+.pill.fixed { background: color-mix(in srgb, var(--ok) 12%, var(--surface)); color: var(--ok) }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--bad); border-radius: 8px }
+.btn.danger { background: var(--bad); border-color: var(--bad) }
+@media (max-width: 680px) {
+  .grid3 { grid-template-columns: minmax(0, 1fr) }
+  .grid3 .colh, .grid3 .rowh { display: none }
+}
+
+/* White background, black lettering, Arial bold 16 everywhere (headings stay larger) */
+:root, :root[data-theme="dark"], :root:not([data-theme="light"]) {
+  --classical: #000000; --lectin: #000000; --alt: #000000; --terminal: #000000; --ok: #1d7a46; --bad: #c62828; 
+  --bg: #ffffff; --surface: #ffffff; --sunk: #f3f3f3; --fg: #000000; --muted: #000000; --line: #bdbdbd; color-scheme: light }
+*, *::before, *::after { font-family: Arial, Helvetica, sans-serif !important; font-weight: 700 !important }
+body *:not(h1):not(h1 *):not(h2):not(.big) { font-size: 16px !important }
+[hidden] { display: none !important }
+*, *::before, *::after, input, select, option, button { text-transform: uppercase !important }
+.mlegend { list-style: none; margin: 0 0 4px; padding: 10px 12px; display: grid; gap: 6px; background: var(--sunk); border-radius: 9px }
+.mlegend li { display: flex; gap: 10px }
+.mlegend b { flex: none; min-width: 1.2em }
+mark.dz { background: #f5c518; color: #000000; border-radius: 4px; padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+h1, h2, .big { font-family: Arial, Helvetica, sans-serif !important }
+.mlegend { gap: 0 !important }
+.mlegend li { padding: 9px 0; border-bottom: 1px solid var(--line) }
+.mlegend li:last-child { border-bottom: 0 }
+.qopts.twocol .tcL .mlegend { margin: 0 }
+.qopts.rowcheck .mrow, .qopts.twocol .mrow { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px }
+.qopts.rowcheck .mrow label, .qopts.twocol .mrow label { grid-column: 1 / -1 }
+.qopts.rowcheck .mrow select, .qopts.twocol .mrow select { width: auto; min-width: 64px }
+.qopts.rowcheck .mrow .mfix, .qopts.twocol .mrow .mfix { grid-column: 1 / -1 }
+.rowchk { font: inherit; font-size: 12px; font-weight: 700; text-transform: uppercase; padding: 6px 8px; white-space: nowrap; border: 2px solid var(--fg); border-radius: 8px; background: var(--surface); color: var(--fg); cursor: pointer }
+@media (min-width: 700px) { .qopts.rowcheck .mrow, .qopts.twocol .mrow { grid-template-columns: 1fr auto auto } .qopts.rowcheck .mrow label, .qopts.twocol .mrow label { grid-column: auto } .qopts.twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start } .qopts.twocol .tcL { position: sticky; top: 8px } .qopts.twocol .tcR { display: grid; gap: 8px } }
+.tracker { flex-basis: 100%; margin: 6px 0 2px }
+.trk-t { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; font-size: 14px }
+.trk-bar { height: 10px; background: var(--sunk); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; margin-top: 4px }
+.trk-bar i { display: block; height: 100%; background: #1d7a46 }
+.mrow .mimg { max-height: 240px; width: auto; max-width: 100% }
+.qopts.tri .tripics { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin: 10px 0 }
+.qopts.tri figure { margin: 0 } .qopts.tri figcaption { margin-bottom: 4px }
+.qopts.tri .tripics .mimg { max-height: none; width: 100% }
+.qopts.tri .trih, .qopts.tri .trirow { display: grid !important; grid-template-columns: minmax(0, 1.4fr) minmax(70px, .6fr) minmax(110px, .8fr); gap: 8px; align-items: center }
+.qopts.tri .trih { padding: 6px 10px; border-bottom: 2px solid var(--line) }
+.qopts.tri .trih { border: 2px solid transparent; border-bottom: 2px solid var(--line); border-radius: 0 } .qopts.tri .trih .trix { visibility: hidden; padding: 6px 8px; font-size: 12px }
+.qopts.tri .trirow .mfix { grid-column: 1 / -1 }
+.qopts.tri4 .trih, .qopts.tri4 .trirow { grid-template-columns: minmax(0, 1.3fr) minmax(60px, .5fr) minmax(60px, .5fr) minmax(100px, .7fr) }
+.qopts.trinp .trih, .qopts.trinp .trirow { grid-template-columns: minmax(0, 1fr) minmax(90px, .7fr) minmax(90px, .7fr) }
+.qopts.trinp.trihint .trih, .qopts.trinp.trihint .trirow { grid-template-columns: minmax(0, 1fr) minmax(80px, .6fr) minmax(90px, .7fr) minmax(90px, .7fr) }
+.qopts.tri .trihc { font-style: italic; color: var(--muted, #555) }
+.qopts.tri .trif { border-bottom: 0; padding-top: 4px } .qopts.tri .colchk { width: 100%; white-space: normal }
+.qopts.tri select.selok { border: 2px solid var(--ok); background: #e6f4ec } .qopts.tri select.selbad { border: 2px solid var(--bad); background: #fbe9e9 }
+.qopts.tri .trit { margin: 10px 0 4px }
+@media (max-width: 560px) { .qopts.tri .trih { display: none !important } .qopts.tri .trirow { grid-template-columns: 1fr 1fr } .qopts.tri .trirow label { grid-column: 1 / -1 } .qopts.tri .trih.trif { display: grid !important; grid-template-columns: 1fr 1fr 1fr } .qopts.tri .trif > span:first-child { display: none } }
+.qopts.tableq .thead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; font-weight: 700; padding: 10px 10px 8px; margin-top: 10px; border-bottom: 2px solid var(--line) }
+.qopts.tableq .tbody { display: grid; gap: 0 }
+.qopts.tableq .mrow { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; gap: 12px; align-items: center; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; margin: 0; padding: 10px }
+.qopts.tableq .mrow label { grid-column: auto !important; font-weight: 400 }
+.qopts.tableq .tcell { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.qopts.tableq .tcell .mfix { flex-basis: 100% }
+.qopts.paired .pairgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px }
+.qopts.paired .mrow { display: grid !important; grid-template-columns: auto auto 1fr !important; align-items: center; gap: 8px; margin: 0 }
+.qopts.paired .mrow label { grid-column: 1 / -1 !important }
+.dnd { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; touch-action: none }
+.dnd li { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); cursor: grab; user-select: none }
+.dnd li.drag { cursor: grabbing; border-color: var(--fg); box-shadow: 0 4px 12px rgba(0,0,0,.18) }
+.dnd li.right { border-color: var(--ok); background: #e6f4ec } .dnd li.wrong { border-color: var(--bad); background: #fbe9e9 }
+.dnd .dn { font-weight: 700; min-width: 1.4em } .dnd .dh { font-size: 18px; color: #555 } .dnd .dt { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px }
+.dnd .dm { font: inherit; font-size: 13px; text-transform: uppercase; font-weight: 700; width: 100%; min-width: 0; padding: 4px }
+.dnd .da { display: flex; gap: 4px } .dnd .da button { font: inherit; font-size: 13px; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); cursor: pointer }
+.cardlink { margin: 6px 0 0; font-size: 14px } .cardlink a { color: inherit; font-weight: 700 }
+#missedBtn { display: none !important }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Neurology · Exam 5 · Deck 10 · Movement Disorders</div>
+      <h1>Movement disorders</h1><p class="cardlink"><a href="cards.html">Flashcards for this set →</a> · flags are shared with the flashcards</p>
+    </div>
+    <div class="modes" role="tablist" aria-label="Game mode" hidden>
+      <button id="mBuild" role="tab" aria-selected="true">Pathway game</button>
+      <button id="mQs" role="tab" aria-selected="false">Questions</button>
+    </div>
+  </header>
+  <nav class="levels" id="levels" aria-label="Levels"></nav>
+  <main class="stage" id="stage"></main>
+</div>
+
+<script>
+const sub = s => s.replace(/H2O/g, "H₂O");
+const LEVELS = [
+  { id: "classical", name: "Classical", color: "--classical", layout: "flow",
+    goal: "Antibody needed. Pick a tile, then tap the box where it goes. Some tiles don't belong.",
+    slots: [
+      { tag: "Trigger", text: "Antigen–antibody complexes (IgM/IgG Fc binds C1)", note: "Classical is triggered when antibody (IgM or IgG) Fc regions bind C1." },
+      { tag: "Cleaves", text: "C1 cleaves C4 and C2", note: "C1 cleaves C2 and C4." },
+      { tag: "C3 convertase", text: "C4b2b", note: "This forms the classical C3 convertase, C4b2b." },
+      { tag: "Cleaves C3", text: "C3 → C3a + C3b", note: "The classical C3 convertase cleaves C3 into C3a and C3b." },
+      { tag: "C5 convertase", text: "C4b2b3b", note: "C3b joins to form C4b2b3b, the classical C5 convertase." },
+    ],
+    decoys: ["MBL binds mannan on microbial surfaces", "C3bBb", "C3(H2O) + factor B cleaved by factor D"] },
+  { id: "lectin", name: "Lectin", color: "--lectin", layout: "flow",
+    goal: "No antibody needed. Build the lectin pathway.",
+    slots: [
+      { tag: "Trigger", text: "MBL binds mannan on microbial surfaces", note: "Mannan-binding lectin (MBL) recognizes mannan residues on bacterial surfaces." },
+      { tag: "Cleaves", text: "MBL cleaves C4 and C2", note: "MBL then cleaves C2 and C4." },
+      { tag: "C3 convertase", text: "C4b2b", note: "This feeds into the same C3 convertase as the classical pathway: C4b2b." },
+      { tag: "C5 convertase", text: "C4b2b3b", note: "Lectin shares the classical C5 convertase: C4b2b3b." },
+    ],
+    decoys: ["C1 cleaves C4 and C2", "Antigen–antibody complexes (IgM/IgG Fc binds C1)", "C3bBb3b"] },
+  { id: "alternative", name: "Alternative", color: "--alt", layout: "flow",
+    goal: "No antibody needed. Build the alternative pathway.",
+    slots: [
+      { tag: "Trigger", text: "Microbial surfaces (nonspecific activators, e.g., endotoxin)", note: "The alternative pathway is triggered by microbial surfaces: nonspecific activators such as endotoxin." },
+      { tag: "Cleaves", text: "C3(H2O) + factor B cleaved by factor D (a protease)", note: "Microbial surface-bound C3(H2O) and factor B are cleaved by factor D, a protease." },
+      { tag: "C3 convertase", text: "C3bBb", note: "The alternative C3 convertase is C3bBb." },
+      { tag: "Cleaves C3", text: "C3 → C3a + C3b", note: "C3bBb cleaves C3 into C3a and C3b." },
+      { tag: "C5 convertase", text: "C3bBb3b", note: "The alternative C5 convertase is C3bBb3b." },
+    ],
+    decoys: ["C4b2b", "MBL cleaves C4 and C2", "C1 cleaves C4 and C2"] },
+  { id: "terminal", name: "Common terminal", color: "--terminal", layout: "flow",
+    goal: "Every pathway ends here. Build the path from the C5 convertase to lysis.",
+    slots: [
+      { tag: "Start", text: "C5 convertase (from either pathway)", note: "The C5 convertase can come from either pathway." },
+      { tag: "Cleaves", text: "C5 → C5a + C5b", note: "It cleaves C5 into C5a and C5b." },
+      { tag: "Binds", text: "C5b binds C6–C9", note: "C5b binds C6, C7, C8 and C9." },
+      { tag: "Forms", text: "C5b,6,7,8,9 = membrane attack complex (MAC)", note: "Together they form C5b,6,7,8,9: the membrane attack complex (MAC)." },
+      { tag: "Result", text: "Lysis", note: "The MAC causes lysis." },
+    ],
+    decoys: ["C5a binds C6–C9", "C3 → C3a + C3b"] },
+];
+
+// Everything in the guide outside the pathway itself. [section, question, answer, wrong options, explanation?]
+const IMGS = {"wil": "", "wilA": "", "bg": ""};
+// Stable short id for a question, from its text.
+const qid = t => { let h = 5381; for (const c of t) h = (h * 33 + c.codePointAt(0)) >>> 0; return "q" + h.toString(36); };
+const SECTIONS = ["Questions with a number", "Image questions", "Diagram questions", "Drug questions", "Tremor", "Localization & motor systems", "Basal ganglia circuits", "Hyperkinetic movements", "Cerebellum & ataxia", "Diseases, genetics & drugs", "Multi-part questions", "Practice questions"];
+const QS_RAW = [
+[
+"Image questions",
+"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:",
+"Wilson disease (“face of the giant panda”)",
+[
+"Huntington disease",
+"Parkinson disease",
+"Friedreich ataxia"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #43."
+],
+[
+"Diagram questions",
+"Label the basal ganglia and related structures.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #8.",
+false,
+[
+[
+"1",
+"Caudate nucleus"
+],
+[
+"2",
+"Putamen"
+],
+[
+"3",
+"Globus pallidus"
+],
+[
+"4",
+"Thalamus"
+],
+[
+"5",
+"Subthalamic nucleus"
+],
+[
+"6",
+"Substantia nigra"
+]
+]
+],
+[
+"Localization & motor systems",
+"Localization: put the questions in order, and match what each asks.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #1.",
+false,
+[
+[
+"Circuit",
+"First|Which network is involved?"
+],
+[
+"Mechanism",
+"Second|What is disrupting the network?"
+],
+[
+"Cause",
+"Third|What is driving that disruption?"
+]
+]
+],
+[
+"Localization & motor systems",
+"Hypokinetic or hyperkinetic?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #2, #3.",
+false,
+[
+[
+"Less dopamine → more basal ganglia inhibition → less thalamus-to-cortex drive",
+"Hypokinetic"
+],
+[
+"Faulty selection, inhibition or execution of motor programs → unwanted movement",
+"Hyperkinetic"
+]
+]
+],
+[
+"Localization & motor systems",
+"Movement exam: match each domain to what you look for.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #4.",
+false,
+[
+[
+"Rest",
+"Spontaneous movements, postures, tremor, tics, chorea, myoclonus before you start"
+],
+[
+"Posture",
+"Sustained abnormal postures, asymmetry, dystonic posturing"
+],
+[
+"Action",
+"Reaching, writing, finger tapping: action tremor, dystonia, dysmetria, slowness"
+],
+[
+"Movement quality",
+"Speed, size, rhythm and smoothness of repeated movements"
+],
+[
+"Gait",
+"Starting, stride, arm swing, balance, turning"
+]
+]
+],
+[
+"Localization & motor systems",
+"Three motor systems: for each, pick its job and what damage causes. The numbers after each are how many it has.",
+"",
+[],
+"The motor cortex and corticospinal tract supply force, so damage makes you weak and spastic. The basal ganglia select and scale movement, so damage gives too much or too little movement. The cerebellum coordinates and corrects movement, so damage makes you clumsy (ataxia). Source: Anki Neurology Exam 5 · Movement Disorders, card #5, #55.",
+false,
+[
+[
+"Motor cortex and corticospinal tract (1, 2)",
+"1. Weakness\n2. Spasticity"
+],
+[
+"Basal ganglia (1, 4)",
+"1. Tremor\n2. Chorea\n3. Dystonia\n4. Parkinsonism"
+],
+[
+"Cerebellum (3, 1)",
+"1. Ataxia (clumsy, off-target movement)"
+]
+]
+],
+[
+"Localization & motor systems",
+"The primary motor cortex map (homunculus):",
+"Leg is medial; face and arm are lateral",
+[
+"Face is medial; leg is lateral",
+"Arm is medial; leg is lateral",
+"Each body part is on both sides"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #6."
+],
+[
+"Localization & motor systems",
+"A primary motor cortex lesion causes:",
+"Upper motor neuron signs: weakness, brisk reflexes, spasticity, Babinski sign",
+[
+"Rest tremor and rigidity",
+"Chorea",
+"Fasciculations and atrophy"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #7."
+],
+[
+"Basal ganglia circuits",
+"The striatum is made of the:",
+"Caudate and putamen",
+[
+"Globus pallidus and thalamus",
+"Substantia nigra and subthalamic nucleus",
+"Putamen and globus pallidus"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #8."
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia roles: match each.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #9, #10, #11, #12, #45.",
+false,
+[
+[
+"Main input",
+"Striatum"
+],
+[
+"Main output",
+"Globus pallidus internus and substantia nigra pars reticulata"
+],
+[
+"Key excitatory node",
+"Subthalamic nucleus"
+],
+[
+"Main dopamine source",
+"Substantia nigra pars compacta"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia transmitters: excitatory or inhibitory?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #13.",
+false,
+[
+[
+"Glutamate",
+"Excitatory"
+],
+[
+"Gamma-aminobutyric acid",
+"Inhibitory"
+],
+[
+"Dopamine at D1 receptors",
+"Excitatory"
+],
+[
+"Dopamine at D2 receptors",
+"Inhibitory"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Direct or indirect pathway?",
+"",
+[],
+"Overall, dopamine promotes movement. Source: Anki Neurology Exam 5 · Movement Disorders, card #14, #15, #16.",
+false,
+[
+[
+"Dopamine at D1 boosts it",
+"Direct"
+],
+[
+"Dopamine at D2 holds it back",
+"Indirect"
+],
+[
+"Releases the thalamus",
+"Direct"
+],
+[
+"Releases the subthalamic nucleus",
+"Indirect"
+],
+[
+"More movement",
+"Direct"
+],
+[
+"Less movement",
+"Indirect"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia loops: for each circuit, pick its job, where it starts in the striatum and where it stops in the thalamus.",
+"",
+[],
+"The motor circuit runs cortex → putamen → ventral anterior and ventral lateral thalamus → motor and premotor cortex. The oculomotor circuit runs through the caudate to the ventral anterior and dorsomedial thalamus. The associative circuit takes frontal, parietal and temporal association areas into the caudate and nucleus accumbens, then to the ventral anterior and centromedian thalamus. Source: Anki Neurology Exam 5 · Movement Disorders, card #17, #18, #20.",
+false,
+[
+[
+"Motor circuit",
+"Putamen"
+],
+[
+"Oculomotor circuit",
+"Caudate"
+],
+[
+"Associative circuit",
+"Caudate and nucleus accumbens"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Which basal ganglia circuit handles emotion and motivation and gets heavy dopamine input?",
+"Limbic circuit",
+[
+"Motor circuit",
+"Oculomotor circuit",
+"Associative circuit"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #19."
+],
+[
+"Basal ganglia circuits",
+"Oculomotor circuit outputs: match each.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #18.",
+false,
+[
+[
+"Ventral anterior thalamus",
+"Projects to the frontal eye fields, where gaze starts"
+],
+[
+"Dorsomedial thalamus",
+"Links to limbic and prefrontal networks for orienting to rewarding things"
+],
+[
+"Substantia nigra",
+"Projects to the superior colliculus to aim the eyes"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Dystonia involves the basal ganglia, thalamus, cortex and cerebellum, with:",
+"Reduced surround inhibition, so competing motor patterns leak through",
+[
+"Too much dopamine in the striatum",
+"Loss of the corticospinal tract",
+"Damage to the peripheral nerves"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #21, #22."
+],
+[
+"Hyperkinetic movements",
+"A classic clue to dystonia:",
+"A sensory trick (touching the face or limb) briefly improves the posture",
+[
+"It disappears completely with action",
+"It is rhythmic at a fixed frequency",
+"It is preceded by an urge"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #21."
+],
+[
+"Hyperkinetic movements",
+"Phasic or tonic dystonia?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #23, #24.",
+false,
+[
+[
+"Brief, jerky or shaky contractions, worse with voluntary movement",
+"Phasic"
+],
+[
+"Sustained contraction giving a persistent abnormal posture",
+"Tonic"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Dystonia or spasticity?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #26, #27.",
+false,
+[
+[
+"Comes from basal ganglia circuits",
+"Dystonia"
+],
+[
+"Comes from the corticospinal tract",
+"Spasticity"
+],
+[
+"Variable tone",
+"Dystonia"
+],
+[
+"Tone rises with faster stretch",
+"Spasticity"
+],
+[
+"Normal or slightly brisk reflexes",
+"Dystonia"
+],
+[
+"Brisk reflexes and clonus",
+"Spasticity"
+],
+[
+"Twisting and posturing",
+"Dystonia"
+],
+[
+"Flexor or extensor pattern",
+"Spasticity"
+],
+[
+"May be shaken out",
+"Dystonia"
+],
+[
+"Usually fixed",
+"Spasticity"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Abnormal movements by speed and rhythm: match each.",
+"",
+[],
+"Tremor is rhythmic; myoclonus is a shock-like jerk; chorea is quick and flows between body parts; athetosis is slow and writhing. Source: Anki Neurology Exam 5 · Movement Disorders, card #28, #29, #37, #44, #50.",
+false,
+[
+[
+"Rhythmic back-and-forth around a joint",
+"Tremor"
+],
+[
+"Sudden, brief, shock-like jerks",
+"Myoclonus"
+],
+[
+"Brief, irregular, unpredictable, flowing from one body part to another",
+"Chorea"
+],
+[
+"Slow, writhing, continuous movements of the fingers and hands",
+"Athetosis"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Other abnormal movements: match each.",
+"",
+[],
+"Tics can be held back for a while and come with an urge; akathisia is a feeling of restlessness; tardive dyskinesia is repetitive movement of the mouth, tongue and jaw. Source: Anki Neurology Exam 5 · Movement Disorders, card #35, #58, #59.",
+false,
+[
+[
+"Rapid, repetitive movements or sounds, briefly suppressible, with an urge beforehand",
+"Tics"
+],
+[
+"Inner restlessness; can't stay still",
+"Akathisia"
+],
+[
+"Repetitive mouth, tongue and jaw movements",
+"Tardive dyskinesia"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Compared with chorea, tics are more often:",
+"Stereotyped, repetitive, suppressible and preceded by an urge",
+[
+"Random and flowing between body parts",
+"Slow and writhing",
+"Present only during sleep"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #35."
+],
+[
+"Hyperkinetic movements",
+"Essential or dystonic tremor?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #39.",
+false,
+[
+[
+"Regular",
+"Essential"
+],
+[
+"Irregular",
+"Dystonic"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Essential tremor:",
+"Shows up with action or holding a posture; affects the hands, head and voice",
+[
+"Appears only at rest and fades with movement",
+"Is irregular with a null point",
+"Only affects the legs"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #38."
+],
+[
+"Hyperkinetic movements",
+"Parkinson tremor:",
+"Mostly at rest, often starts on one side, and may lessen with voluntary movement",
+[
+"Only with action",
+"Always on both sides from the start",
+"Shock-like and irregular"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #49."
+],
+[
+"Hyperkinetic movements",
+"Positive or negative myoclonus?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #51.",
+false,
+[
+[
+"A sudden muscle contraction makes a brief jerk",
+"Positive"
+],
+[
+"A brief pause in muscle activity makes a momentary loss of posture",
+"Negative"
+]
+]
+],
+[
+"Cerebellum & ataxia",
+"Parts of the cerebellum: match each. The number after each is how many jobs it has.",
+"",
+[],
+"Each name tells you what it connects to: spino = spinal cord (muscle tone and carrying out skilled movement), cerebro = cerebrum (planning and learned skills), vestibulo = inner ear balance system (balance and eye movements). Source: Anki Neurology Exam 5 · Movement Disorders, card #52, #53, #54.",
+false,
+[
+[
+"1. Muscle tone\n2. Coordinating skilled voluntary movement",
+"Spinocerebellum (2)"
+],
+[
+"1. Planning movement\n2. Adjusting voluntary activity\n3. Storing procedural memory",
+"Cerebrocerebellum (3)"
+],
+[
+"1. Balance\n2. Eye movements",
+"Vestibulocerebellum (2)"
+]
+]
+],
+[
+"Cerebellum & ataxia",
+"Cerebellar or sensory ataxia?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #55.",
+false,
+[
+[
+"Same with eyes open or closed",
+"Cerebellar"
+],
+[
+"Much worse with eyes closed",
+"Sensory"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Inherited movement disorders: for each, pick its gene, inheritance and symptoms. The number after each is how many symptoms it has.",
+"",
+[],
+"Huntington disease is a dominant CAG repeat in HTT; the striatum degenerates first. Wilson disease is a recessive ATP7B mutation that blocks copper excretion, so copper builds up in the liver and brain. Friedreich ataxia is a recessive GAA repeat in FXN on chromosome 9. Quick rule: thinking problems point to Huntington, a mix of movement types to Wilson, and lost position sense with no reflexes to Friedreich. Full symptom lists: Huntington also has psychiatric or behavioral symptoms; Wilson also has chorea, slurred speech, gait problems, ataxia, and behavior and personality changes; Friedreich also has slurred speech and weakness. Source: Anki Neurology Exam 5 · Movement Disorders, card #30, #31, #32, #40, #42, #56.",
+false,
+[
+[
+"Huntington disease (2)",
+"Autosomal dominant"
+],
+[
+"Wilson disease (3)",
+"Autosomal recessive"
+],
+[
+"Friedreich ataxia (3)",
+"Autosomal recessive"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Clinical features: match each disease.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #25, #34, #36, #48.",
+false,
+[
+[
+"Chorea after strep with mood swings, low tone, can't keep a posture (milkmaid sign), poor coordination",
+"Sydenham chorea"
+],
+[
+"Slowness, rigidity, rest tremor, unsteady posture, shuffling gait, less arm swing",
+"Parkinson disease"
+],
+[
+"Several motor tics plus at least one vocal tic",
+"Tourette syndrome"
+],
+[
+"Child with fluctuating tone and twisting movements after deep gray matter injury",
+"Dyskinetic cerebral palsy"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Sydenham chorea follows:",
+"A recent group A strep infection, as part of acute rheumatic fever",
+[
+"A viral encephalitis",
+"A copper buildup",
+"A stroke in the striatum"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #33."
+],
+[
+"Diseases, genetics & drugs",
+"Important causes of chorea:",
+"Huntington disease, Sydenham chorea, lupus, and metabolic and genetic disorders",
+[
+"Parkinson disease and essential tremor",
+"Multiple sclerosis and migraine",
+"Friedreich ataxia and Tourette syndrome"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #28."
+],
+[
+"Diseases, genetics & drugs",
+"Parkinson disease: cause and hallmark:",
+"Loss of dopamine neurons in the substantia nigra pars compacta; alpha-synuclein Lewy bodies",
+[
+"Copper buildup in the basal ganglia; giant panda sign",
+"Striatal loss from a CAG repeat",
+"Cerebellar loss from a GAA repeat"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #46, #47."
+],
+[
+"Diseases, genetics & drugs",
+"Friedreich ataxia degenerates the:",
+"Spinocerebellar pathways, dorsal columns and peripheral sensory nerves",
+[
+"Striatum and substantia nigra",
+"Motor cortex only",
+"Optic nerves"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #57."
+],
+[
+"Diseases, genetics & drugs",
+"Wilson disease mainly affects the:",
+"Basal ganglia",
+[
+"Cerebellum only",
+"Occipital cortex",
+"Spinal cord"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #41."
+]
+];
+const QS = QS_RAW.map(q => ({ id: qid(q[1]), sec: q[0], text: q[1], ans: q[2], wrong: q[3] || [], why: q[4] || "", board: !!q[5], match: q[6] || null, pos: q[7] ?? 0, fixed: !!q[8] }));
+QS.forEach(q => { if (q.match) q.ans = q.match.map(m => m[1]).join(" | "); });
+const TRIQ = {"Three motor systems: for each, pick its job and what damage causes. The numbers after each are how many it has.": {"name": "System", "head": "Job", "head2": "Damage causes", "hint": ["Weak", "Too much or too little movement", "Clumsy or off target"], "cause": ["1. Force and execution", "1. Selecting and scaling movement", "1. Coordination\n2. Timing\n3. Error correction"]}, "Basal ganglia loops: for each circuit, pick its job, where it starts in the striatum and where it stops in the thalamus.": {"name": "Circuit", "head": "Job", "head2": "Start (striatum)", "head3": "Stop (thalamus)", "cause": ["1. Movement", "1. Gaze\n2. Visual orientation", "1. Processes input from frontal, parietal and temporal association areas"], "third": ["Ventral anterior and ventral lateral", "Ventral anterior and dorsomedial", "Ventral anterior and centromedian"], "photos": ["Ventral anterior and ventral lateral", "Ventral anterior and dorsomedial", "Ventral anterior and centromedian"]}, "Inherited movement disorders: for each, pick its gene, inheritance and symptoms. The number after each is how many symptoms it has.": {"name": "Disease", "head": "Gene", "head2": "Inheritance", "head3": "Symptoms", "cause": ["CAG repeat in HTT", "ATP7B mutation", "GAA repeat in FXN (chromosome 9)"], "third": ["1. Chorea\n2. Cognitive decline", "1. Tremor\n2. Dystonia\n3. Parkinsonism", "1. Lost position sense\n2. No reflexes\n3. Progressive ataxia"], "photos": ["1. Chorea\n2. Cognitive decline", "1. Tremor\n2. Dystonia\n3. Parkinsonism", "1. Lost position sense\n2. No reflexes\n3. Progressive ataxia"]}};
+QS.forEach(q => { if (TRIQ[q.text]) q.ans = q.match.map((m, i) => (TRIQ[q.text].cause ? TRIQ[q.text].cause[i] + " @ " : "") + m[1] + (TRIQ[q.text].photos ? " @ " + TRIQ[q.text].photos[i] : "")).join(" | "); });
+
+let stars = {}, qAns = {}, hist = {}, flags = {};  // flags: question text -> true   // hist: question text -> {tries, misses, last: 1 right / 0 wrong}
+try {
+  const s = JSON.parse(localStorage.getItem("neu5jv1") || "null");
+  if (s) { stars = s.stars || {}; qAns = s.qAns || {}; hist = s.hist || {}; flags = s.flags || {}; }
+  else stars = (JSON.parse("{}").stars) || {};
+} catch (e) {}
+const save = () => { try { localStorage.setItem("neu5jv1", JSON.stringify({ stars, qAns, hist, flags })); } catch (e) {} };
+let clearFlags = false;
+try { if (!localStorage.getItem("neu5jflagsCleared2")) { clearFlags = true; flags = {}; save(); localStorage.setItem("neu5jflagsCleared2", "1"); } } catch (e) {}
+// One-time reset of Q1-10, Q100-109 and Q113-121 (asked for by the user); miss history is kept
+try { if (!localStorage.getItem("neu5jreset1")) { ["q2wp2e6", "qgx4t6j", "q1b3whnu", "q1frn60o", "q18ccuy0", "qi7qgf2", "qcprhps", "qu5jf68", "q1py06uv", "q1bsazws", "qfugb9f", "qi34dc3", "qh8f1ax", "qs7rk7f", "q1wwe3yp", "q1u45230", "q16oqzcn", "qsft8cv", "q1wosxe4", "q1ms6neh", "q1rqfo1y", "qz6xldo", "q6ybdmx", "qf7ykjl", "q1eu7rrb", "q1qomz1d", "q1qnyseo", "q1okumvc", "q1grba8v"].forEach(id => delete qAns[id]); save(); localStorage.setItem("neu5jreset1", "1"); } } catch (e) {}
+// One-time reset of the Tremor set (asked for by the user); miss history is kept
+try { if (!localStorage.getItem("neu5jreset2")) { QS.filter(q => q.sec === "Tremor").forEach(q => delete qAns[q.id]); save(); localStorage.setItem("neu5jreset2", "1"); } } catch (e) {}
+// One-time reset of the Image questions set (asked for by the user); miss history is kept
+try { if (!localStorage.getItem("neu5jreset3")) { QS.filter(q => q.sec === "Image questions").forEach(q => delete qAns[q.id]); save(); localStorage.setItem("neu5jreset3", "1"); } } catch (e) {}
+
+// Miss history is kept privately in your account when available, with this browser as a fallback.
+let docRef = null, synced = false, writing = false, pendingWrite = false;
+async function connect() {
+  try {
+    const user = await window.claude?.use?.("user");
+    const db = await window.claude?.use?.("db");
+    const id = user ? await user.id() : null;
+    if (!db || !id) return;
+    docRef = db.collection("data/users/" + id).doc("neu5j");
+    const snap = await docRef.get();
+    const remote = snap.exists ? (snap.data().hist || {}) : {};
+    for (const k in hist) if (!remote[k] || hist[k].tries > remote[k].tries) remote[k] = hist[k];
+    hist = remote; flags = clearFlags ? {} : { ...(snap.exists ? snap.data().flags || {} : {}), ...flags }; synced = true; save(); pushHist();
+    if (mode === "qs") renderQs();
+  } catch (e) { synced = false; }
+}
+async function pushHist() {
+  if (!docRef) return;
+  if (writing) { pendingWrite = true; return; }
+  writing = true;
+  try { await docRef.set({ hist, flags, updated: new Date().toISOString() }); synced = true; } catch (e) { synced = false; }
+  writing = false;
+  if (pendingWrite) { pendingWrite = false; pushHist(); }
+}
+
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Set complement names in the mono face so formulas read as formulas.
+// Disease names are highlighted wherever they appear.
+const DISEASES = ["huntington disease", "sydenham chorea", "wilson disease", "friedreich ataxia", "parkinson disease", "tourette syndrome", "dyskinetic cerebral palsy", "essential tremor", "dystonia", "chorea", "athetosis", "myoclonus", "akathisia", "tardive dyskinesia", "acute rheumatic fever", "systemic lupus erythematosus"];
+const DZ = new RegExp("(^|[^\\w])(" + DISEASES.map(esc).sort((a, b) => b.length - a.length).map(d => d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "(?:'|&#39;)")).join("|") + ")(?![\\w])", "gi");
+const fmt = s => esc(sub(s)).replace(/\n/g, "<br>").replace(DZ, (m, pre, d) => `${pre}<mark class="dz">${d}</mark>`);
+const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const setColor = v => document.querySelector(".wrap").style.setProperty("--c", `var(${v})`);
+
+let setsHidden = (() => { try { return localStorage.getItem("neu5jsetsHidden") !== "0"; } catch (e) { return true; } })();
+let mode = "build", L = 0, game, sec = "r0", qOrder = {};
+// Questions run 10 at a time, in topic order.
+const AREA = {"Questions with a number": "Questions with a number", "Image questions": "Image questions", "Diagram questions": "Diagram questions", "Drug questions": "Drug questions", "Tremor": "Tremor", "Localization & motor systems": "Localization & motor systems", "Basal ganglia circuits": "Basal ganglia circuits", "Hyperkinetic movements": "Hyperkinetic movements", "Cerebellum & ataxia": "Cerebellum & ataxia", "Diseases, genetics & drugs": "Diseases, genetics & drugs", "Multi-part questions": "Multi-part questions", "Practice questions": "Practice questions"};
+const areaOf = qs => { const c = {}; qs.forEach(q => c[AREA[q.sec]] = (c[AREA[q.sec]] || 0) + 1); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+function zoomImg(src) {
+  const o = document.createElement("div"); o.className = "zoomer";
+  o.innerHTML = `<button class="zclose" aria-label="Close">✕ Close</button><div class="zwrap"><img src="${src}" alt="Enlarged lecture image"></div>`;
+  o.querySelector(".zclose").onclick = () => o.remove();
+  document.addEventListener("keydown", function k(e) { if (e.key === "Escape") { o.remove(); document.removeEventListener("keydown", k); } });
+  document.body.appendChild(o);
+}
+const SPLIT_EXTRA = ["Which findings are seen in apoptosis on hematoxylin and eosin sections?"];   // other image matches shown side by side
+const TWO_COL = ["Match each type of tremor to its description.", "Classify each tremor.", "Provoked vs. unprovoked (part 1 of 2): classify each seizure.", "Ataxia onset (part 1 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 2 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 3 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)"];
+const EXTRA = {};
+const ONECOL = new Set([]);
+const PAIRQ = new Set(["Direct or indirect pathway?", "Dystonia or spasticity?"]);
+const AIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wilA"};
+const TABLEQ = {};
+const QIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wil", "Label the basal ganglia and related structures.": "bg"};
+const PER = 10;
+const ORDERED = SECTIONS.flatMap(s => QS.filter(q => q.sec === s));
+// Sets never cross topic areas; within each area the multi-part (dropdown) questions come first (user's request)
+const GROUPS = (() => { const solo = SECTIONS.slice(0, 5), M = "Multi-part questions", P = "Practice questions";
+  const rest = ORDERED.filter(q => !solo.includes(q.sec) && q.sec !== P && q.sec !== M), areas = [...new Set(rest.map(q => AREA[q.sec]))];
+  return [...solo.map(s => ORDERED.filter(q => q.sec === s)), ...areas.map(a => rest.filter(q => AREA[q.sec] === a)), ORDERED.filter(q => q.sec === M), ORDERED.filter(q => q.sec === P)]
+    .filter(g => g.length).map(g => [...g.filter(q => q.match), ...g.filter(q => !q.match)]); })();
+ORDERED.splice(0, ORDERED.length, ...GROUPS.flat());
+const PART_SIZE = 1000;
+const PARTS = [];
+for (let i = 0; i < ORDERED.length; i += PART_SIZE) PARTS.push(ORDERED.slice(i, i + PART_SIZE));
+const QROUNDS = [], RPART = [];   // every set of 10, and which part it belongs to
+// Number questions get their own sets of 10; the rest follow in topic order, 10 per set.
+PARTS.forEach((qs, p) => {
+  const push = g => { if (g.length) { QROUNDS.push(g); RPART.push(p); } };
+  const chunk = g => { for (let i = 0; i < g.length; i += PER) push(g.slice(i, i + PER)); };
+  GROUPS.forEach(g => { const h = g.filter(q => qs.includes(q)); chunk(h.filter(q => q.match)); chunk(h.filter(q => !q.match)); });   // each area starts a new set; its multi-part questions get their own first set(s) (user's request)
+});
+let part = 0;
+const qnum = q => ORDERED.indexOf(q) + 1;
+const partLabel = p => `Part ${p + 1} · Q${qnum(PARTS[p][0])}–${qnum(PARTS[p][PARTS[p].length - 1])}`;
+const topics = qs => [...new Set(qs.map(q => q.sec))].join(" · ");
+
+function renderLevels() {
+  const el = $("levels");
+  el.hidden = mode !== "build";
+  el.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement("button"), s = stars[lv.id] || 0;
+    b.className = "lv";
+    b.style.setProperty("--c", `var(${lv.color})`);
+    b.setAttribute("aria-current", i === L ? "true" : "false");
+    b.innerHTML = `<small>LEVEL ${i + 1}</small><strong>${lv.name}</strong><span class="stars" aria-label="${s} of 3 stars">${"<b>★</b>".repeat(s)}${"★".repeat(3 - s)}</span>`;
+    b.onclick = () => startLevel(i);
+    el.appendChild(b);
+  });
+}
+
+function startLevel(i) {
+  L = i;
+  const lv = LEVELS[i];
+  game = { filled: lv.slots.map(() => false), tiles: shuf([...lv.slots.map(s => ({ text: s.text, decoy: false })), ...lv.decoys.map(t => ({ text: t, decoy: true }))]), sel: null, mistakes: 0, notes: [], hint: "", hintType: "" };
+  renderBuild();
+}
+
+function slotButton(lv, s, k) {
+  const b = document.createElement("button");
+  b.className = "slot" + (game.filled[k] ? " filled" : game.sel !== null ? " target" : "");
+  const tag = lv.layout === "grid3" ? s.tag.split(" · ")[1] : s.tag;
+  b.innerHTML = `<span class="tag">${esc(tag)}</span><span class="txt">${game.filled[k] ? fmt(s.text) : ""}</span>`;
+  b.setAttribute("aria-label", game.filled[k] ? `${s.tag}: ${sub(s.text)}` : `Empty box: ${s.tag}`);
+  b.onclick = () => place(k);
+  return b;
+}
+
+function renderBuild() {
+  const lv = LEVELS[L];
+  setColor(lv.color);
+  renderLevels();
+  const done = game.filled.every(Boolean);
+  const st = $("stage");
+  st.innerHTML = `
+    <div class="stage-head">
+      <div><h2>${lv.name}</h2><p class="goal">${lv.goal}</p></div>
+      <div class="score"><span>Placed <b>${game.filled.filter(Boolean).length}/${lv.slots.length}</b></span><span>Mistakes <b>${game.mistakes}</b></span></div>
+    </div>
+    <div class="board"><div class="${lv.layout}" id="board"></div></div>
+    ${done ? "" : `<div><div class="tray-label">Tiles · some don't belong here</div><div class="tray" id="tray"></div></div>`}
+    <p class="hint ${game.hintType}" id="hint" aria-live="polite"></p>
+    <div id="win"></div>
+    <div class="notes"><h3>What you've built</h3><ol id="notes"></ol></div>`;
+  $("hint").textContent = game.hint;
+  const board = $("board");
+  if (lv.layout === "grid3") {
+    // Comparison table: header row, then one row per property with a slot per pathway.
+    board.appendChild(Object.assign(document.createElement("span"), { className: "colh" }));
+    lv.cols.forEach(c => board.appendChild(Object.assign(document.createElement("span"), { className: "colh", textContent: c })));
+    lv.rows.forEach((r, ri) => {
+      board.appendChild(Object.assign(document.createElement("span"), { className: "rowh", textContent: r }));
+      for (let ci = 0; ci < 3; ci++) { const k = ri * 3 + ci; board.appendChild(slotButton(lv, lv.slots[k], k)); }
+    });
+  } else {
+    lv.slots.forEach((s, k) => {
+      if (lv.layout === "flow" && k > 0) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = "→"; a.setAttribute("aria-hidden", "true"); board.appendChild(a); }
+      board.appendChild(slotButton(lv, s, k));
+    });
+  }
+  if (!done) {
+    const tray = $("tray");
+    game.tiles.forEach((t, ti) => {
+      if (t.used) return;
+      const b = document.createElement("button");
+      b.className = "tile";
+      b.innerHTML = fmt(t.text);
+      b.setAttribute("aria-pressed", game.sel === ti ? "true" : "false");
+      b.onclick = () => { game.sel = game.sel === ti ? null : ti; game.hint = game.sel === null ? "" : "Now tap the box where it goes."; game.hintType = ""; renderBuild(); };
+      tray.appendChild(b);
+    });
+  }
+  const notes = $("notes");
+  if (!game.notes.length) notes.innerHTML = `<li style="list-style:none;margin-left:-20px;color:var(--muted)">Each correct step adds the guide's explanation here.</li>`;
+  game.notes.forEach(n => { const li = document.createElement("li"); li.innerHTML = fmt(n); notes.appendChild(li); });
+  if (done) {
+    const s = game.mistakes === 0 ? 3 : game.mistakes <= 2 ? 2 : 1;
+    if (s > (stars[lv.id] || 0)) { stars[lv.id] = s; save(); renderLevels(); }
+    const next = L + 1 < LEVELS.length;
+    const w = $("win");
+    w.className = "win";
+    w.innerHTML = `<div><h3>${"★".repeat(s)} ${lv.name} done</h3><p>${game.mistakes === 0 ? "No mistakes." : `${game.mistakes} mistake${game.mistakes > 1 ? "s" : ""}. Zero mistakes earns 3 stars.`}</p></div>
+      <div class="btns">${next ? `<button class="btn" id="nextLv">Next: ${LEVELS[L + 1].name}</button>` : `<button class="btn" id="toQs">Go to questions</button>`}<button class="btn ghost" id="again">Play again</button></div>`;
+    if (next) $("nextLv").onclick = () => startLevel(L + 1); else $("toQs").onclick = () => setMode("qs");
+    $("again").onclick = () => startLevel(L);
+  }
+}
+
+function place(k) {
+  const lv = LEVELS[L];
+  if (game.filled[k]) return;
+  if (game.sel === null) { game.hint = "Pick a tile from the tray first."; game.hintType = ""; renderBuild(); return; }
+  const t = game.tiles[game.sel];
+  if (t.text === lv.slots[k].text) {
+    game.filled[k] = true; t.used = true; game.sel = null;
+    game.notes.push(lv.slots[k].note);
+    game.hint = "Correct."; game.hintType = "good";
+    renderBuild();
+  } else {
+    game.mistakes++;
+    game.hint = t.decoy ? `"${sub(t.text)}" doesn't belong in ${lv.name.toLowerCase()}.` : `Not this box. Which step is "${sub(t.text)}"?`;
+    game.hintType = "bad";
+    if (t.decoy) { t.used = true; game.sel = null; }
+    renderBuild();
+    const target = document.querySelectorAll(".slot")[k];
+    if (target) { target.classList.add("shake"); setTimeout(() => target.classList.remove("shake"), 400); }
+  }
+}
+
+// Questions: every detail in the guide outside the pathway game.
+const PRACTICE = "Practice";
+let practice = [], pAns = {};
+const h = q => hist[q.id] || { tries: 0, misses: 0, last: null };
+// Most missed: every question in this part you've missed at least once (any attempt), most misses first.
+const byMisses = qs => qs.slice().sort((a, b) => (h(b).misses - h(a).misses) || (qnum(a) - qnum(b)));
+function troubleList() {
+  return byMisses(PARTS[part].filter(q => h(q).misses > 0));
+}
+const mkKey = all => "done:" + all[0].id;
+const setLbl = all => { const d = all.filter(q => q.id in qAns).length; return flags[mkKey(all)] ? "\u2713 Done" : d ? `${d}/${all.length} done` : ""; };
+function relabel() {
+  document.querySelectorAll("#secs button[data-k]").forEach(b => { b.querySelector("small").textContent = setLbl(QROUNDS[+b.dataset.k]); });
+  const mb = document.getElementById("markSet"), ck = typeof sec === "string" && sec[0] === "r" ? +sec.slice(1) : -1; if (mb && QROUNDS[ck]) mb.textContent = flags[mkKey(QROUNDS[ck])] ? "\u2713 Done (undo)" : "\u2713 Mark set done";
+  document.querySelectorAll("#parts button[data-p]").forEach(b => { const qs = PARTS[+b.dataset.p], d = qs.filter(q => q.id in qAns).length; b.querySelector("small").textContent = d ? `${d}/${qs.length} done` : ""; });
+}
+function answerQ(q, o, store) {
+  if (q.id in store) return;
+  store[q.id] = o;
+  const allDone = sec !== PRACTICE && PARTS[part].every(x => x.id in qAns);
+  const lastPage = sec === PRACTICE && (pPage + 1) * PER >= practiceAll.length && practice.every(x => x.id in pAns);
+  const prev = h(q), ok = o === q.ans;
+  hist[q.id] = { tries: prev.tries + 1, misses: prev.misses + (ok ? 0 : 1), last: ok ? 1 : 0 };
+  save(); pushHist();
+  const y = window.scrollY; renderQs(); relabel(); window.scrollTo(0, y);
+  if (false) {}
+  else if (lastPage && practiceKind === "missed") setTimeout(() => openMissedDialog(practiceAll.filter(x => pAns[x.id] !== x.ans), true), 600);
+}
+
+// The Most missed dialog: offered at the end, asks only the questions you've missed, worst first, 10 at a time.
+function openMissedDialog(qs, again) {
+  closeDialog();
+  const d = document.createElement("div");
+  d.className = "overlay"; d.id = "missedDlg";
+  d.innerHTML = `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h3 id="dlgTitle">${qs.length ? "Most missed" : "Nothing missed"}</h3>
+    <p>${qs.length ? `${again ? `You got <b>${qs.length}</b> of ${practiceAll.length} question${practiceAll.length > 1 ? "s" : ""} wrong in this redo.` : `You've missed <b>${qs.length}</b> question${qs.length > 1 ? "s" : ""} at least once, most missed first.`} Ready to go through ${qs.length > PER ? "them 10 at a time" : qs.length > 1 ? "them" : "it"}?` : "You got everything right. Nice work."}</p>
+    ${qs.length ? `<ol class="dlg-list">${qs.map(q => `<li>Q${ORDERED.indexOf(q) + 1}. ${fmt(q.text.length > 90 ? q.text.slice(0, 88) + "…" : q.text)}${h(q).misses > 1 ? ` <span class="misstag">missed ${h(q).misses}×</span>` : ""}</li>`).join("")}</ol>` : ""}
+    <div class="btns">${qs.length ? `<button class="btn" id="dlgStart">Ask me the most missed</button>` : ""}<button class="btn ghost" id="dlgClose">${qs.length ? "Not now" : "Close"}</button></div></div>`;
+  document.body.appendChild(d);
+  if (qs.length) { $("dlgStart").onclick = () => { closeDialog(); redo(again ? qs : qs.slice()); }; $("dlgStart").focus(); }
+  else $("dlgClose").focus();
+  $("dlgClose").onclick = closeDialog;
+  d.onclick = e => { if (e.target === d) closeDialog(); };
+  d.onkeydown = e => { if (e.key === "Escape") closeDialog(); };
+}
+function closeDialog() { const d = $("missedDlg"); if (d) d.remove(); }
+// Matching question: a dropdown per row, then Check.
+const rowOrder = {};
+function renderTri(c, q, store, box) {
+  const T = TRIQ[q.text], keys = T.photos || [], P = !!T.photos, TX = !!T.third, PL = TX ? "" : "Photo ", CA = T.cause, causes = CA ? (qOrder[q.id + "~c"] ||= shuf([...new Set(CA)])) : [], LC = x => ["I", "II", "III", "IV", "V", "VI"][causes.indexOf(x)], descs = qOrder[q.id] ||= shuf([...new Set(q.match.map(m => m[1]))]), pics = qOrder[q.id + "~p"] ||= shuf(keys.slice());
+  const rows = rowOrder[q.id] ||= shuf(q.match.map((_, i) => i));
+  const done = q.id in store, picked = done ? store[q.id].split(" | ").map(v => { const a = v.split(" @ "); return CA ? [a[1], a[2], a[0]] : a; }) : [];
+  const LD = d => "ABCDEFGH"[descs.indexOf(d)], LP = k => String(pics.indexOf(k) + 1);
+  box.classList.add("tri");
+  const lg = document.createElement("div"); lg.className = "trilg";
+  lg.innerHTML = (CA ? `<p class="trit">${T.head}</p><ol class="mlegend">${causes.map(x => `<li><b>${LC(x)}</b><span>${fmt(x)}</span></li>`).join("")}</ol><p class="trit">${T.head2 || "Descriptions"}</p>` : "") + `<ol class="mlegend">${descs.map(d => `<li><b>${LD(d)}</b><span>${fmt(d)}</span></li>`).join("")}</ol>` + (!P ? "" : (TX ? `<p class="trit">${T.head3}</p><ol class="mlegend">${pics.map(k => `<li><b>${LP(k)}</b><span>${fmt(k)}</span></li>`).join("")}</ol>` : `<div class="tripics">${pics.map(k => `<figure><figcaption>Photo ${LP(k)}</figcaption><img class="mimg" src="${IMGS[k]}" alt="Photo ${LP(k)}"></figure>`).join("")}</div>`));
+  box.appendChild(lg);
+  const th = document.createElement("div"); th.className = "trih"; if (CA && P) box.classList.add("tri4"); if (!P) box.classList.add("trinp"); if (T.hint) box.classList.add("trihint");
+  th.innerHTML = "<span>" + (T.name || "Disease") + "</span>" + (T.hint ? "<span>Hint</span>" : "") + (CA ? "<span>" + T.head + "</span>" : "") + "<span>" + (T.head2 || "Description") + "</span>" + (P ? "<span>" + (TX ? T.head3 : "Photo") + "</span>" : ""); box.appendChild(th);
+  const first = [];
+  rows.forEach(i => {
+    const [name, d] = q.match[i], k = keys[i], row = document.createElement("div");
+    const cz = CA ? CA[i] : null, okRow = done && picked[i][0] === d && picked[i][1] === k && (!CA || picked[i][2] === cz);
+    row.dataset.i = i; row.className = "mrow trirow" + (done ? (okRow ? " right" : " wrong") : "");
+    row.innerHTML = `<label>${fmt(name)}</label>` + (T.hint ? `<span class="trihc">${fmt(T.hint[i])}</span>` : "") + (CA ? `<select class="trc"${done ? " disabled" : ""}><option value="">–</option>${causes.map(x => `<option value="${esc(x)}"${done && picked[i][2] === x ? " selected" : ""}>${LC(x)}</option>`).join("")}</select>` : "") + `<select class="trd" id="t-${q.id}-${i}"${done ? " disabled" : ""}><option value="">–</option>${descs.map(x => `<option value="${esc(x)}"${done && picked[i][0] === x ? " selected" : ""}>${LD(x)}</option>`).join("")}</select>` + (!P ? "" : `<select class="trp"${done ? " disabled" : ""}><option value="">–</option>${pics.map(x => `<option value="${esc(x)}"${done && picked[i][1] === x ? " selected" : ""}>${PL}${LP(x)}</option>`).join("")}</select>`) + (done && !okRow ? `<span class="mfix">Answer: ${CA ? LC(cz) + " · " : ""}${LD(d)}${P ? " · " + PL + LP(k) : ""}</span>` : "");
+    box.appendChild(row);
+  });
+  if (!done) {   // one Check button per column; the first answer checked in each box is what gets scored
+    const cols = (CA ? [["trc", i => CA[i]]] : []).concat([["trd", i => q.match[i][1]]], P ? [["trp", i => keys[i]]] : []);
+    const foot = document.createElement("div"); foot.className = "trih trif"; foot.innerHTML = "<span></span>" + (T.hint ? "<span></span>" : "");
+    const firstC = {}; cols.forEach(([cls]) => firstC[cls] = {});
+    const allOk = () => [...box.querySelectorAll(".trirow select")].every(x => x.classList.contains("selok"));
+    cols.forEach(([cls, want]) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "rowchk colchk"; b.textContent = "Check";
+      b.onclick = () => {
+        const sels = [...box.querySelectorAll(".trirow ." + cls)]; if (sels.some(x => !x.value)) return;
+        sels.forEach(x => { const i = +x.closest(".trirow").dataset.i; if (firstC[cls][i] === undefined) firstC[cls][i] = x.value; x.classList.remove("selok", "selbad"); x.classList.add(x.value === want(i) ? "selok" : "selbad"); });
+        box.querySelectorAll(".trirow").forEach(r => { const ss = [...r.querySelectorAll("select")]; r.classList.toggle("right", ss.every(x => x.classList.contains("selok"))); });
+        if (allOk()) answerQ(q, q.match.map((_, j) => cols.map(([cl]) => firstC[cl][j]).join(" @ ")).join(" | "), store);
+      };
+      const cell = document.createElement("span"); cell.appendChild(b); foot.appendChild(cell);
+    });
+    box.querySelectorAll(".trirow select").forEach(x => x.addEventListener("change", () => { x.classList.remove("selok", "selbad"); x.closest(".trirow").classList.remove("right"); }));
+    box.appendChild(foot);
+  }
+  if (TABLEQ[q.text]) box.querySelectorAll(".mrow").forEach(r => { const w = document.createElement("div"); w.className = "tcell"; [...r.children].filter(e => e.tagName !== "LABEL").forEach(e => w.appendChild(e)); r.appendChild(w); });
+  if (done) {
+    const ok = store[q.id] === q.ans, p = document.createElement("p");
+    p.className = "hint " + (ok ? "good" : "bad");
+    p.textContent = ok ? "Correct." : `${q.match.filter((m, i) => picked[i][0] === m[1] && picked[i][1] === keys[i] && (!CA || picked[i][2] === CA[i])).length} of ${q.match.length} rows right. Correct answers are shown above.`;
+    c.appendChild(p);
+  }
+}
+function renderMatch(c, q, store) {
+  const box = c.querySelector(".qopts");
+  box.classList.add("match");
+  if (TRIQ[q.text]) return renderTri(c, q, store, box);
+  if (/in order/.test(q.text)) {
+    const ORD = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"];
+    const pos = i => ORD.indexOf(q.match[i][1].split("|")[0]), mean = i => q.match[i][1].split("|")[1];
+    const hasM = q.match.some((_, i) => mean(i));
+    const means = hasM ? (qOrder[q.id] ||= shuf(q.match.map((_, i) => mean(i)))) : [];
+    box.classList.add("dndq");
+    const ol = document.createElement("ol"); ol.className = "dnd";
+    if (q.id in store) {   // answered: show the right order, marked by the first try
+      const picked = store[q.id].split(" | ");
+      q.match.map((_, i) => i).sort((a, b) => pos(a) - pos(b)).forEach(i => {
+        const li = document.createElement("li"); li.className = picked[i] === q.match[i][1] ? "right" : "wrong";
+        li.innerHTML = `<span class="dn">${pos(i) + 1}</span><span class="dt">${fmt(q.match[i][0])}${hasM ? ` — ${fmt(mean(i))}` : ""}</span>`; ol.appendChild(li);
+      });
+      box.appendChild(ol); return;
+    }
+    let ord = rowOrder[q.id];
+    if (!ord) { ord = shuf(q.match.map((_, i) => i)); if (ord.every((v, k) => pos(v) === k)) ord.reverse(); rowOrder[q.id] = ord; }
+    const hint = document.createElement("p"); hint.className = "hint"; hint.textContent = "Drag the items (or use the arrows) into the right order" + (hasM ? ", pick each meaning" : "") + ", then check."; box.appendChild(hint);
+    box.appendChild(ol);
+    const sync = () => { rowOrder[q.id] = [...ol.children].map(li => +li.dataset.i); [...ol.children].forEach((li, k) => { li.querySelector(".dn").textContent = k + 1; li.classList.remove("right", "wrong"); }); };
+    ord.forEach(i => {
+      const li = document.createElement("li"); li.dataset.i = i;
+      li.innerHTML = `<span class="dn"></span><span class="dh" aria-hidden="true">☰</span><span class="dt">${fmt(q.match[i][0])}${hasM ? `<select class="dm"><option value="">Meaning…</option>${means.map(m => `<option>${m}</option>`).join("")}</select>` : ""}</span><span class="da"><button type="button" class="du" aria-label="Move up">▲</button><button type="button" class="dd" aria-label="Move down">▼</button></span>`;
+      li.querySelector(".du").onclick = () => { if (li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling); sync(); };
+      li.querySelector(".dd").onclick = () => { if (li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li); sync(); };
+      const dm = li.querySelector(".dm"); if (dm) dm.onchange = () => li.classList.remove("right", "wrong");
+      li.addEventListener("pointerdown", e => {
+        if (e.target.closest("button, select")) return;
+        e.preventDefault(); li.classList.add("drag"); li.setPointerCapture(e.pointerId);
+        const move = ev => {
+          const over = [...ol.children].find(o => o !== li && ev.clientY < o.getBoundingClientRect().top + o.offsetHeight / 2);
+          if (over) { if (over !== li.nextElementSibling) ol.insertBefore(li, over); } else if (ol.lastElementChild !== li) ol.appendChild(li);
+        };
+        const up = () => { li.classList.remove("drag"); li.removeEventListener("pointermove", move); li.removeEventListener("pointerup", up); li.removeEventListener("pointercancel", up); sync(); };
+        li.addEventListener("pointermove", move); li.addEventListener("pointerup", up); li.addEventListener("pointercancel", up);
+      });
+      ol.appendChild(li);
+    });
+    sync();
+    const first = {};
+    const btns = document.createElement("div"); btns.className = "btns";
+    const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Check order";
+    b.onclick = () => {
+      const lis = [...ol.children];
+      if (hasM && lis.some(li => !li.querySelector(".dm").value)) return;
+      const val = (li, k) => ORD[k] + (hasM ? "|" + li.querySelector(".dm").value : "");
+      if (!Object.keys(first).length) lis.forEach((li, k) => first[+li.dataset.i] = val(li, k));   // first try is what gets scored
+      let ok = true;
+      lis.forEach((li, k) => { const r = q.match[+li.dataset.i][1] === val(li, k); li.classList.add(r ? "right" : "wrong"); if (!r) ok = false; });
+      if (ok) answerQ(q, q.match.map((_, i) => first[i]).join(" | "), store);
+    };
+    btns.appendChild(b); box.after(btns);
+    return;
+  }
+  const choices = qOrder[q.id] ||= (EXTRA[q.text] || shuf([...new Set(q.match.map(m => m[1]))]));
+  const done = q.id in store, picked = done ? store[q.id].split(" | ") : [];
+  // Rows are shown in a mixed order so similar items aren't grouped; answers stay keyed to the original row.
+  // The CAR-T steps stay in step order.
+  const TF = choices.length === 2 && choices.every(ch => ch === "True" || ch === "False");
+  if (TF) choices.sort().reverse();   // True first
+  const PAIRED = PAIRQ.has(q.text);
+  if (PAIRED && !rowOrder[q.id]) rowOrder[q.id] = shuf(q.match.map((_, i) => i).filter(i => i % 2 === 0)).flatMap(i => Math.random() < 0.5 ? [i, i + 1] : [i + 1, i]);   // pairs stay together; which side each goes on is random
+  const rows = rowOrder[q.id] ||= (q.text.startsWith("Put the CAR-T steps") || (q.text.includes("fill in the blanks") || q.text.startsWith("Label the ") || q.text.startsWith("List the ") || q.text.startsWith("Match each numbered ")) ? q.match.map((_, i) => i) : shuf(q.match.map((_, i) => i)));
+  // Full answer choices, lettered, so long ones are never cut off inside the drop-down.
+  const L = ch => "ABCDEFGHIJKLMNOP"[choices.indexOf(ch)];
+  const lg = document.createElement("ol"); lg.className = "mlegend";
+  lg.innerHTML = choices.map(ch => `<li><b>${L(ch)}</b><span>${fmt(ch)}</span></li>`).join("");
+  const splitL = c.querySelector(".splitL"); (splitL || box).appendChild(lg); if (splitL) { const lg2 = lg.cloneNode(true); lg2.classList.add("rightcopy"); box.prepend(lg2); }
+  if (TF) lg.style.display = "none";
+  rows.forEach(i => {
+    const [left, right] = q.match[i];
+    const row = document.createElement("div");
+    row.className = "mrow" + (done ? (picked[i] === right ? " right" : " wrong") : "");
+    const id = `m-${q.id}-${i}`;
+    row.innerHTML = `<label for="${id}">${left.startsWith("img:") ? `<img class="mimg" src="${IMGS[left.slice(4)]}" alt="Image ${left.slice(4)}">` : fmt(left)}</label><select id="${id}"${done ? " disabled" : ""}><option value="">${c.querySelector(".splitL") ? "–" : "Choose…"}</option>${choices.map(ch => `<option value="${esc(ch)}"${picked[i] === ch ? " selected" : ""}>${c.querySelector(".splitL") ? L(ch) : L(ch) + " · " + esc(ch)}</option>`).join("")}</select>${done && picked[i] !== right ? `<span class="mfix">Answer: ${L(right)} · ${fmt(right)}</span>` : ""}`;
+    box.appendChild(row);
+  });
+  {   // every dropdown question: each row is checked on its own, no final Check (user's request)
+    // two columns (choices left, rows right) unless the question already shows an image beside or inside the rows
+    let cr = box;
+    if (TABLEQ[q.text]) {
+      box.classList.add("rowcheck", "tableq");
+      const th = document.createElement("div"); th.className = "thead"; th.innerHTML = TABLEQ[q.text].map(h => `<span>${fmt(h)}</span>`).join("");
+      cr = document.createElement("div"); cr.className = "tbody"; box.querySelectorAll(".mrow").forEach(r => cr.appendChild(r)); box.append(th, cr);
+    } else if (PAIRED) {
+      box.classList.add("rowcheck", "paired");
+      cr = document.createElement("div"); cr.className = "pairgrid"; box.querySelectorAll(".mrow").forEach(r => cr.appendChild(r)); box.append(cr);
+    } else if (!TF && !splitL && !QIMG[q.text] && !ONECOL.has(q.text)) {
+      box.classList.add("twocol"); if (q.match.some(m => m[0].startsWith("img:"))) box.classList.add("imgrows");
+      const cl = document.createElement("div"); cl.className = "tcL"; cr = document.createElement("div"); cr.className = "tcR";
+      cl.appendChild(lg); box.querySelectorAll(".mrow").forEach(r => cr.appendChild(r)); box.append(cl, cr);
+    } else box.classList.add("rowcheck");
+    const first = [];   // first answer checked in each row is what gets scored
+    if (!done) cr.querySelectorAll(".mrow").forEach(r => {
+      const sel = r.querySelector("select"), i = +sel.id.split("-").pop(), b = document.createElement("button");
+      sel.querySelectorAll("option").forEach(o => o.textContent = o.value ? (TF ? o.value : L(o.value)) : "–");   // letters only; the full choices are on the left
+      b.type = "button"; b.className = "rowchk"; b.textContent = "Check row";
+      b.onclick = () => {
+        if (!sel.value) return; if (first[i] === undefined) first[i] = sel.value;
+        r.classList.remove("right", "wrong"); r.classList.add(sel.value === q.match[i][1] ? "right" : "wrong");
+        if ([...cr.querySelectorAll(".mrow")].every(x => x.classList.contains("right"))) answerQ(q, q.match.map((_, k) => first[k]).join(" | "), store);   // no final Check: done once every row is right
+      };
+      sel.addEventListener("change", () => r.classList.remove("right", "wrong"));
+      r.appendChild(b);
+    });
+  }
+  if (done) {
+    const ok = store[q.id] === q.ans, p = document.createElement("p");
+    p.className = "hint " + (ok ? "good" : "bad");
+    p.textContent = ok ? "Correct." : `${picked.filter((x, i) => x === q.match[i][1]).length} of ${q.match.length} matched. Correct answers are shown above.`;
+    c.appendChild(p);
+    if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
+    return;
+  }
+  const btn = document.createElement("button");
+  btn.className = "btn"; btn.textContent = "Check"; btn.disabled = true;
+  const sels = q.match.map((_, i) => box.querySelector(`[id="m-${q.id}-${i}"]`));
+  sels.forEach(sel => sel.onchange = () => { btn.disabled = sels.some(x => !x.value); });
+  btn.onclick = () => answerQ(q, sels.map(x => x.value).join(" | "), store);
+  const wrap = document.createElement("div"); wrap.className = "btns"; wrap.appendChild(btn);
+  // (no final Check button: every dropdown question is checked row by row)
+}
+
+// Redo a set of missed questions as a fresh practice round.
+let practiceAll = [], pPage = 0;
+let practiceKind = "missed";
+let practiceTitle = "";
+function redo(qs, kind = "missed", title = "") { practiceKind = kind; practiceTitle = title; practiceAll = qs.slice(); pPage = 0; pAns = {}; practiceAll.forEach(q => delete qOrder[q.id]); showPage(); }
+function showPage() { practice = practiceAll.slice(pPage * PER, pPage * PER + PER); goSec(PRACTICE); }
+function goSec(s) { sec = s; renderQs(); window.scrollTo(0, 0); }
+
+const HIDECH = {};
+function renderQs() {
+  setColor(sec === PRACTICE ? "--terminal" : "--lectin");
+  renderLevels();
+  const st = $("stage");
+  const isPractice = sec === PRACTICE, store = isPractice ? pAns : qAns;
+  const ri = sec.startsWith("r") ? +sec.slice(1) : -1;
+  const list = isPractice ? practice : ri >= 0 ? QROUNDS[ri] : [];
+  const pPages = Math.ceil(practiceAll.length / PER);
+  const right = list.filter(q => store[q.id] === q.ans).length, answered = list.filter(q => q.id in store).length;
+  const total = QS.length;
+  st.innerHTML = `
+    <div class="stage-head">
+      <div><h2>${isPractice ? `${practiceTitle || (practiceKind === "flagged" ? "Flagged for review" : "Most missed")}${pPages > 1 ? ` · set ${pPage + 1} of ${pPages}` : ""}` : `Questions ${qnum(list[0])}–${qnum(list[list.length - 1])}`}</h2><p class="goal">${isPractice ? `${practiceAll.length} ${practiceKind === "flagged" ? "flagged" : "missed"} question${practiceAll.length > 1 ? "s" : ""}, 10 at a time.` : `${total} questions from your Anki deck, 10 at a time. ${ri >= 0 ? "This set: " + esc(topics(list)) + "." : ""}`}</p></div>
+      ${`<div class="score"><span>This set <b>${right}/${answered}</b> right</span><span><b>${answered}/${list.length}</b> done</span></div>`}
+      ${(() => { const n = ORDERED.filter(q => q.id in qAns).length, ok = ORDERED.filter(q => qAns[q.id] === q.ans).length, pc = Math.round(100 * n / ORDERED.length);
+        return `<div class="tracker"><div class="trk-t"><span>Answered <b>${n}/${ORDERED.length}</b> questions</span><span><b>${ok}</b> right · <b>${n - ok}</b> missed · <b>${ORDERED.length - n}</b> to go</span></div><div class="trk-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div></div>`; })()}
+    </div>
+    <div class="secs parts" id="parts" hidden></div>
+    <div class="setbar"><button id="setsToggle"></button><button id="prevSet">← Previous set</button><button id="nextSet">Next set →</button><button id="resetSet">↺ Reset set</button><button id="markSet">\u2713 Mark set done</button></div><div class="secs${setsHidden ? " collapsed" : ""}" id="secs"></div>
+    <div class="btns" id="setRedo" hidden><button class="btn" id="setRedoBtn"></button></div>
+    <div class="qlist" id="qlist"></div>
+    <div id="qend"></div>
+    <div class="btns" style="align-items:center"><p class="sync">${synced ? "Miss history saved to your account" : "Miss history saved in this browser"}</p><button class="btn ghost" id="resetBtn">Start over</button></div>
+    <div class="confirm" id="resetConfirm" hidden><span>Clear all your answers? Flags are kept.</span><button class="btn danger" id="resetYes">Start over</button><button class="btn ghost" id="resetNo">Cancel</button></div>`;
+  $("resetBtn").onclick = () => { $("resetConfirm").hidden = false; };
+  $("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
+  $("resetYes").onclick = () => { qAns = {}; hist = {}; pAns = {}; practice = []; practiceAll = []; qOrder = {}; save(); pushHist(); closeDialog(); part = 0; goSec("r0"); };
+  PARTS.forEach((qs, p) => {
+    const pb = document.createElement("button"), d = qs.filter(q => q.id in qAns).length, r = qs.filter(q => qAns[q.id] === q.ans).length;
+    pb.innerHTML = `${partLabel(p)}<small>${d ? `${d}/${qs.length} done` : ""}</small>`;
+    pb.dataset.p = p;
+    pb.setAttribute("aria-current", p === part ? "true" : "false");
+    pb.onclick = () => { part = p; goSec("r" + RPART.indexOf(p)); };
+    $("parts").appendChild(pb);
+  });
+  QROUNDS.forEach((all, k) => {
+    if (RPART[k] !== part) return;
+    const ar = areaOf(all);
+    if (ar !== (k ? areaOf(QROUNDS[k - 1]) : null)) { const hd = document.createElement("div"); hd.className = "sechead"; hd.textContent = ar; $("secs").appendChild(hd); }
+    const r = all.filter(q => qAns[q.id] === q.ans).length, d = all.filter(q => q.id in qAns).length;
+    const b = document.createElement("button");
+    b.innerHTML = `Q${qnum(all[0])}–${qnum(all[all.length - 1])}<small>${setLbl(all)}</small>`;
+    b.dataset.k = k;
+    b.title = topics(all);
+    b.setAttribute("aria-current", "r" + k === sec ? "true" : "false");
+    b.onclick = () => goSec("r" + k);
+    $("secs").appendChild(b);
+  });
+  { const cur = sec.startsWith("r") ? +sec.slice(1) : -1, t = $("setsToggle");
+    t.textContent = setsHidden ? "▸ Show all sets" : "▾ Hide sets";
+    t.onclick = () => { setsHidden = !setsHidden; try { localStorage.setItem("neu5jsetsHidden", setsHidden ? "1" : "0"); } catch (e) {} $("secs").classList.toggle("collapsed", setsHidden); t.textContent = setsHidden ? "▸ Show all sets" : "▾ Hide sets"; };
+    $("prevSet").disabled = cur <= 0; $("nextSet").disabled = cur < 0 || cur >= QROUNDS.length - 1;
+    $("resetSet").hidden = cur < 0;
+    $("markSet").hidden = cur < 0;
+    $("markSet").onclick = () => { const k = mkKey(QROUNDS[cur]); if (flags[k]) delete flags[k]; else flags[k] = true; save(); pushHist(); relabel(); };
+    setTimeout(relabel, 0);
+    $("resetSet").onclick = () => { delete flags[mkKey(QROUNDS[cur])]; pushHist(); QROUNDS[cur].forEach(q => { delete qAns[q.id]; delete qOrder[q.id]; delete rowOrder[q.id]; }); save(); const y = window.scrollY; renderQs(); relabel(); window.scrollTo(0, y); };
+    $("prevSet").onclick = () => goSec("r" + (cur - 1)); $("nextSet").onclick = () => goSec("r" + (cur + 1)); }
+  // Most missed is available any time, not only after all 149 are answered.
+  const missedNow = troubleList();
+  if (false) {
+    const mb = document.createElement("button");
+    mb.className = "missedtab";
+    mb.innerHTML = `Most missed<small>${missedNow.length}</small>`;
+    mb.setAttribute("aria-current", isPractice && practiceKind === "missed" ? "true" : "false");
+    mb.onclick = () => openMissedDialog(missedNow, false);
+    $("secs").appendChild(mb);
+  }
+  const setMissed = ri >= 0 ? byMisses(list.filter(q => h(q).misses > 0)) : [];
+  if (setMissed.length) {
+    $("setRedo").hidden = false;
+    $("setRedoBtn").textContent = `Redo missed in this set (${setMissed.length})`;
+    $("setRedoBtn").onclick = () => redo(setMissed, "missed", `Missed in Q${qnum(list[0])}–${qnum(list[list.length - 1])}`);
+  }
+  const flagged = ORDERED.filter(q => flags[q.id]);
+  if (flagged.length) {
+    const fb = document.createElement("button");
+    fb.className = "flagtab";
+    fb.innerHTML = `⚑ Flagged<small>${flagged.length}</small>`;
+    fb.setAttribute("aria-current", isPractice && practiceKind === "flagged" ? "true" : "false");
+    fb.onclick = () => redo(flagged, "flagged");
+    $("secs").appendChild(fb);
+  }
+
+  list.forEach((q, i) => {
+    const c = document.createElement("article"), hq = h(q);
+    c.className = "qc";
+    c.innerHTML = `<div class="qn">${q.board ? `Q${ORDERED.indexOf(q) + 1} · Board question ${QS.filter(x => x.board).indexOf(q) + 1}` : `Q${ORDERED.indexOf(q) + 1} · ${esc(q.sec)}`}${hq.misses ? ` <span class="misstag">Missed ${hq.misses} of ${hq.tries}</span>` : ""}<button class="flagbtn" aria-pressed="${flags[q.id] ? "true" : "false"}">${flags[q.id] ? "⚑ Flagged" : "⚐ Flag for review"}</button></div><p class="qt"></p><div class="qopts"></div>`;
+    c.querySelector(".qt").innerHTML = fmt(q.text);
+    if (QIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg" + ((QIMG[q.text][0] === "d" && QIMG[q.text] !== "d") || QIMG[q.text] === "secRow" ? " wide" : ""); im.src = IMGS[QIMG[q.text]]; im.alt = "Lecture image"; c.querySelector(".qt").before(im); im.onclick = () => zoomImg(im.src);
+      const tip = document.createElement("p"); tip.className = "qimgtip"; tip.textContent = "Tap the image to enlarge"; im.after(tip);
+      if (q.match && (q.text.startsWith("Label the ") || q.text.startsWith("List the ") || SPLIT_EXTRA.includes(q.text))) { const sp = document.createElement("div"), L = document.createElement("div"), R = document.createElement("div");
+        sp.className = "split" + (SPLIT_EXTRA.includes(q.text) ? " wideR" : ""); L.className = "splitL"; R.className = "splitR"; c.querySelector(".qt").after(sp); L.append(im, tip); R.append(c.querySelector(".qopts")); sp.append(L, R); c.dataset.split = "1"; } }
+    c.querySelector(".flagbtn").onclick = () => { if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true; save(); pushHist(); const y = window.scrollY; renderQs(); window.scrollTo(0, y); };
+    if (q.match) { renderMatch(c, q, store); if (!(q.id in store) && [...c.querySelectorAll(".mlegend")].some(l => l.style.display !== "none")) { const hb = document.createElement("button"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; c.classList.toggle("hidech", !!HIDECH[q.id]); }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; c.querySelector(".qt").after(hb); upd(); } $("qlist").appendChild(c); return; }
+    if (!(q.id in store)) { const hb = document.createElement("button"), qo = c.querySelector(".qopts"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; qo.style.display = HIDECH[q.id] ? "none" : ""; }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; qo.before(hb); upd(); }
+    // Board questions keep the guide's A–E order; the rest are shuffled once per visit.
+    const opts = (q.board || q.fixed) ? guideOrder(q) : (qOrder[q.id] ||= shuf([q.ans, ...q.wrong]));
+    opts.forEach((o, oi) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<b>${"ABCDEF"[oi]}</b><span>${fmt(o)}</span>`;
+      if (q.id in store) { b.disabled = true; if (o === q.ans) b.classList.add("right"); else if (o === store[q.id]) b.classList.add("wrong"); }
+      b.onclick = () => answerQ(q, o, store);
+      c.querySelector(".qopts").appendChild(b);
+    });
+    if (q.id in store) {
+      const ok = store[q.id] === q.ans, p = document.createElement("p");
+      p.className = "hint " + (ok ? "good" : "bad");
+      p.innerHTML = ok ? "Correct." : `Answer: ${fmt(q.ans)}`;
+      c.appendChild(p);
+      if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+      if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
+    }
+    $("qlist").appendChild(c);
+  });
+  if (list.length && answered === list.length) {
+    const next = ri >= 0 && ri + 1 < QROUNDS.length && RPART[ri + 1] === part ? "r" + (ri + 1) : null, morePractice = isPractice && pPage + 1 < pPages;
+    const e = $("qend");
+    e.className = "win";
+    e.innerHTML = `<div><h3>${right}/${list.length} right</h3><p>${right === list.length ? "All correct." : "Use Redo missed to try them again."}${isPractice && practiceKind === "flagged" ? " Unflag a question once you know it." : ""}</p></div>
+      <div class="btns">${!isPractice && setMissed.length ? `<button class="btn" id="endRedo">Redo missed in this set (${setMissed.length})</button>` : ""}${morePractice ? `<button class="btn" id="nextPage">Next 10 ${practiceKind === "flagged" ? "flagged" : "missed"}</button>` : isPractice && practiceKind === "flagged" ? `<button class="btn" id="backQs">Back to Q1–10</button>` : isPractice ? `<button class="btn" id="backMissed">Most missed</button>` : next ? `<button class="btn" id="nextSec">Next 10 questions</button>` : `<button class="btn" id="missedBtn">Most missed</button>${part + 1 < PARTS.length ? `<button class="btn ghost" id="nextPart">Start Part ${part + 2}</button>` : ""}`}<button class="btn ghost" id="retrySec">Retry this set</button></div>`;
+    if ($("endRedo")) $("endRedo").onclick = () => redo(setMissed, "missed", `Missed in Q${qnum(list[0])}–${qnum(list[list.length - 1])}`);
+    if (morePractice) $("nextPage").onclick = () => { pPage++; showPage(); };
+    else if (isPractice && practiceKind === "flagged") $("backQs").onclick = () => goSec("r" + RPART.indexOf(part));
+    else if (isPractice) $("backMissed").onclick = () => openMissedDialog(practiceAll.filter(q => pAns[q.id] !== q.ans), true);
+    else if (next) $("nextSec").onclick = () => goSec(next);
+    else {
+      $("missedBtn").onclick = () => openMissedDialog(troubleList(), false);
+      if ($("nextPart")) $("nextPart").onclick = () => { part++; goSec("r" + RPART.indexOf(part)); };
+    }
+    $("retrySec").onclick = () => { list.forEach(q => { delete store[q.id]; delete qOrder[q.id]; }); save(); renderQs(); window.scrollTo(0, 0); };
+  }
+}
+
+// Board questions keep the deck's option order; pos is where the right answer sits.
+function guideOrder(q) {
+  const out = [...q.wrong];
+  out.splice(q.pos, 0, q.ans);
+  return out;
+}
+
+function setMode(m) {
+  mode = m;
+  $("mBuild").setAttribute("aria-selected", m === "build"); $("mQs").setAttribute("aria-selected", m === "qs");
+  if (m === "build") startLevel(L); else renderQs();
+  window.scrollTo(0, 0);
+}
+$("mBuild").onclick = () => setMode("build");
+$("mQs").onclick = () => setMode("qs");
+setMode("qs");
+connect();
+</script>
+
+</body></html>

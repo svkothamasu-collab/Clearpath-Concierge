@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neurology Exam 5 · Movement Disorders Flashcards</title>
+<style>
+:root { --bg: #ffffff; --surface: #ffffff; --sunk: #f3f3f3; --fg: #000000; --muted: #000000; --line: #bdbdbd;
+  --ok: #1d7a46; --bad: #c62828; --gold: #f5c518; color-scheme: light }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #ffffff; --fg: #000000 } }
+:root[data-theme="dark"] { --bg: #ffffff; --fg: #000000 }
+* { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif !important; font-weight: 700 !important; text-transform: uppercase }
+body { margin: 0; background: var(--bg); color: var(--fg); font-size: 16px; line-height: 1.45; padding: 0 16px 56px }
+.wrap { max-width: 860px; margin: 0 auto }
+header { padding: 26px 0 8px }
+.kicker { font-size: 13px; letter-spacing: .06em }
+h1 { font-size: clamp(24px, 6vw, 36px); margin: 4px 0 0; line-height: 1.1 }
+button { font: inherit; color: inherit; cursor: pointer }
+.panel { border: 2px solid var(--line); border-radius: 14px; padding: 16px; margin-top: 14px; background: var(--surface) }
+.secs { display: flex; flex-wrap: wrap; gap: 6px }
+.secs .sechead { flex-basis: 100%; font-size: 15px; margin: 10px 0 0; padding-bottom: 2px; border-bottom: 2px solid var(--line) }
+.secs .sechead:first-child { margin-top: 0 }
+.secs button { border: 2px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 14px }
+.secs button[aria-current="true"] { border-color: #000; background: #e6e6e6 }
+.secs small { font-size: 11px; margin-left: 4px }
+.setbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px }
+.setbar button { border: 2px solid #000; background: #fff; border-radius: 9px; padding: 6px 12px; font-size: 14px }
+.setbar button:disabled { opacity: .35; cursor: default }
+#secs.collapsed { display: none }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
+.tools button { border: 2px solid #000; background: #fff; border-radius: 9px; padding: 7px 12px; font-size: 14px }
+.tools .danger { border-color: var(--bad); color: var(--bad) }
+.status { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 14px; margin: 4px 0 10px }
+.card { position: relative; min-height: 260px; border: 3px solid #000; border-radius: 16px; padding: 18px; background: #fff; cursor: pointer; user-select: none }
+.card .tag { font-size: 12px; letter-spacing: .06em; display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.card .side { font-size: 12px; border: 2px solid #000; border-radius: 999px; padding: 2px 10px }
+.card .stem { font-size: 19px; margin: 12px 0 0 }
+.card.back { background: #fffbea; border-color: #b58900 }
+.card .ans { font-size: 19px; margin: 12px 0 0 }
+.card .hint { font-size: 12px; margin-top: 14px; opacity: .75 }
+.card img.qimg { display: block; width: 100%; max-width: 520px; border-radius: 8px; margin: 10px 0 0 }
+.pairs { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 6px }
+.pairs li { display: grid; grid-template-columns: minmax(0, max-content) auto minmax(0, 1fr); gap: 8px; align-items: center; border: 2px solid var(--line); border-radius: 9px; padding: 6px 8px; background: #fff; font-size: 15px }
+.pairs li .arrow { font-size: 15px }
+.pairs img { width: 100%; max-width: 180px; border-radius: 6px; display: block }
+.grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px }
+.grade button { border: 3px solid; border-radius: 12px; padding: 14px; font-size: 17px; background: #fff }
+.grade .miss { border-color: var(--bad); color: var(--bad) }
+.grade .got { border-color: var(--ok); color: var(--ok) }
+.nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px }
+.nav button { border: 2px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 14px; font-size: 14px }
+.flagbtn[aria-pressed="true"] { border-color: #b58900 !important; background: #fff3c4 !important }
+.misstag { font-size: 11px; border: 2px solid var(--bad); color: var(--bad); border-radius: 999px; padding: 1px 8px }
+.done { text-align: center; padding: 24px 8px }
+.done .big { font-size: 44px; margin: 6px 0 }
+.done .tools { justify-content: center }
+mark.dz { background: var(--gold); color: #000; border-radius: 4px; padding: 0 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+.zoomer { position: fixed; inset: 0; z-index: 50; background: #111; display: flex; flex-direction: column }
+.zoomer .zclose { align-self: flex-end; margin: 10px; padding: 8px 14px; border: 0; border-radius: 8px; background: #fff; color: #000 }
+.zoomer .zwrap { flex: 1; overflow: auto }
+.zoomer .zwrap img { display: block; width: 1000px; max-width: none; background: #fff; margin: 0 auto }
+dialog { border: 3px solid #000; border-radius: 14px; max-width: 420px; width: calc(100% - 32px) }
+dialog .tools { justify-content: flex-end }
+.qlink { margin: 6px 0 0; font-size: 14px } .qlink a { color: inherit; font-weight: 700 }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Neurology · Exam 5 · Deck 10 · Movement Disorders · Flashcards</div><p class="qlink"><a href="index.html">← Back to the quiz</a> · flags are shared with the quiz</p>
+    <h1>Movement disorders</h1>
+  </header>
+  <div class="panel">
+    <div class="setbar"><button id="setsToggle"></button><button id="prevSet">← Previous set</button><button id="nextSet">Next set →</button></div>
+    <div class="secs" id="secs"></div>
+    <div class="tools" id="tools"></div>
+  </div>
+  <div class="panel" id="stage"></div>
+</div>
+<dialog id="dlg"><p id="dlgText"></p><div class="tools"><button id="dlgNo">Cancel</button><button id="dlgYes" class="danger">Start over</button></div></dialog>
+<script>
+const sub = s => s.replace(/H2O/g, "H₂O");
+const IMGS = {"wil": "", "wilA": "", "bg": ""};
+const qid = t => { let h = 5381; for (const c of t) h = (h * 33 + c.codePointAt(0)) >>> 0; return "q" + h.toString(36); };
+const SECTIONS = ["Questions with a number", "Image questions", "Diagram questions", "Drug questions", "Tremor", "Localization & motor systems", "Basal ganglia circuits", "Hyperkinetic movements", "Cerebellum & ataxia", "Diseases, genetics & drugs", "Multi-part questions", "Practice questions"];
+const QS_RAW = [
+[
+"Image questions",
+"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:",
+"Wilson disease (“face of the giant panda”)",
+[
+"Huntington disease",
+"Parkinson disease",
+"Friedreich ataxia"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #43."
+],
+[
+"Diagram questions",
+"Label the basal ganglia and related structures.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #8.",
+false,
+[
+[
+"1",
+"Caudate nucleus"
+],
+[
+"2",
+"Putamen"
+],
+[
+"3",
+"Globus pallidus"
+],
+[
+"4",
+"Thalamus"
+],
+[
+"5",
+"Subthalamic nucleus"
+],
+[
+"6",
+"Substantia nigra"
+]
+]
+],
+[
+"Localization & motor systems",
+"Localization: put the questions in order, and match what each asks.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #1.",
+false,
+[
+[
+"Circuit",
+"1 — Which network is involved?"
+],
+[
+"Mechanism",
+"2 — What is disrupting the network?"
+],
+[
+"Cause",
+"3 — What is driving that disruption?"
+]
+]
+],
+[
+"Localization & motor systems",
+"Hypokinetic or hyperkinetic?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #2, #3.",
+false,
+[
+[
+"Less dopamine → more basal ganglia inhibition → less thalamus-to-cortex drive",
+"Hypokinetic"
+],
+[
+"Faulty selection, inhibition or execution of motor programs → unwanted movement",
+"Hyperkinetic"
+]
+]
+],
+[
+"Localization & motor systems",
+"Movement exam: match each domain to what you look for.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #4.",
+false,
+[
+[
+"Rest",
+"Spontaneous movements, postures, tremor, tics, chorea, myoclonus before you start"
+],
+[
+"Posture",
+"Sustained abnormal postures, asymmetry, dystonic posturing"
+],
+[
+"Action",
+"Reaching, writing, finger tapping: action tremor, dystonia, dysmetria, slowness"
+],
+[
+"Movement quality",
+"Speed, size, rhythm and smoothness of repeated movements"
+],
+[
+"Gait",
+"Starting, stride, arm swing, balance, turning"
+]
+]
+],
+[
+"Localization & motor systems",
+"Three motor systems: for each, pick its job and what damage causes. The numbers after each are how many it has.",
+"",
+[],
+"The motor cortex and corticospinal tract supply force, so damage makes you weak and spastic. The basal ganglia select and scale movement, so damage gives too much or too little movement. The cerebellum coordinates and corrects movement, so damage makes you clumsy (ataxia). Source: Anki Neurology Exam 5 · Movement Disorders, card #5, #55.",
+false,
+[
+[
+"Motor cortex and corticospinal tract (1, 2)",
+"1. Weakness\n2. Spasticity"
+],
+[
+"Basal ganglia (1, 4)",
+"1. Tremor\n2. Chorea\n3. Dystonia\n4. Parkinsonism"
+],
+[
+"Cerebellum (3, 1)",
+"1. Ataxia (clumsy, off-target movement)"
+]
+]
+],
+[
+"Localization & motor systems",
+"The primary motor cortex map (homunculus):",
+"Leg is medial; face and arm are lateral",
+[
+"Face is medial; leg is lateral",
+"Arm is medial; leg is lateral",
+"Each body part is on both sides"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #6."
+],
+[
+"Localization & motor systems",
+"A primary motor cortex lesion causes:",
+"Upper motor neuron signs: weakness, brisk reflexes, spasticity, Babinski sign",
+[
+"Rest tremor and rigidity",
+"Chorea",
+"Fasciculations and atrophy"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #7."
+],
+[
+"Basal ganglia circuits",
+"The striatum is made of the:",
+"Caudate and putamen",
+[
+"Globus pallidus and thalamus",
+"Substantia nigra and subthalamic nucleus",
+"Putamen and globus pallidus"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #8."
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia roles: match each.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #9, #10, #11, #12, #45.",
+false,
+[
+[
+"Main input",
+"Striatum"
+],
+[
+"Main output",
+"Globus pallidus internus and substantia nigra pars reticulata"
+],
+[
+"Key excitatory node",
+"Subthalamic nucleus"
+],
+[
+"Main dopamine source",
+"Substantia nigra pars compacta"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia transmitters: excitatory or inhibitory?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #13.",
+false,
+[
+[
+"Glutamate",
+"Excitatory"
+],
+[
+"Gamma-aminobutyric acid",
+"Inhibitory"
+],
+[
+"Dopamine at D1 receptors",
+"Excitatory"
+],
+[
+"Dopamine at D2 receptors",
+"Inhibitory"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Direct or indirect pathway?",
+"",
+[],
+"Overall, dopamine promotes movement. Source: Anki Neurology Exam 5 · Movement Disorders, card #14, #15, #16.",
+false,
+[
+[
+"Dopamine at D1 boosts it",
+"Direct"
+],
+[
+"Dopamine at D2 holds it back",
+"Indirect"
+],
+[
+"Releases the thalamus",
+"Direct"
+],
+[
+"Releases the subthalamic nucleus",
+"Indirect"
+],
+[
+"More movement",
+"Direct"
+],
+[
+"Less movement",
+"Indirect"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Basal ganglia loops: for each circuit, pick its job, where it starts in the striatum and where it stops in the thalamus.",
+"",
+[],
+"The motor circuit runs cortex → putamen → ventral anterior and ventral lateral thalamus → motor and premotor cortex. The oculomotor circuit runs through the caudate to the ventral anterior and dorsomedial thalamus. The associative circuit takes frontal, parietal and temporal association areas into the caudate and nucleus accumbens, then to the ventral anterior and centromedian thalamus. Source: Anki Neurology Exam 5 · Movement Disorders, card #17, #18, #20.",
+false,
+[
+[
+"Motor circuit",
+"Putamen"
+],
+[
+"Oculomotor circuit",
+"Caudate"
+],
+[
+"Associative circuit",
+"Caudate and nucleus accumbens"
+]
+]
+],
+[
+"Basal ganglia circuits",
+"Which basal ganglia circuit handles emotion and motivation and gets heavy dopamine input?",
+"Limbic circuit",
+[
+"Motor circuit",
+"Oculomotor circuit",
+"Associative circuit"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #19."
+],
+[
+"Basal ganglia circuits",
+"Oculomotor circuit outputs: match each.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #18.",
+false,
+[
+[
+"Ventral anterior thalamus",
+"Projects to the frontal eye fields, where gaze starts"
+],
+[
+"Dorsomedial thalamus",
+"Links to limbic and prefrontal networks for orienting to rewarding things"
+],
+[
+"Substantia nigra",
+"Projects to the superior colliculus to aim the eyes"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Dystonia involves the basal ganglia, thalamus, cortex and cerebellum, with:",
+"Reduced surround inhibition, so competing motor patterns leak through",
+[
+"Too much dopamine in the striatum",
+"Loss of the corticospinal tract",
+"Damage to the peripheral nerves"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #21, #22."
+],
+[
+"Hyperkinetic movements",
+"A classic clue to dystonia:",
+"A sensory trick (touching the face or limb) briefly improves the posture",
+[
+"It disappears completely with action",
+"It is rhythmic at a fixed frequency",
+"It is preceded by an urge"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #21."
+],
+[
+"Hyperkinetic movements",
+"Phasic or tonic dystonia?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #23, #24.",
+false,
+[
+[
+"Brief, jerky or shaky contractions, worse with voluntary movement",
+"Phasic"
+],
+[
+"Sustained contraction giving a persistent abnormal posture",
+"Tonic"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Dystonia or spasticity?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #26, #27.",
+false,
+[
+[
+"Comes from basal ganglia circuits",
+"Dystonia"
+],
+[
+"Comes from the corticospinal tract",
+"Spasticity"
+],
+[
+"Variable tone",
+"Dystonia"
+],
+[
+"Tone rises with faster stretch",
+"Spasticity"
+],
+[
+"Normal or slightly brisk reflexes",
+"Dystonia"
+],
+[
+"Brisk reflexes and clonus",
+"Spasticity"
+],
+[
+"Twisting and posturing",
+"Dystonia"
+],
+[
+"Flexor or extensor pattern",
+"Spasticity"
+],
+[
+"May be shaken out",
+"Dystonia"
+],
+[
+"Usually fixed",
+"Spasticity"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Abnormal movements by speed and rhythm: match each.",
+"",
+[],
+"Tremor is rhythmic; myoclonus is a shock-like jerk; chorea is quick and flows between body parts; athetosis is slow and writhing. Source: Anki Neurology Exam 5 · Movement Disorders, card #28, #29, #37, #44, #50.",
+false,
+[
+[
+"Rhythmic back-and-forth around a joint",
+"Tremor"
+],
+[
+"Sudden, brief, shock-like jerks",
+"Myoclonus"
+],
+[
+"Brief, irregular, unpredictable, flowing from one body part to another",
+"Chorea"
+],
+[
+"Slow, writhing, continuous movements of the fingers and hands",
+"Athetosis"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Other abnormal movements: match each.",
+"",
+[],
+"Tics can be held back for a while and come with an urge; akathisia is a feeling of restlessness; tardive dyskinesia is repetitive movement of the mouth, tongue and jaw. Source: Anki Neurology Exam 5 · Movement Disorders, card #35, #58, #59.",
+false,
+[
+[
+"Rapid, repetitive movements or sounds, briefly suppressible, with an urge beforehand",
+"Tics"
+],
+[
+"Inner restlessness; can't stay still",
+"Akathisia"
+],
+[
+"Repetitive mouth, tongue and jaw movements",
+"Tardive dyskinesia"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Compared with chorea, tics are more often:",
+"Stereotyped, repetitive, suppressible and preceded by an urge",
+[
+"Random and flowing between body parts",
+"Slow and writhing",
+"Present only during sleep"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #35."
+],
+[
+"Hyperkinetic movements",
+"Essential or dystonic tremor?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #39.",
+false,
+[
+[
+"Regular",
+"Essential"
+],
+[
+"Irregular",
+"Dystonic"
+]
+]
+],
+[
+"Hyperkinetic movements",
+"Essential tremor:",
+"Shows up with action or holding a posture; affects the hands, head and voice",
+[
+"Appears only at rest and fades with movement",
+"Is irregular with a null point",
+"Only affects the legs"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #38."
+],
+[
+"Hyperkinetic movements",
+"Parkinson tremor:",
+"Mostly at rest, often starts on one side, and may lessen with voluntary movement",
+[
+"Only with action",
+"Always on both sides from the start",
+"Shock-like and irregular"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #49."
+],
+[
+"Hyperkinetic movements",
+"Positive or negative myoclonus?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #51.",
+false,
+[
+[
+"A sudden muscle contraction makes a brief jerk",
+"Positive"
+],
+[
+"A brief pause in muscle activity makes a momentary loss of posture",
+"Negative"
+]
+]
+],
+[
+"Cerebellum & ataxia",
+"Parts of the cerebellum: match each. The number after each is how many jobs it has.",
+"",
+[],
+"Each name tells you what it connects to: spino = spinal cord (muscle tone and carrying out skilled movement), cerebro = cerebrum (planning and learned skills), vestibulo = inner ear balance system (balance and eye movements). Source: Anki Neurology Exam 5 · Movement Disorders, card #52, #53, #54.",
+false,
+[
+[
+"1. Muscle tone\n2. Coordinating skilled voluntary movement",
+"Spinocerebellum (2)"
+],
+[
+"1. Planning movement\n2. Adjusting voluntary activity\n3. Storing procedural memory",
+"Cerebrocerebellum (3)"
+],
+[
+"1. Balance\n2. Eye movements",
+"Vestibulocerebellum (2)"
+]
+]
+],
+[
+"Cerebellum & ataxia",
+"Cerebellar or sensory ataxia?",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #55.",
+false,
+[
+[
+"Same with eyes open or closed",
+"Cerebellar"
+],
+[
+"Much worse with eyes closed",
+"Sensory"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Inherited movement disorders: for each, pick its gene, inheritance and symptoms. The number after each is how many symptoms it has.",
+"",
+[],
+"Huntington disease is a dominant CAG repeat in HTT; the striatum degenerates first. Wilson disease is a recessive ATP7B mutation that blocks copper excretion, so copper builds up in the liver and brain. Friedreich ataxia is a recessive GAA repeat in FXN on chromosome 9. Quick rule: thinking problems point to Huntington, a mix of movement types to Wilson, and lost position sense with no reflexes to Friedreich. Full symptom lists: Huntington also has psychiatric or behavioral symptoms; Wilson also has chorea, slurred speech, gait problems, ataxia, and behavior and personality changes; Friedreich also has slurred speech and weakness. Source: Anki Neurology Exam 5 · Movement Disorders, card #30, #31, #32, #40, #42, #56.",
+false,
+[
+[
+"Huntington disease (2)",
+"Autosomal dominant"
+],
+[
+"Wilson disease (3)",
+"Autosomal recessive"
+],
+[
+"Friedreich ataxia (3)",
+"Autosomal recessive"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Clinical features: match each disease.",
+"",
+[],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #25, #34, #36, #48.",
+false,
+[
+[
+"Chorea after strep with mood swings, low tone, can't keep a posture (milkmaid sign), poor coordination",
+"Sydenham chorea"
+],
+[
+"Slowness, rigidity, rest tremor, unsteady posture, shuffling gait, less arm swing",
+"Parkinson disease"
+],
+[
+"Several motor tics plus at least one vocal tic",
+"Tourette syndrome"
+],
+[
+"Child with fluctuating tone and twisting movements after deep gray matter injury",
+"Dyskinetic cerebral palsy"
+]
+]
+],
+[
+"Diseases, genetics & drugs",
+"Sydenham chorea follows:",
+"A recent group A strep infection, as part of acute rheumatic fever",
+[
+"A viral encephalitis",
+"A copper buildup",
+"A stroke in the striatum"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #33."
+],
+[
+"Diseases, genetics & drugs",
+"Important causes of chorea:",
+"Huntington disease, Sydenham chorea, lupus, and metabolic and genetic disorders",
+[
+"Parkinson disease and essential tremor",
+"Multiple sclerosis and migraine",
+"Friedreich ataxia and Tourette syndrome"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #28."
+],
+[
+"Diseases, genetics & drugs",
+"Parkinson disease: cause and hallmark:",
+"Loss of dopamine neurons in the substantia nigra pars compacta; alpha-synuclein Lewy bodies",
+[
+"Copper buildup in the basal ganglia; giant panda sign",
+"Striatal loss from a CAG repeat",
+"Cerebellar loss from a GAA repeat"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #46, #47."
+],
+[
+"Diseases, genetics & drugs",
+"Friedreich ataxia degenerates the:",
+"Spinocerebellar pathways, dorsal columns and peripheral sensory nerves",
+[
+"Striatum and substantia nigra",
+"Motor cortex only",
+"Optic nerves"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #57."
+],
+[
+"Diseases, genetics & drugs",
+"Wilson disease mainly affects the:",
+"Basal ganglia",
+[
+"Cerebellum only",
+"Occipital cortex",
+"Spinal cord"
+],
+"Source: Anki Neurology Exam 5 · Movement Disorders, card #41."
+]
+];
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const DISEASES = ["huntington disease", "sydenham chorea", "wilson disease", "friedreich ataxia", "parkinson disease", "tourette syndrome", "dyskinetic cerebral palsy", "essential tremor", "dystonia", "chorea", "athetosis", "myoclonus", "akathisia", "tardive dyskinesia", "acute rheumatic fever", "systemic lupus erythematosus"];
+const DZ = new RegExp("(^|[^\\w])(" + DISEASES.map(esc).sort((a, b) => b.length - a.length).map(d => d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "(?:'|&#39;)")).join("|") + ")(?![\\w])", "gi");
+const fmt = s => esc(sub(s)).replace(/\n/g, "<br>").replace(DZ, (m, pre, d) => `${pre}<mark class="dz">${d}</mark>`);
+const AREA = {"Questions with a number": "Questions with a number", "Image questions": "Image questions", "Diagram questions": "Diagram questions", "Drug questions": "Drug questions", "Tremor": "Tremor", "Localization & motor systems": "Localization & motor systems", "Basal ganglia circuits": "Basal ganglia circuits", "Hyperkinetic movements": "Hyperkinetic movements", "Cerebellum & ataxia": "Cerebellum & ataxia", "Diseases, genetics & drugs": "Diseases, genetics & drugs", "Multi-part questions": "Multi-part questions", "Practice questions": "Practice questions"};
+const AIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wilA"};
+const QIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wil", "Label the basal ganglia and related structures.": "bg"};
+const $ = id => document.getElementById(id);
+const QS = QS_RAW.map(q => ({ id: qid(q[1]), sec: q[0], text: q[1], ans: q[2], wrong: q[3] || [], match: q[6] || null }));
+QS.forEach(q => { if (q.match) q.ans = q.match.map(m => m[1]).join(" | "); });
+const ORDERED = SECTIONS.flatMap(s => QS.filter(q => q.sec === s));
+// Sets never cross topic areas; within each area the multi-part (dropdown) questions come first (user's request)
+const GROUPS = (() => { const solo = SECTIONS.slice(0, 5), M = "Multi-part questions", P = "Practice questions";
+  const rest = ORDERED.filter(q => !solo.includes(q.sec) && q.sec !== P && q.sec !== M), areas = [...new Set(rest.map(q => AREA[q.sec]))];
+  return [...solo.map(s => ORDERED.filter(q => q.sec === s)), ...areas.map(a => rest.filter(q => AREA[q.sec] === a)), ORDERED.filter(q => q.sec === M), ORDERED.filter(q => q.sec === P)]
+    .filter(g => g.length).map(g => [...g.filter(q => q.match), ...g.filter(q => !q.match)]); })();
+ORDERED.splice(0, ORDERED.length, ...GROUPS.flat());
+const PER = 10, ROUNDS = [];
+GROUPS.forEach(g => { for (let i = 0; i < g.length; i += PER) ROUNDS.push(g.slice(i, i + PER)); });
+const qnum = q => ORDERED.indexOf(q) + 1;
+const areaOf = qs => { const c = {}; qs.forEach(q => c[AREA[q.sec]] = (c[AREA[q.sec]] || 0) + 1); return Object.keys(c).sort((a, b) => c[b] - c[a])[0]; };
+
+// Per-card history: how often you marked it "missed it". Kept in your account when available, this browser as fallback.
+const KEY = "neu5jcardsv1";
+let hist = {}, flags = {};
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s) hist = s.hist || {}; } catch (e) {}
+const QKEY = "neu5jv1";   // the quiz on this page shares its flags with these cards
+try { const t = JSON.parse(localStorage.getItem(QKEY) || "null"); if (t && t.flags) flags = t.flags; } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ hist })); const t = JSON.parse(localStorage.getItem(QKEY) || "{}"); t.flags = flags; localStorage.setItem(QKEY, JSON.stringify(t)); } catch (e) {} };
+// One-time clear of all flags (user's request), in this browser and in the account copy
+let clearFlags = false;
+
+const h = q => hist[q.id] || { tries: 0, misses: 0 };
+let docRef = null, qRef = null, writing = false, pending = false;
+async function connect() {
+  try {
+    const user = await window.claude?.use?.("user"), db = await window.claude?.use?.("db");
+    const id = user ? await user.id() : null;
+    if (!db || !id) return;
+    docRef = db.collection("data/users/" + id).doc("neu5jcards"); qRef = db.collection("data/users/" + id).doc("neu5j");
+    const snap = await docRef.get();
+    const remote = snap.exists ? (snap.data().hist || {}) : {};
+    for (const k in hist) if (!remote[k] || hist[k].tries > remote[k].tries) remote[k] = hist[k];
+    hist = remote; const qs = await qRef.get(); if (qs.exists) flags = qs.data().flags || {}; save(); render();
+  } catch (e) {}
+}
+async function push() {
+  if (!docRef) return;
+  if (writing) { pending = true; return; }
+  writing = true;
+  try { await docRef.set({ hist, updated: new Date().toISOString() }); } catch (e) {}
+  try { const qs = await qRef.get(); await qRef.set({ ...(qs.exists ? qs.data() : { hist: {} }), flags, updated: new Date().toISOString() }); } catch (e) {}
+  writing = false; if (pending) { pending = false; push(); }
+}
+
+let setsHidden = (() => { try { return localStorage.getItem("neu5jcardsSetsHidden") !== "0"; } catch (e) { return true; } })();
+// Deck state
+let deck = [], deckName = "", deckKind = "set", ri = 0, pos = 0, flipped = false, results = {};
+function openRound(k) { ri = k; deckKind = "set"; deck = ROUNDS[k].slice(); deckName = `Cards ${qnum(deck[0])}–${qnum(deck[deck.length - 1])}`; start(); }
+function openPractice(list, name, kind) { deck = list.slice(); deckName = name; deckKind = kind; start(); }
+function start() { pos = 0; flipped = false; results = {}; render(); window.scrollTo({ top: $("stage").offsetTop - 10, behavior: "smooth" }); }
+const mostMissed = () => ORDERED.filter(q => h(q).misses > 0).sort((a, b) => h(b).misses - h(a).misses);
+
+function zoomImg(src) {
+  const o = document.createElement("div"); o.className = "zoomer";
+  o.innerHTML = `<button class="zclose">✕ Close</button><div class="zwrap"><img src="${src}" alt="Enlarged lecture image"></div>`;
+  o.querySelector(".zclose").onclick = e => { e.stopPropagation(); o.remove(); };
+  document.body.appendChild(o);
+}
+const imgTag = key => `<img class="qimg" src="${IMGS[key]}" alt="Lecture image" data-zoom="1">`;
+
+function renderNav() {
+  const el = $("secs"); el.innerHTML = "";
+  el.classList.toggle("collapsed", setsHidden);
+  const tg = $("setsToggle"); tg.textContent = setsHidden ? "▸ Show all sets" : "▾ Hide sets";
+  tg.onclick = () => { setsHidden = !setsHidden; try { localStorage.setItem("neu5jcardsSetsHidden", setsHidden ? "1" : "0"); } catch (e) {} renderNav(); };
+  const inSet = deckKind === "set";
+  $("prevSet").disabled = !inSet || ri <= 0; $("nextSet").disabled = !inSet || ri >= ROUNDS.length - 1;
+  $("prevSet").onclick = () => openRound(ri - 1); $("nextSet").onclick = () => openRound(ri + 1);
+  ROUNDS.forEach((r, k) => {
+    const ar = areaOf(r);
+    if (ar !== (k ? areaOf(ROUNDS[k - 1]) : null)) { const hd = document.createElement("div"); hd.className = "sechead"; hd.textContent = ar; el.appendChild(hd); }
+    const b = document.createElement("button"), m = r.filter(q => h(q).misses > 0).length;
+    b.innerHTML = `${qnum(r[0])}–${qnum(r[r.length - 1])}${m ? `<small>${m} missed</small>` : ""}`;
+    b.setAttribute("aria-current", deckKind === "set" && ri === k ? "true" : "false");
+    b.onclick = () => openRound(k);
+    el.appendChild(b);
+  });
+  const t = $("tools"); t.innerHTML = "";
+  const mm = mostMissed(), fl = ORDERED.filter(q => flags[q.id]);
+  if (false) { const b = document.createElement("button"); b.textContent = `Most missed (${mm.length})`; b.onclick = () => openPractice(mm, "Most missed", "missed"); t.appendChild(b); }
+  if (fl.length) { const b = document.createElement("button"); b.textContent = `⚑ Flagged (${fl.length})`; b.onclick = () => openPractice(fl, "Flagged cards", "flagged"); t.appendChild(b); }
+  const sh = document.createElement("button"); sh.textContent = "Shuffle this deck"; sh.onclick = () => { for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; } pos = 0; flipped = false; render(); }; t.appendChild(sh);
+  const rs = document.createElement("button"); rs.className = "danger"; rs.textContent = "Start over"; rs.onclick = () => { $("dlgText").textContent = "Clear all your missed marks and flags for these flashcards?"; $("dlg").showModal(); }; t.appendChild(rs);
+}
+
+function front(q) {
+  const key = QIMG[q.text];
+  return `${key ? imgTag(key) : ""}<p class="stem">${fmt(q.text)}</p>`;
+}
+function back(q) {
+  if (q.match) {
+    return `${QIMG[q.text] ? imgTag(QIMG[q.text]) : ""}<ul class="pairs">${q.match.map(([l, r]) => `<li><span>${l.startsWith("img:") ? `<img src="${IMGS[l.slice(4)]}" alt="Lecture image" data-zoom="1">` : fmt(l)}</span><span class="arrow">→</span><span>${fmt(r)}</span></li>`).join("")}</ul>`;
+  }
+  return `<p class="ans">${fmt(q.ans)}</p>${AIMG[q.text] ? imgTag(AIMG[q.text]) : ""}`;
+}
+
+function render() {
+  renderNav();
+  const st = $("stage");
+  if (!deck.length) { openRound(0); return; }
+  if (pos >= deck.length) {
+    const missed = deck.filter(q => results[q.id] === "miss"), got = deck.filter(q => results[q.id] === "got").length;
+    st.innerHTML = `<div class="done"><div>${deckName} finished</div><div class="big">${got}/${deck.length}</div><div>${missed.length ? `${missed.length} marked "missed it"` : "All marked \"got it\""}</div><div class="tools" id="doneTools"></div></div>`;
+    const dt = $("doneTools");
+    if (missed.length) { const b = document.createElement("button"); b.textContent = `Redo missed (${missed.length})`; b.onclick = () => openPractice(missed, `Missed in ${deckName}`, "redo"); dt.appendChild(b); }
+    const again = document.createElement("button"); again.textContent = "Go again"; again.onclick = () => openPractice(deck, deckName, deckKind); dt.appendChild(again);
+    if (deckKind === "set" && ri < ROUNDS.length - 1) { const nx = document.createElement("button"); nx.textContent = "Next set →"; nx.onclick = () => openRound(ri + 1); dt.appendChild(nx); }
+    const mm = mostMissed();
+    if (false) { const b = document.createElement("button"); b.textContent = `Most missed (${mm.length})`; b.onclick = () => openPractice(mm, "Most missed", "missed"); dt.appendChild(b); }
+    return;
+  }
+  const q = deck[pos], hq = h(q);
+  st.innerHTML = `<div class="status"><span>${deckName}</span><span>Card ${pos + 1} of ${deck.length}</span></div>
+    <div class="card${flipped ? " back" : ""}" id="card" role="button" tabindex="0" aria-label="${flipped ? "Answer side. Tap to see question" : "Question side. Tap to see answer"}">
+      <div class="tag"><span>Q${qnum(q)} · ${q.sec}</span><span class="side">${flipped ? "Answer" : "Question"}</span></div>
+      ${hq.misses ? `<div style="margin-top:6px"><span class="misstag">Missed ${hq.misses} of ${hq.tries}</span></div>` : ""}
+      ${flipped ? `<p class="stem" style="font-size:14px;opacity:.7">${fmt(q.text)}</p>${back(q)}` : front(q)}
+      <div class="hint">${flipped ? "Tap to see the question again" : "Tap the card to flip" + (QIMG[q.text] ? " · tap the image to enlarge" : "")}</div>
+    </div>
+    ${flipped ? `<div class="grade"><button class="miss" id="bMiss">✗ Missed it</button><button class="got" id="bGot">✓ Got it</button></div>` : ""}
+    <div class="nav"><button id="bPrev"${pos ? "" : " disabled"}>← Back</button><button class="flagbtn" id="bFlag" aria-pressed="${flags[q.id] ? "true" : "false"}">${flags[q.id] ? "⚑ Flagged" : "⚐ Flag"}</button><button id="bNext">Skip →</button></div>`;
+  const card = $("card");
+  card.onclick = e => { if (e.target.dataset.zoom) { zoomImg(e.target.src); return; } flipped = !flipped; render(); };
+  card.onkeydown = e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); flipped = !flipped; render(); } };
+  if (flipped) { $("bMiss").onclick = () => grade(q, "miss"); $("bGot").onclick = () => grade(q, "got"); }
+  $("bPrev").onclick = () => { pos--; flipped = false; render(); };
+  $("bNext").onclick = () => { pos++; flipped = false; render(); };
+  $("bFlag").onclick = () => { if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true; save(); push(); render(); };
+}
+function grade(q, r) {
+  results[q.id] = r;
+  const x = hist[q.id] = { ...h(q) }; x.tries++; if (r === "miss") x.misses++;
+  save(); push(); pos++; flipped = false; render();
+}
+$("dlgNo").onclick = () => $("dlg").close();
+$("dlgYes").onclick = () => { hist = {}; flags = {}; save(); push(); $("dlg").close(); openRound(0); };
+document.addEventListener("keydown", e => {
+  if (document.querySelector(".zoomer")) { if (e.key === "Escape") document.querySelector(".zoomer").remove(); return; }
+  if (pos >= deck.length || $("dlg").open) return;
+  if (e.key === "ArrowRight") { pos++; flipped = false; render(); } else if (e.key === "ArrowLeft" && pos) { pos--; flipped = false; render(); }
+  else if (flipped && (e.key === "1" || e.key === "2")) grade(deck[pos], e.key === "1" ? "miss" : "got");
+});
+openRound(0); connect();
+</script>
+</body>
+</html>
