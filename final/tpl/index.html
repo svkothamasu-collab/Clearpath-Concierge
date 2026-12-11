@@ -1425,6 +1425,7 @@ function renderMatch(c, q, store) {
     p.className = "hint " + (ok ? "good" : "bad");
     p.textContent = ok ? "Correct." : `${picked.filter((x, i) => x === q.match[i][1]).length} of ${q.match.length} matched. Correct answers are shown above.`;
     c.appendChild(p);
+    if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
     if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
     return;
   }
