@@ -25,17 +25,17 @@
    ]
   ],
   [
-   "Rule (spinal cord infarct): match each set of distinct symptoms to its infarct\nShared symptoms:\n1. Findings below the level of the infarct\n2. Bilateral findings (anterior and posterior spinal artery)",
+   "Rule (spinal cord infarct): match each set of distinct symptoms to its infarct\nShared symptoms (anterior and posterior spinal artery):\n1. Bilateral findings below the level of the infarct",
    "Anterior spinal artery infarct | Posterior spinal artery infarct | Radicular artery infarct",
    [],
-   "Shared — anterior and posterior spinal artery: bilateral findings below the level of the cord.\n\nDistinct — Anterior spinal artery: bilateral motor weakness; bilateral loss of pain and temperature\nDistinct — Posterior spinal artery: bilateral loss of proprioception and vibration sense; ataxia\nDistinct — Radicular artery: hemicord syndrome — ipsilateral weakness and loss of fine touch/pin prick, contralateral loss of pain and temperature\n\nClue: anterior = motor + pain/temp; posterior = proprioception/vibration; radicular = one-sided (hemicord).\nSource: your Strokes infarct cards (Exam 5).",
+   "Shared — anterior and posterior spinal artery: bilateral findings below the level of the infarct.\n\nDistinct — Anterior spinal artery: motor weakness; loss of pain and temperature\nDistinct — Posterior spinal artery: loss of proprioception and vibration sense; ataxia\nDistinct — Radicular artery: hemicord syndrome — ipsilateral weakness and loss of fine touch/pin prick, contralateral loss of pain and temperature\n\nClue: anterior = motor + pain/temp; posterior = proprioception/vibration; radicular = one-sided (hemicord).\nSource: your Strokes infarct cards (Exam 5).",
    [
     [
-     "Distinct symptoms:\n1. Bilateral motor weakness\n2. Bilateral loss of pain and temperature",
+     "Distinct symptoms:\n1. Motor weakness\n2. Loss of pain and temperature",
      "Anterior spinal artery infarct"
     ],
     [
-     "Distinct symptoms:\n1. Bilateral loss of proprioception and vibration sense\n2. Ataxia",
+     "Distinct symptoms:\n1. Loss of proprioception and vibration sense\n2. Ataxia",
      "Posterior spinal artery infarct"
     ],
     [
