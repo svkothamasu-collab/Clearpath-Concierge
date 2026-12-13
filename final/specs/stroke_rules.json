@@ -74,13 +74,13 @@
    "Transcortical aphasia (repetition kept) = ACA, from watershed infarcts at the ACA-MCA border.\nSource: your Left ACA card (Exams 1 & 2) and transcortical aphasia cards (Exam 5)."
   ],
   [
-   "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss\n4. Neglect",
+   "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Contralateral face and arm weakness\n2. Contralateral face and arm sensory loss\n3. Contralateral visual field loss\n4. Contralateral neglect",
    "MCA deep infarct | MCA infarct | MCA stem infarct",
    [],
-   "Shared symptoms (MCA infarct and MCA stem infarct):\n1. Face and arm weakness\n2. Face and arm sensory loss\n3. Visual field loss (MCA infarct: \"visual field deficit\"; stem: \"homonymous hemianopia\")\n4. Neglect (MCA infarct: \"hemineglect\"; stem: \"profound hemineglect\")\n\nDistinct — MCA infarct:\n1. ONE aphasia type: Broca's OR Wernicke's\n\nDistinct — MCA stem infarct (the WHOLE side):\n1. Hemiplegia (paralysis of the whole side)\n2. Hemianesthesia (sensory loss of the whole side)\n3. GLOBAL aphasia or PROFOUND neglect\n\nDistinct — MCA deep infarct:\n1. Pure motor hemiparesis\n\nSource: your MCA infarct, MCA stem infarct and MCA deep infarct cards (Exams 1 & 2).",
+   "Shared symptoms (MCA infarct and MCA stem infarct), all on the side OPPOSITE the stroke:\n1. Contralateral face and arm weakness\n2. Contralateral face and arm sensory loss\n3. Contralateral visual field loss\n4. Contralateral neglect\n\nDistinct — MCA infarct: Broca's OR Wernicke's aphasia (one type)\nDistinct — MCA stem infarct: Global aphasia\nDistinct — MCA deep infarct: Contralateral pure motor hemiparesis\n\nSource: your MCA infarct, MCA stem infarct and MCA deep infarct cards (Exams 1 & 2).",
    [
     [
-     "Distinct symptoms:\n1. Pure motor hemiparesis",
+     "Distinct symptoms:\n1. Contralateral pure motor hemiparesis",
      "MCA deep infarct"
     ],
     [
@@ -88,7 +88,7 @@
      "MCA infarct"
     ],
     [
-     "Distinct symptoms:\n1. Hemiplegia (whole side)\n2. Hemianesthesia (whole side)\n3. Global aphasia or profound neglect",
+     "Distinct symptoms:\n1. Global aphasia",
      "MCA stem infarct"
     ]
    ]
