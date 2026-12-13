@@ -56,7 +56,7 @@ for code, ex in EXAMS:
         elif not b and "||" in r["text"] and noimg(r["text"].split("||")[1]).strip():
             x = ansfmt(noimg(r["text"].split("||")[1])); pool[r["deck"]].append(x); stems[x] = toks(r["text"].split("||")[0])
     allpool = [x for v in pool.values() for x in v]
-    QS, FC, QIMG, AIMG, CQIMG, CAIMG, IMGS = [], [], {}, {}, {}, {}, {}
+    QS, FC, QIMG, AIMG, CQIMG, CAIMG, IMGS, EXTRA = [], [], {}, {}, {}, {}, {}, {}
     seen = set()
     def uniq(t):
         u, k = t, 2
@@ -169,7 +169,7 @@ for code, ex in EXAMS:
                 if x.lower() != al and x.lower() not in {y.lower() for y in res}: res.append(x)
                 if len(res) == 3: break
             return res
-        out = []
+        out = []; EXTRA.clear()
         for q in QS:
             if len(q) < 7 or q[1].startswith("Rule"): out.append(q); continue
             sec, t, _, _, why, _, rws = q
@@ -178,6 +178,23 @@ for code, ex in EXAMS:
             if "GRE or SWI: (7) _____ indicates blood product" in card:   # kept as one dropdown (on request)
                 nt = uniq("Match each numbered blank:\n" + card)
                 mr = [[f"({k})", {"hyperintense": "hyperintense (bright)", "dark": "hypointense (dark)"}.get(a, a)] for k, (_, a) in enumerate(rws, 1)]
+                out.append([sec, nt, " | ".join(x[1] for x in mr), [], why, False, mr])
+                if t in QIMG: QIMG[nt] = QIMG.pop(t)
+                if t in AIMG: AIMG[nt] = AIMG.pop(t)
+                continue
+            if n <= 3 and not (sec == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + card)):   # 2-3 blank cards: one dropdown (on request)
+                nt = uniq("Match each numbered blank:\n" + card)
+                tia = "temporary lack of blood flow" in card
+                mr = [[f"({k})", "Transient ischemic attack" if tia and a == "TIA" else a] for k, (_, a) in enumerate(rws, 1)]
+                ans = list(dict.fromkeys(x[1] for x in mr))
+                if tia: dw = ["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"]
+                else:
+                    per = [dwrong(a, sec, card, own) for a in ans]; dw = []
+                    for j in range(3):
+                        for w in per:
+                            if j < len(w) and w[j].lower() not in {x.lower() for x in dw + ans}: dw.append(w[j])
+                    dw = dw[:3]
+                ch = ans + dw; random.shuffle(ch); EXTRA[nt] = ch
                 out.append([sec, nt, " | ".join(x[1] for x in mr), [], why, False, mr])
                 if t in QIMG: QIMG[nt] = QIMG.pop(t)
                 if t in AIMG: AIMG[nt] = AIMG.pop(t)
@@ -225,7 +242,7 @@ for code, ex in EXAMS:
                "Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the stroke.\nMap: right-sided lesions, black = vision lost. A left PCA stroke is the mirror image (right homonymous hemianopia).")}
         MAPNOTE = "Map: right-sided lesions, black = vision lost. Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the lesion."
         for t in ["Lesion of the optic nerve creates", "Lesion of the lateral portion of the optic chiasm creates", "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Contralateral face and arm weakness\n2. Contralateral face and arm sensory loss\n3. Contralateral visual field loss\n4. Contralateral neglect",
-                  "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion", "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion (card 2)"]:
+                  "Match each numbered blank:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion", "Match each numbered blank:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion (card 2)"]:
             ADD[t] = ("mvisualfieldmap", ADD["Lesion of the occipital lobe creates"][1], MAPNOTE)
         for q in QS:
             if q[1].replace("⟦", "").replace("⟧", "") in ADD:
@@ -233,6 +250,6 @@ for code, ex in EXAMS:
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
-                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS)
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA)
     open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
