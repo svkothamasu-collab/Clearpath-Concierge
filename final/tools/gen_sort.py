@@ -175,6 +175,13 @@ for code, ex in EXAMS:
             sec, t, _, _, why, _, rws = q
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
+            if "GRE or SWI: (7) _____ indicates blood product" in card:   # kept as one dropdown (on request)
+                nt = uniq("Match each numbered blank:\n" + card)
+                mr = [[f"({k})", {"hyperintense": "hyperintense (bright)", "dark": "hypointense (dark)"}.get(a, a)] for k, (_, a) in enumerate(rws, 1)]
+                out.append([sec, nt, " | ".join(x[1] for x in mr), [], why, False, mr])
+                if t in QIMG: QIMG[nt] = QIMG.pop(t)
+                if t in AIMG: AIMG[nt] = AIMG.pop(t)
+                continue
             for i, (_, a) in enumerate(rws, 1):
                 k = card.find(f"({i}) _____"); hc = card if k < 0 else card[:k] + "⟦" + f"({i}) _____" + "⟧" + card[k + len(f"({i}) _____"):]   # highlight the blank this part asks for
                 nt = uniq(f"Part {i} of {n}:\n{hc}")
