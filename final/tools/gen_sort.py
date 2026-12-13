@@ -56,7 +56,7 @@ for code, ex in EXAMS:
         elif not b and "||" in r["text"] and noimg(r["text"].split("||")[1]).strip():
             x = ansfmt(noimg(r["text"].split("||")[1])); pool[r["deck"]].append(x); stems[x] = toks(r["text"].split("||")[0])
     allpool = [x for v in pool.values() for x in v]
-    QS, FC, QIMG, AIMG, CQIMG, CAIMG, IMGS, EXTRA = [], [], {}, {}, {}, {}, {}, {}
+    QS, FC, QIMG, AIMG, CQIMG, CAIMG, IMGS, EXTRA, VISM = [], [], {}, {}, {}, {}, {}, {}, []
     seen = set()
     def uniq(t):
         u, k = t, 2
@@ -170,34 +170,120 @@ for code, ex in EXAMS:
                 if len(res) == 3: break
             return res
         out = []; EXTRA.clear()
+        # look-alike cards (same card text, "(card N)") are merged into one compare question (on request)
+        base = lambda q: re.sub(r" \(card \d+\)$", "", q[1].split(": ", 1)[1])
+        fams = collections.defaultdict(list)
         for q in QS:
+            if len(q) == 7 and not q[1].startswith("Rule") and ": " in q[1]: fams[(q[0], base(q))].append(q)
+        isvis = lambda b: b.startswith("This type of vision ((1) _____)")
+        fams = {k: v for k, v in fams.items() if len(v) > 1 and (isvis(k[1]) or not any(x[1] in QIMG for x in v))
+                and not (k[0] == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + k[1]))}
+        famof = {id(x): k for k, v in fams.items() for x in v}
+        def mergefam(k, mem):
+            sec, b = k; nb = len(mem[0][6]); V = [[r[1] for r in x[6]] for x in mem]
+            if any(len(v) != nb for v in V): return False
+            mean = [sum(len(v[j]) for v in V) / len(V) for j in range(nb)]
+            same = [j for j in range(nb) if len({v[j].lower() for v in V}) == 1]
+            ask = [j for j in range(nb) if j not in same and mean[j] <= 30]
+            if not ask: ask = [min((j for j in range(nb) if j not in same), key=lambda j: mean[j])]
+            if len(ask) == nb - len(same) and nb - len(same) > 1: ask = ask[1:]   # keep the first differing blank as the cue
+            own = {x.lower() for v in V for x in v}
+            def line(v, cols=()):
+                s_ = b
+                for j in range(nb):
+                    s_ = s_.replace(f"({j + 1}) _____", ("⟦_____⟧" if j in cols else "_____") if j in ask else v[j], 1)
+                return re.sub(r"\s*\n\s*", "; ", re.sub(r":\s*\n", ": ", s_)).replace(":;", ":")
+            why = "\n".join(dict.fromkeys(l for x in mem for l in x[4].split("\n") if l.strip()))
+            rch = [list(range(len(mem)))[i:i + 3] for i in range(0, len(mem), 3)]
+            if len(rch) > 1 and len(rch[-1]) == 1: rch[-2], rch[-1] = rch[-2][:-1], rch[-2][-1:] + rch[-1]
+            bch = [ask[i:i + 3] for i in range(0, len(ask), 3)]
+            parts = [(r, c) for r in rch for c in bch]; m = len(parts)
+            for pi, (rows, cols) in enumerate(parts, 1):
+                stem = "\n".join(f"{i}. " + line(V[r], cols if len(bch) > 1 else ()) for i, r in enumerate(rows, 1))
+                nt = uniq((f"Part {pi} of {m}:\n" if m > 1 else "") + stem)
+                R = [[V[r][j] for j in cols] for r in rows]
+                lab = lambda R_: "\n".join(f"{i}. " + " · ".join(c) for i, c in enumerate(R_, 1))
+                seen = {lab(R)}; wr = []
+                def add(R_):
+                    if lab(R_) not in seen and len(wr) < 3: seen.add(lab(R_)); wr.append(lab(R_))
+                import itertools
+                ders = [p_ for p_ in itertools.permutations(range(len(R))) if all(p_[i] != i for i in range(len(R)))]
+                if ders: add([R[i] for i in random.choice(ders)])
+                if len(cols) > 1:
+                    for c in random.sample(range(len(cols)), len(cols)):
+                        R_ = [x[:] for x in R]; R_[0][c], R_[1][c] = R[1][c], R[0][c]; add(R_)
+                for c in range(len(cols)):
+                    for u in dict.fromkeys(x[c] for x in R):
+                        R_ = [x[:] for x in R]
+                        for x in R_: x[c] = u
+                        add(R_)
+                for _ in range(12):
+                    ri, ci = random.randrange(len(R)), random.randrange(len(cols))
+                    w = dwrong(R[ri][ci], sec, b, own)
+                    if w: R_ = [x[:] for x in R]; R_[ri][ci] = random.choice(w); add(R_)
+                for p_ in itertools.permutations(range(len(R))): add([R[i] for i in p_])
+                out.append([sec, nt, lab(R), wr, why if pi == m else why.split("\n")[-1]])
+                if pi == m and not isvis(b):
+                    ks = list(dict.fromkeys(AIMG[x[1]] for x in mem if x[1] in AIMG))
+                    if len(ks) == 1: AIMG[nt] = ks[0]
+                    elif ks:
+                        import hashlib
+                        ims = [Image.open(IMGS[k_]).convert("RGB") for k_ in ks]; W = min(900, max(i.width for i in ims))
+                        ims = [i.resize((W, max(1, round(i.height * W / i.width)))) if i.width > W else i for i in ims]
+                        H = sum(i.height for i in ims) + 24 * (len(ims) - 1); cv = Image.new("RGB", (W, H), "white"); y = 0
+                        for i in ims: cv.paste(i, ((W - i.width) // 2, y)); y += i.height + 24
+                        ck = "mcomp" + hashlib.md5("|".join(ks).encode()).hexdigest()[:12]
+                        cp = os.path.join(os.path.dirname(IMGS[ks[0]]), ck + ".jpg"); cv.save(cp, quality=85)
+                        IMGS[ck] = cp; AIMG[nt] = ck
+                if isvis(b) and pi == m: VISM.append(nt)
+            return True
+        done_f = set()
+        for q in QS:
+            if id(q) in famof:
+                k = famof[id(q)]
+                if k in done_f: continue
+                done_f.add(k)
+                if mergefam(k, fams[k]):
+                    for x in fams[k]: QIMG.pop(x[1], None); AIMG.pop(x[1], None)
+                    continue
+                for x in fams[k]: famof.pop(id(x), None)
             if len(q) < 7 or q[1].startswith("Rule"): out.append(q); continue
             sec, t, _, _, why, _, rws = q
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
-            if "GRE or SWI: (7) _____ indicates blood product" in card:   # kept as one dropdown (on request)
-                nt = uniq("Match each numbered blank:\n" + card)
-                mr = [[f"({k})", {"hyperintense": "hyperintense (bright)", "dark": "hypointense (dark)"}.get(a, a)] for k, (_, a) in enumerate(rws, 1)]
-                out.append([sec, nt, " | ".join(x[1] for x in mr), [], why, False, mr])
-                if t in QIMG: QIMG[nt] = QIMG.pop(t)
-                if t in AIMG: AIMG[nt] = AIMG.pop(t)
-                continue
-            if n <= 3 and not (sec == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + card)):   # 2-3 blank cards: one dropdown (on request)
-                nt = uniq("Match each numbered blank:\n" + card)
+            if not (sec == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + card)):   # one-tap: each choice fills up to 3 blanks (on request)
                 tia = "temporary lack of blood flow" in card
-                mr = [[f"({k})", "Transient ischemic attack" if tia and a == "TIA" else a] for k, (_, a) in enumerate(rws, 1)]
-                ans = list(dict.fromkeys(x[1] for x in mr))
-                if tia: dw = ["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"]
-                else:
-                    per = [dwrong(a, sec, card, own) for a in ans]; dw = []
-                    for j in range(3):
-                        for w in per:
-                            if j < len(w) and w[j].lower() not in {x.lower() for x in dw + ans}: dw.append(w[j])
-                    dw = dw[:3]
-                ch = ans + dw; random.shuffle(ch); EXTRA[nt] = ch
-                out.append([sec, nt, " | ".join(x[1] for x in mr), [], why, False, mr])
-                if t in QIMG: QIMG[nt] = QIMG.pop(t)
-                if t in AIMG: AIMG[nt] = AIMG.pop(t)
+                fix = {"hyperintense": "hyperintense (bright)", "dark": "hypointense (dark)"} if "GRE or SWI: (7) _____" in card else {}
+                A = ["Transient ischemic attack" if tia and x == "TIA" else fix.get(x, x) for _, x in rws]
+                m = -(-n // 3); sizes = [n // m + (1 if j < n % m else 0) for j in range(m)]
+                st = 0
+                for pi, sz in enumerate(sizes, 1):
+                    idx = list(range(st, st + sz)); st += sz
+                    hc = card
+                    if m > 1:
+                        for i in idx:
+                            b_ = f"({i + 1}) _____"; hc = hc.replace(b_, "⟦" + b_ + "⟧", 1)
+                    nt = uniq((f"Part {pi} of {m}:\n" if m > 1 else "") + hc)
+                    right = [A[i] for i in idx]
+                    lab = lambda v: "\n".join(f"{i + 1}. {x}" for i, x in zip(idx, v)) if len(v) > 1 else v[0]
+                    seen = {tuple(x.lower() for x in right)}; wr = []
+                    def add(v):
+                        k_ = tuple(x.lower() for x in v)
+                        if k_ not in seen and len(wr) < 3: seen.add(k_); wr.append(lab(v))
+                    if len(right) > 1:
+                        add(right[1:] + right[:1]) if len(set(right)) == len(right) else None
+                    pools = [(["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"] if tia else dwrong(x, sec, card, own)) for x in right]
+                    for j in range(4):
+                        for pos in random.sample(range(len(right)), len(right)):
+                            if j < len(pools[pos]): v = right[:]; v[pos] = pools[pos][j]; add(v)
+                    if len(right) > 1:
+                        import itertools
+                        for v in itertools.permutations(right): add(list(v))
+                    last = pi == m
+                    out.append([sec, nt, lab(right), wr, ((extra + "\n") if extra and last else "") + src])
+                    if t in QIMG: QIMG[nt] = QIMG[t]
+                    if t in AIMG and last: AIMG[nt] = AIMG[t]
+                QIMG.pop(t, None); AIMG.pop(t, None)
                 continue
             for i, (_, a) in enumerate(rws, 1):
                 k = card.find(f"({i}) _____"); hc = card if k < 0 else card[:k] + "⟦" + f"({i}) _____" + "⟧" + card[k + len(f"({i}) _____"):]   # highlight the blank this part asks for
@@ -242,7 +328,7 @@ for code, ex in EXAMS:
                "Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the stroke.\nMap: right-sided lesions, black = vision lost. A left PCA stroke is the mirror image (right homonymous hemianopia).")}
         MAPNOTE = "Map: right-sided lesions, black = vision lost. Homonymous hemianopia = the same half of the visual field lost in both eyes, on the side opposite the lesion."
         for t in ["Lesion of the optic nerve creates", "Lesion of the lateral portion of the optic chiasm creates", "Rule (MCA subtype): match each set of distinct symptoms to its MCA subtype\nShared symptoms (MCA infarct and MCA stem infarct):\n1. Contralateral face and arm weakness\n2. Contralateral face and arm sensory loss\n3. Contralateral visual field loss\n4. Contralateral neglect",
-                  "Match each numbered blank:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion", "Match each numbered blank:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion (card 2)"]:
+                  ]+VISM:
             ADD[t] = ("mvisualfieldmap", ADD["Lesion of the occipital lobe creates"][1], MAPNOTE)
         for q in QS:
             if q[1].replace("⟦", "").replace("⟧", "") in ADD:
