@@ -188,6 +188,15 @@ for code, ex in EXAMS:
             if q[1].startswith("Part 2 of 3:") and q[2] == "TIA" and "temporary lack of blood flow" in q[1]:
                 q[2] = "Transient ischemic attack"
                 q[3] = ["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"]
+    ir = os.path.join(SPECS, "infarct_rules.json")   # "Symptoms of ___ Infarct" cards replaced by region dropdowns + rules (on request)
+    if not ex and os.path.exists(ir):
+        isinf = lambda q: q[1].startswith("Part ") and bool(re.search(r"\nSymptoms of .{0,40}Infarcts?:", q[1])) and q[0] == "Hemispheres, blood supply & strokes"
+        drop = [q for q in QS if isinf(q)]
+        assert len(drop) == 35, len(drop)
+        pos = QS.index(drop[0])
+        for q in drop: QIMG.pop(q[1], None); AIMG.pop(q[1], None)
+        new = [["Hemispheres, blood supply & strokes", x[0], x[1], x[2], x[3]] + ([False, x[4]] if len(x) > 4 else []) for x in json.load(open(ir))["QS"]]
+        QS[:] = [q for q in QS[:pos] if not isinf(q)] + new + [q for q in QS[pos:] if not isinf(q)]
     if not ex:   # removed on request: Basal Ganglia infarct card, Part 1 (its other parts name the infarct instead)
         bg = [q for q in QS if q[1].startswith("Part ") and "Symptoms of " in q[1] and "Infarct:\nSignificant " in q[1] and "weakness\nUsually involving multiple body parts" in q[1]]
         if bg and bg[0][2] == "Basal Ganglia":

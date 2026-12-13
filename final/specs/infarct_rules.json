@@ -1,0 +1,92 @@
+{
+ "QS": [
+  [
+   "Rule (brainstem infarct): match each set of distinct symptoms to its infarct\nShared symptoms:\n1. Ipsilateral cranial nerve findings + contralateral body findings (all four)\n2. Contralateral arm and leg weakness (midbrain, pons, medial medulla)\n3. INO (midbrain, pons)\n4. Ipsilateral Horner's (pons, lateral medulla)\n5. Ipsilateral loss of pain and temp in the face + contralateral loss in the body (pons, lateral medulla)",
+   "Midbrain infarct | Pons infarct | Medial medulla infarct | Lateral medulla infarct",
+   [],
+   "Shared — all four brainstem infarcts: ipsilateral cranial nerve findings + contralateral body findings.\nShared — midbrain, pons, medial medulla: contralateral arm and leg weakness.\nShared — midbrain, pons: INO.\nShared — pons, lateral medulla: ipsilateral Horner's; ipsilateral face + contralateral body loss of pain and temp.\n\nDistinct — Midbrain: ipsilateral 3rd nerve palsy\nDistinct — Pons: ipsilateral 6th or 7th nerve palsy; one and a half syndrome (INO + 6th nuclear palsy)\nDistinct — Medial medulla: ipsilateral CN 12 palsy; contralateral loss of vibration and proprioception\nDistinct — Lateral medulla: ipsilateral weakness of soft palate, larynx, pharynx (CN 9)\n\nClue: the cranial nerve gives the level — CN 3 midbrain, CN 6/7 pons, CN 9/12 medulla.\nSource: your Strokes infarct cards (Exam 5).",
+   [
+    [
+     "Distinct symptoms:\n1. Ipsilateral 3rd nerve palsy",
+     "Midbrain infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Ipsilateral 6th or 7th nerve palsy\n2. One and a half syndrome (INO + 6th nuclear palsy)",
+     "Pons infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Ipsilateral CN 12 palsy\n2. Contralateral loss of vibration and proprioception",
+     "Medial medulla infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Ipsilateral weakness of soft palate, larynx, pharynx (CN 9)",
+     "Lateral medulla infarct"
+    ]
+   ]
+  ],
+  [
+   "Rule (spinal cord infarct): match each set of distinct symptoms to its infarct\nShared symptoms:\n1. Findings below the level of the infarct\n2. Bilateral findings (anterior and posterior spinal artery)",
+   "Anterior spinal artery infarct | Posterior spinal artery infarct | Radicular artery infarct",
+   [],
+   "Shared — anterior and posterior spinal artery: bilateral findings below the level of the cord.\n\nDistinct — Anterior spinal artery: bilateral motor weakness; bilateral loss of pain and temperature\nDistinct — Posterior spinal artery: bilateral loss of proprioception and vibration sense; ataxia\nDistinct — Radicular artery: hemicord syndrome — ipsilateral weakness and loss of fine touch/pin prick, contralateral loss of pain and temperature\n\nClue: anterior = motor + pain/temp; posterior = proprioception/vibration; radicular = one-sided (hemicord).\nSource: your Strokes infarct cards (Exam 5).",
+   [
+    [
+     "Distinct symptoms:\n1. Bilateral motor weakness\n2. Bilateral loss of pain and temperature",
+     "Anterior spinal artery infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Bilateral loss of proprioception and vibration sense\n2. Ataxia",
+     "Posterior spinal artery infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Hemicord syndrome\n2. Ipsilateral weakness\n3. Ipsilateral loss of fine touch and pin prick\n4. Contralateral loss of pain and temperature",
+     "Radicular artery infarct"
+    ]
+   ]
+  ],
+  [
+   "Rule (deep and other infarcts): match each set of distinct symptoms to its infarct\nShared symptoms:\n1. Contralateral weakness (basal ganglia, thalamus if lateral and involving the internal capsule, watershed)",
+   "Basal ganglia infarct | Thalamus infarct | Cerebellum infarct | Watershed infarct",
+   [],
+   "Shared — basal ganglia, thalamus (if lateral, involving the internal capsule), watershed: contralateral weakness.\n\nDistinct — Basal ganglia: contralateral increased tone; unilateral tremors, bradykinesia, chorea; weakness of face, arm and leg\nDistinct — Thalamus: contralateral sensory changes; memory, executive dysfunction; dysarthria; clumsy hand syndrome\nDistinct — Cerebellum: IPSILATERAL limb ataxia; nausea, vomiting, vertigo\nDistinct — Watershed: bilateral weakness\n\nSource: your Strokes infarct cards (Exam 5).",
+   [
+    [
+     "Distinct symptoms:\n1. Contralateral increased tone\n2. Unilateral tremors, bradykinesia, chorea\n3. Weakness of face, arm and leg",
+     "Basal ganglia infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Contralateral sensory changes\n2. Memory, executive dysfunction\n3. Dysarthria\n4. Clumsy hand syndrome",
+     "Thalamus infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Ipsilateral ataxia in limbs\n2. Nausea, vomiting, vertigo",
+     "Cerebellum infarct"
+    ],
+    [
+     "Distinct symptoms:\n1. Bilateral weakness",
+     "Watershed infarct"
+    ]
+   ]
+  ],
+  [
+   "Rule (region): ipsilateral cranial nerve findings with contralateral body findings (crossed findings) point to a _____ infarct",
+   "brainstem",
+   [
+    "spinal cord",
+    "thalamus",
+    "cerebellum"
+   ],
+   "Crossed findings = brainstem (midbrain, pons, medulla).\nSource: your Strokes infarct cards (Exam 5)."
+  ],
+  [
+   "Rule (region): bilateral findings below the level of the infarct point to a _____ infarct",
+   "spinal cord (anterior or posterior spinal artery)",
+   [
+    "brainstem",
+    "thalamus",
+    "basal ganglia"
+   ],
+   "Bilateral findings below a level = spinal cord (anterior or posterior spinal artery).\nSource: your Strokes infarct cards (Exam 5)."
+  ]
+ ]
+}
