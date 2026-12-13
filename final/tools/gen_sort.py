@@ -176,7 +176,8 @@ for code, ex in EXAMS:
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
             for i, (_, a) in enumerate(rws, 1):
-                nt = uniq(f"Part {i} of {n}:\n{card}")
+                k = card.find(f"({i}) _____"); hc = card if k < 0 else card[:k] + "⟦" + f"({i}) _____" + "⟧" + card[k + len(f"({i}) _____"):]   # highlight the blank this part asks for
+                nt = uniq(f"Part {i} of {n}:\n{hc}")
                 out.append([sec, nt, a, dwrong(a, sec, card, own), ((extra + "\n") if extra and i == n else "") + src])
                 if t in QIMG: QIMG[nt] = QIMG[t]
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
@@ -192,8 +193,8 @@ for code, ex in EXAMS:
                   "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion", "Part 2 of 2:\nThis type of vision ((1) _____) is caused by a (2) _____ lesion (card 2)"]:
             ADD[t] = ("mvisualfieldmap", ADD["Lesion of the occipital lobe creates"][1], MAPNOTE)
         for q in QS:
-            if q[1] in ADD:
-                k, path, note = ADD[q[1]]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]
+            if q[1].replace("⟦", "").replace("⟧", "") in ADD:
+                k, path, note = ADD[q[1].replace("⟦", "").replace("⟧", "")]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,

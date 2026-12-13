@@ -1056,7 +1056,7 @@ const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&
 // Disease names are highlighted wherever they appear.
 const DISEASES = ["huntington disease", "sydenham chorea", "wilson disease", "friedreich ataxia", "parkinson disease", "tourette syndrome", "dyskinetic cerebral palsy", "essential tremor", "dystonia", "chorea", "athetosis", "myoclonus", "akathisia", "tardive dyskinesia", "acute rheumatic fever", "systemic lupus erythematosus"];
 const DZ = new RegExp("(^|[^\\w])(" + DISEASES.map(esc).sort((a, b) => b.length - a.length).map(d => d.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/'/g, "(?:'|&#39;)")).join("|") + ")(?![\\w])", "gi");
-const fmt = s => esc(sub(s)).replace(/\n/g, "<br>").replace(DZ, (m, pre, d) => `${pre}<mark class="dz">${d}</mark>`);
+const fmt = s => esc(sub(s)).replace(/\n/g, "<br>").replace(DZ, (m, pre, d) => `${pre}<mark class="dz">${d}</mark>`).replace(/⟦/g, '<mark class="dz">').replace(/⟧/g, "</mark>");
 const shuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const setColor = v => document.querySelector(".wrap").style.setProperty("--c", `var(${v})`);
 
