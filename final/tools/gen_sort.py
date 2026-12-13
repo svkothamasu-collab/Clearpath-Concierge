@@ -183,6 +183,20 @@ for code, ex in EXAMS:
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
             QIMG.pop(t, None); AIMG.pop(t, None)
         QS[:] = out
+    if not ex:   # one-off choice fixes requested for single questions
+        for q in QS:
+            if q[1].startswith("Part 2 of 3:") and q[2] == "TIA" and "temporary lack of blood flow" in q[1]:
+                q[2] = "Transient ischemic attack"
+                q[3] = ["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"]
+    if not ex:   # removed on request: Basal Ganglia infarct card, Part 1 (its other parts name the infarct instead)
+        bg = [q for q in QS if q[1].startswith("Part ") and "Symptoms of " in q[1] and "Infarct:\nSignificant " in q[1] and "weakness\nUsually involving multiple body parts" in q[1]]
+        if bg and bg[0][2] == "Basal Ganglia":
+            first = bg[0]; rest = bg[1:]; QS.remove(first); QIMG.pop(first[1], None); AIMG.pop(first[1], None)
+            for j, q in enumerate(rest, 1):
+                old = q[1]; body = old.split("\n", 1)[1].replace("(1) _____", "Basal Ganglia").replace("(2) _____", "(1) _____").replace("(3) _____", "(2) _____").replace("(4) _____", "(3) _____")
+                q[1] = f"Part {j} of {len(rest)}:\n{body}"
+                for m in (QIMG, AIMG):
+                    if old in m: m[q[1]] = m.pop(old)
     if not ex:   # answer-side images added on request
         ADD = {"Lesion of the occipital lobe creates": ("mvisualfieldmap", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "visual_field_map.png"),
                "Your cards: optic tract lesion → contralateral homonymous hemianopsia; occipital lobe lesion → the same WITH macular sparing (center kept).\nMap: right-sided lesions, black = vision lost."),
