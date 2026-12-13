@@ -194,7 +194,12 @@ for code, ex in EXAMS:
             first = bg[0]; rest = bg[1:]; QS.remove(first); QIMG.pop(first[1], None); AIMG.pop(first[1], None)
             for j, q in enumerate(rest, 1):
                 old = q[1]; body = old.split("\n", 1)[1].replace("(1) _____", "Basal Ganglia").replace("(2) _____", "(1) _____").replace("(3) _____", "(2) _____").replace("(4) _____", "(3) _____")
+                body = body.replace("⟦(3) _____⟧ tremors, bradykinesia, chorea", "unilateral ⟦(3) _____⟧").replace("(3) _____ tremors, bradykinesia, chorea", "unilateral (3) _____")
                 q[1] = f"Part {j} of {len(rest)}:\n{body}"
+                if j == 3:   # asks for the three movements instead of "unilateral"
+                    q[2] = "1. Tremors\n2. Bradykinesia\n3. Chorea"
+                    q[3] = ["1. Weakness\n2. Hyperreflexia\n3. Spasticity", "1. Hyporeflexia\n2. Atrophy\n3. Fasciculations", "1. Dystonia\n2. Athetosis\n3. Ataxia"]
+                    q[4] = "Unilateral = one side of the body (here the side opposite the infarct).\n" + q[4]
                 for m in (QIMG, AIMG):
                     if old in m: m[q[1]] = m.pop(old)
     if not ex:   # answer-side images added on request
