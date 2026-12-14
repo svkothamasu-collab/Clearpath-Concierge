@@ -441,6 +441,7 @@ for code, ex in EXAMS:
                 q = list(got[t]); q[0] = sec_
                 if t in RW2.get("IMPNOTE", {}): q[4] = RW2["IMPNOTE"][t] + (" " if q[4] else "") + q[4]
                 r_ = RW2.get("IMPREP", {}).get(t)
+                if r_ and set(r_) == {"why"}: q[4] = r_["why"] + "\n" + [l for l in q[4].split(" Source:")][-1].join(["Source:", ""]) if " Source:" in q[4] else r_["why"]; r_ = None
                 if r_ and "rows" in r_: q = [sec_, r_["text"], " | ".join(r[1] for r in r_["rows"]), [], q[4], False, [list(r) for r in r_["rows"]]]
                 elif r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
                 QS.append(q)
