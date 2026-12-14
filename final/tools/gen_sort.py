@@ -183,7 +183,7 @@ for code, ex in EXAMS:
                 if x.lower() != al and x.lower() not in {y.lower() for y in res}: res.append(x)
                 if len(res) == 3: break
             return res
-        out = []; EXTRA.clear(); TRIM = [0]
+        out = []; EXTRA.clear()
         # look-alike cards (same card text, "(card N)") are merged into one compare question (on request)
         base = lambda q: re.sub(r" \(card \d+\)$", "", q[1].split(": ", 1)[1])
         fams = collections.defaultdict(list)
@@ -291,11 +291,6 @@ for code, ex in EXAMS:
                     if m > 1:
                         for i in idx:
                             b_ = f"({i + 1}) _____"; hc = hc.replace(b_, "⟦" + b_ + "⟧", 1)
-                    if pi > 1:   # later parts: only the title line and lines with blanks (untested context stays in Part 1)
-                        ls_ = hc.split("\n"); hc = "\n".join(l for k_, l in enumerate(ls_) if k_ == 0 or "_____" in l)
-                        TRIM[0] += len(ls_) != hc.count("\n") + 1
-                        for i in range(idx[0]):   # blanks already asked in earlier parts are shown filled in, so the card reads as a sentence
-                            hc = hc.replace(f"({i + 1}) _____", A[i], 1)
                     nt = uniq((f"Part {pi} of {m}:\n" if m > 1 else "") + hc)
                     right = [A[i] for i in idx]
                     lab = lambda v: "\n".join(f"{i + 1}. {x}" for i, x in zip(idx, v)) if len(v) > 1 else v[0]
@@ -325,7 +320,7 @@ for code, ex in EXAMS:
                 if t in QIMG: QIMG[nt] = QIMG[t]
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
             QIMG.pop(t, None); AIMG.pop(t, None)
-        QS[:] = out; print('trimmed later parts:', TRIM[0], file=sys.stderr)
+        QS[:] = out
     if not ex:   # one-off choice fixes requested for single questions
         for q in QS:
             if q[1].startswith("Part 2 of 3:") and q[2] == "TIA" and "temporary lack of blood flow" in q[1]:
