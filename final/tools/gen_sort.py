@@ -441,12 +441,13 @@ for code, ex in EXAMS:
                 q = list(got[t]); q[0] = sec_
                 if t in RW2.get("IMPNOTE", {}): q[4] = RW2["IMPNOTE"][t] + (" " if q[4] else "") + q[4]
                 r_ = RW2.get("IMPREP", {}).get(t)
-                if r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
+                if r_ and "rows" in r_: q = [sec_, r_["text"], " | ".join(r[1] for r in r_["rows"]), [], q[4], False, [list(r) for r in r_["rows"]]]
+                elif r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
                 QS.append(q)
                 if t in U.get("TRIQ", {}): TRIQ[t] = U["TRIQ"][t]
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
-                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ)
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, NUMQ=(RW2.get("NUMQ", []) if not ex else []))
     open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")

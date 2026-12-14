@@ -49,7 +49,7 @@ IM = S.get("IMGS", {})
 qk = used([S.get("QIMG", {}), S.get("AIMG", {})])
 s = common(open(os.path.join(os.path.dirname(__file__), "../tpl/index.html")).read(), QS, {k: enc(IM[k], k) for k in qk}, "Quiz", S["SECTIONS"])
 for n in ("PAIRQ", "ONECOL"): s = setline(s, n, f"new Set({J(S.get(n, []))})")
-for n, d in (("SPLIT_EXTRA", []), ("TWO_COL", []), ("EXTRA", {}), ("TABLEQ", {}), ("QIMG", {}), ("AIMG", {}), ("TRIQ", {})): s = setline(s, n, J(S.get(n, d)))
+for n, d in (("SPLIT_EXTRA", []), ("TWO_COL", []), ("EXTRA", {}), ("TABLEQ", {}), ("QIMG", {}), ("AIMG", {}), ("TRIQ", {}), ("NUMQ", [])): s = setline(s, n, J(S.get(n, d)))
 open(f"{out}/index.html", "w").write(s)
 # flashcards
 ck = used([S.get("CQIMG", {}), S.get("CAIMG", {})])

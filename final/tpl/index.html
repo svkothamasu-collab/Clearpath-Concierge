@@ -1075,6 +1075,7 @@ function zoomImg(src) {
 const SPLIT_EXTRA = ["Which findings are seen in apoptosis on hematoxylin and eosin sections?"];   // other image matches shown side by side
 const TWO_COL = ["Match each type of tremor to its description.", "Classify each tremor.", "Provoked vs. unprovoked (part 1 of 2): classify each seizure.", "Ataxia onset (part 1 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 2 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 3 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)"];
 const EXTRA = {};
+const NUMQ = [];
 const ONECOL = new Set([]);
 const PAIRQ = new Set(["Direct or indirect pathway?", "Dystonia or spasticity?"]);
 const AIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wilA"};
@@ -1376,7 +1377,7 @@ function renderMatch(c, q, store) {
   if (TF) choices.sort().reverse();   // True first
   const PAIRED = PAIRQ.has(q.text);
   if (PAIRED && !rowOrder[q.id]) rowOrder[q.id] = shuf(q.match.map((_, i) => i).filter(i => i % 2 === 0)).flatMap(i => Math.random() < 0.5 ? [i, i + 1] : [i + 1, i]);   // pairs stay together; which side each goes on is random
-  const rows = rowOrder[q.id] ||= (q.text.startsWith("Put the CAR-T steps") || (q.text.includes("fill in the blanks") || q.text.startsWith("Label the ") || q.text.startsWith("List the ") || q.text.startsWith("Match each numbered ")) ? q.match.map((_, i) => i) : shuf(q.match.map((_, i) => i)));
+  const rows = rowOrder[q.id] ||= (q.text.startsWith("Put the CAR-T steps") || (q.text.includes("fill in the blanks") || q.text.startsWith("Label the ") || q.text.startsWith("List the ") || q.text.startsWith("Match each numbered ") || NUMQ.includes(q.text)) ? q.match.map((_, i) => i) : shuf(q.match.map((_, i) => i)));
   // Full answer choices, lettered, so long ones are never cut off inside the drop-down.
   const L = ch => "ABCDEFGHIJKLMNOP"[choices.indexOf(ch)];
   const lg = document.createElement("ol"); lg.className = "mlegend";
