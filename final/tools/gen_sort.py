@@ -1,7 +1,7 @@
 """Turn the Neurology Final Sort into quiz + flashcard specs, one per exam, keeping each card's own wording.
 Practice-question cards -> quiz questions; flashcard cards -> flashcards; duplicates skipped.
 usage: python3 tools/gen_sort.py <sorted.json> <notes.json> <media dir> <img out dir> <specs dir>"""
-import sys, json, re, random, collections, os, html
+import sys, json, re, random, collections, os, html, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from io_masks_lib import groups, masked
 from PIL import Image
@@ -154,17 +154,31 @@ for code, ex in EXAMS:
         allb = list(dict.fromkeys(x for v in bpool.values() for x in v))
         YN = {"true", "false", "yes"}
         def shape(x): return (bool(re.search(r"\d", x)), len(x.split()), x[:1].isupper())
+        UNITS = [("hour", r"(hours?|hrs?)"), ("day", r"days?"), ("min", r"(minutes?|mins?)"), ("week", r"weeks?"), ("month", r"months?"), ("year", r"years?"), ("sec", r"seconds?"), ("ratio", r"/\d+$"), ("pct", r"%"), ("mmhg", r"mm ?hg"), ("mass", r"(mg|g|kg|mcg)(/\w+)?")]
+        def unit(x):
+            xl = x.lower().strip()
+            if not re.match(r"^[<>≤≥~]?\s*\d", xl): return None
+            for nm, rx in UNITS:
+                if (nm == "ratio" and re.fullmatch(r"\d+/\d+", xl)) or (nm != "ratio" and re.search(r"\d\s*" + rx + r"\b", xl)) or (nm == "pct" and "%" in xl): return nm
+            return "num" if re.fullmatch(r"[<>≤≥~]?\s*[\d.,/\-– ]+", xl) else None
         def dwrong(a, sec, card, own):
             al = a.lower(); opp = []
             for g in OPP:
                 if al in g: opp += [x if a[:1].islower() else x.capitalize() for x in g if x != al]
             na, wa, ca = shape(a)
-            cand = [x for x in dict.fromkeys(bpool[sec] + allb) if x.lower() not in own and x.lower() not in card.lower() and len(x) < 120
+            ua = unit(a)
+            cand = [x for x in dict.fromkeys(bpool[sec] + allb) if unit(x) == ua and x.lower() not in own and x.lower() not in card.lower() and len(x) < 120
                     and (x.lower() in YN) == (al in YN) and not re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower()) and len(x) > 1 and x.lower() != "no" and "{{" not in x and "\n" not in x]
             def score(x):
                 n, w, c = shape(x)
                 return (n != na, min(4, abs(w - wa)), min(5, abs(len(x) - len(a)) // 5), x not in bpool[sec], c != ca, random.random())
             res = []
+            LAD = {"hour": [1, 3, 4.5, 6, 12, 24, 48, 72], "min": [5, 10, 20, 30, 60, 90], "day": [3, 7, 14, 21, 30, 90], "week": [1, 2, 4, 6, 12], "month": [1, 3, 6, 12, 24], "year": [1, 2, 5, 10, 20]}
+            m_ = re.match(r"^(\d+(?:\.\d+)?)\s*(.*)$", a.strip())
+            if ua in LAD and m_ and len(cand) < 3:   # too few same-unit values on the cards: use nearby standard values
+                v0 = float(m_.group(1)); word = m_.group(2)
+                near = sorted((x for x in LAD[ua] if x != v0), key=lambda x: abs(math.log(x / v0)) if v0 else x)
+                cand += [f"{x:g} {word}" for x in near[:3] if f"{x:g} {word}".lower() not in own]
             for x in [y for y in opp if y.lower() not in own] + sorted(cand, key=score):
                 if x.lower() != al and x.lower() not in {y.lower() for y in res}: res.append(x)
                 if len(res) == 3: break
@@ -267,7 +281,8 @@ for code, ex in EXAMS:
                     QIMG.pop(t, None); AIMG.pop(t, None)
                     continue
                 fix = {}
-                A = ["Transient ischemic attack" if tia and x == "TIA" else fix.get(x, x) for _, x in rws]
+                hrs = lambda x: re.sub(r"(\d)\s*hrs?\b", r"\1 hours", x)
+                A = [hrs("Transient ischemic attack" if tia and x == "TIA" else fix.get(x, x)) for _, x in rws]
                 m = -(-n // 3); sizes = [n // m + (1 if j < n % m else 0) for j in range(m)]
                 st = 0
                 for pi, sz in enumerate(sizes, 1):
@@ -285,7 +300,7 @@ for code, ex in EXAMS:
                         if k_ not in seen and len(wr) < 3: seen.add(k_); wr.append(lab(v))
                     if len(right) > 1:
                         add(right[1:] + right[:1]) if len(set(right)) == len(right) else None
-                    pools = [(["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"] if tia else dwrong(x, sec, card, own)) for x in right]
+                    pools = [(["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"] if tia else [hrs(w) for w in dwrong(x, sec, card, own)]) for x in right]
                     for j in range(4):
                         for pos in random.sample(range(len(right)), len(right)):
                             if j < len(pools[pos]): v = right[:]; v[pos] = pools[pos][j]; add(v)
