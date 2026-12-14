@@ -525,6 +525,15 @@ for code, ex in EXAMS:
         for q in QS:
             if q[1] in WF: q[3] = list(WF.pop(q[1]))
         assert not WF, ("WFIX matched nothing", [k[:50] for k in WF])
+        AF = dict(RW2.get("AFIX", {}))   # answer corrections (card errors)
+        for q in QS:
+            if q[1] in AF:
+                v_ = AF.pop(q[1]); t0 = q[1]
+                q[1] = v_.get("text", q[1]); q[2] = v_["ans"]; q[3] = list(v_["wrong"])
+                if v_.get("note"): q[4] = v_["note"] + "\n" + q[4]
+                for D_ in (QIMG, AIMG, EXTRA):
+                    if t0 in D_ and t0 != q[1]: D_[q[1]] = D_.pop(t0)
+        assert not AF, ("AFIX matched nothing", [k[:50] for k in AF])
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
