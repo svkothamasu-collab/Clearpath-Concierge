@@ -538,5 +538,11 @@ for code, ex in EXAMS:
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
                 SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, NUMQ=(RW2.get("NUMQ", []) + NUMQ_ if not ex else []))
-    open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
+    _ty = {}
+    if not ex:
+        _r = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r); _ty = _r.get("TYPO", {})
+    def _fixty(x):
+        for a_, b_ in _ty.items(): x = re.sub(r"(?<![A-Za-z])" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
+        return x
+    open(f"{SPECS}/sort_{code}.py", "w").write(_fixty("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items())).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
