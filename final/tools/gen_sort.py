@@ -445,9 +445,36 @@ for code, ex in EXAMS:
                 elif r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
                 QS.append(q)
                 if t in U.get("TRIQ", {}): TRIQ[t] = U["TRIQ"][t]
+    NUMQ_ = []
+    if not ex:   # smooth numbered dropdown questions that replace multi-Part cards (on request)
+        byt = {q[1]: q for q in QS}; src_ = ""
+        for e in RW2.get("NEWM", []):
+            ks = list(dict.fromkeys(AIMG[t] for t in e["drop"] if t in AIMG))   # keep the replaced Parts' answer images
+            for t in e["drop"]:
+                assert t in byt, ("NEWM drop matched nothing", t[:60])
+                src_ = [l for l in byt[t][4].split("\n") if l.startswith("Source:")][-1:] or [src_]; src_ = src_[0]
+                QIMG.pop(t, None); AIMG.pop(t, None)
+            dset = set(e["drop"]); QS[:] = [q for q in QS if q[1] not in dset]
+            why = "\n".join(x for x in (e["note"], src_) if x)
+            QS.append([e["sec"], e["text"], " | ".join(r[1] for r in e["rows"]), [], why, False, [list(r) for r in e["rows"]]])
+            NUMQ_.append(e["text"])
+            if len(ks) == 1: AIMG[e["text"]] = ks[0]
+            elif ks:
+                import hashlib
+                ims = [Image.open(IMGS[k_]).convert("RGB") for k_ in ks]; W = min(900, max(i.width for i in ims))
+                ims = [i.resize((W, max(1, round(i.height * W / i.width)))) if i.width > W else i for i in ims]
+                H = sum(i.height for i in ims) + 24 * (len(ims) - 1); cv = Image.new("RGB", (W, H), "white"); y = 0
+                for i in ims: cv.paste(i, ((W - i.width) // 2, y)); y += i.height + 24
+                ck = "mcomp" + hashlib.md5("|".join(ks).encode()).hexdigest()[:12]
+                cp = os.path.join(os.path.dirname(IMGS[ks[0]]), ck + ".jpg"); cv.save(cp, quality=85)
+                IMGS[ck] = cp; AIMG[e["text"]] = ck
+            if e["decoys"]:
+                ch = list(dict.fromkeys(r[1] for r in e["rows"])) + e["decoys"]; random.Random(e["text"]).shuffle(ch); EXTRA[e["text"]] = ch
+        for q in QS:
+            if q[1].startswith("Reading and writing: where is each lesion?") and "mpastef1b4074e3a0d7a9ab71" in IMGS: AIMG[q[1]] = "mpastef1b4074e3a0d7a9ab71"
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
-                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, NUMQ=(RW2.get("NUMQ", []) if not ex else []))
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, NUMQ=(RW2.get("NUMQ", []) + NUMQ_ if not ex else []))
     open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
