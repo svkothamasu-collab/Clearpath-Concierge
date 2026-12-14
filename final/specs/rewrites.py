@@ -152,3 +152,265 @@ TXT["Part 1 of 3:\nRule of 4's (brainstem localization):\nThe 4 midline structur
     wrong=["Spinocerebellar pathway, Spinothalamic pathway, sensory nucleus of the 5th nerve, sympathetic pathway", "Motor pathway, Medial lemniscus, Spinothalamic pathway, Motor nuclei 3, 4, 6, & 12", "Motor pathway, Medial lemniscus, MLF, sensory nucleus of the 5th nerve"])
 TXT["Part 2 of 3:\nRule of 4's (brainstem localization):\nThe 4 side structures that start with S: ⟦(2) _____⟧"] = dict(text="Part 2 of 3:\nRule of 4's (brainstem localization):\nThe 4 side structures that start with S: ⟦(2) _____⟧",
     wrong=["Motor pathway, Medial lemniscus, MLF, Motor nuclei 3, 4, 6, & 12", "Spinocerebellar pathway, Medial lemniscus, sensory nucleus of the 5th nerve, sympathetic pathway", "Spinocerebellar pathway, Spinothalamic pathway, MLF, sympathetic pathway"])
+
+REW += [
+# ---------------- Neurotransmitters & histology ----------------
+dict(match="When (1) _____ channels open, (2) _____ flows from", parts=[
+    [[1, 2], f"When {b(1)} channels open, {b(2)} flows down its concentration gradient"],
+    [[1, 3, 4], f"When {b(1)} channels open, the ion flows {b(3)} because of its concentration gradient ({b(4)})"]]),
+dict(match="(1) _____ in pathological conditions:\nReactive astrogliosis:", parts=[
+    [[1, 2, 3], f"{b(1)} in disease — reactive astrogliosis:\nUpregulation of {b(2)}\nFormation of {b(3)}"],
+    [[1, 4, 5], f"{b(1)} in disease — neuroprotection:\nUptake of excess {b(4)} via {b(5)}"],
+    [[1, 6], f"{b(1)} in disease — neuroprotection:\nSecretion of neurotrophic factors ({b(6)})"],
+    [[1, 7, 8], f"{b(1)} in disease — neurotoxicity (chronic states):\nRelease of {b(7)}\nImpaired {b(8)} clearance, promoting excitotoxic damage"]]),
+dict(match="(1) _____ in pathological conditions:\n(2) _____ impairs axonal function", parts=[
+    [[1, 2], f"{b(1)} in disease: {b(2)} impairs axonal function"],
+    [[3, 4], f"In disease, {b(3)} death leads to {b(4)}"]]),
+dict(match="Disrupted signaling pathways in pathological conditions:", parts=[
+    [[1, 2], f"Disrupted signaling in disease:\n{b(1)}: excess release from neurons + impaired {b(2)} uptake → cell death"],
+    [[3, 4, 5], f"Disrupted signaling in disease:\n{b(3)}: neuron injury → {b(4)} release → activation of glial {b(5)} receptors → inflammation"],
+    [[6], f"Disrupted signaling in disease: a third pathway, involving astrocytes: {b(6)}"]]),
+dict(match="AMPA receptors have four types of subunits", parts=[
+    [[1], f"AMPA receptors: four subunit types (GluA1, A2, A3, A4) combine to form {b(1)}"],
+    [[2, 4, 6], f"One AMPA subunit, {b(2)}, controls Ca2+ permeability:\nWithout it, the receptor {b(4)} be permeable to Ca2+\nWith it, the receptor {b(6)} be permeable to Ca2+"]]),
+dict(match="Phosphorylation of AMPA receptors ((1) _____ subunit)", parts=[
+    [[1, 2], f"Phosphorylation of the AMPA receptor {b(1)} subunit → {b(2)} channel conductance"],
+    [[1, 3, 4], f"Phosphorylation of the AMPA receptor {b(1)} subunit also causes:\n{b(3)} trafficking to the synapse\nSupport of LT{b(4)}"]]),
+dict(match="Activation of the GABAA receptor results in", parts=[
+    [[1, 2], f"GABA-A receptor activation opens the {b(1)} channel, and {b(2)} (enters or exits) the neuron"],
+    [[3, 4], f"GABA-A receptor activation: the neuron {b(3)} (depolarizes or hyperpolarizes), which {b(4)} (activates or inhibits) it"]]),
+dict(match="Muscarinic ACh receptors:", parts=[
+    [[1, 2], f"Excitatory muscarinic ACh receptors: {b(1)}\nSignaling: {b(2)}"],
+    [[3, 4], f"Inhibitory muscarinic ACh receptors: {b(3)}\nSignaling: {b(4)}"]]),
+dict(match="(1) _____ mGluRs are typically (2) _____synaptic", parts=[
+    [[1, 2, 3], f"{b(1)} mGluRs are typically {b(2)}synaptic and {b(3)} glutamate release"],
+    [[1, 4, 5], f"{b(1)} mGluRs signal via {b(4)} ⊣ {b(5)} → ↓ cAMP"]]),
+dict(match="(1) _____ mGluRs are mainly (2) _____synaptic", parts=[
+    [[1, 2, 3], f"{b(1)} mGluRs are mainly {b(2)}synaptic and {b(3)} excitatory synaptic responses"],
+    [[1, 4, 5], f"{b(1)} mGluRs signal via {b(4)} → {b(5)} → ↑ IP3 & DAG"]]),
+dict(match="Heteromeric dopamine receptors signal via", parts=[
+    [[1, 2], f"Heteromeric dopamine receptors signal via G{b(1)} → {b(2)} → …"],
+    [[3, 4], f"Heteromeric dopamine receptor signaling ends: … → {b(3)} → {b(4)}"]]),
+dict(match="Mechanism of GABAB receptors:", parts=[
+    [[1, 2, 3], f"GABA-B receptor mechanism: {b(1)}, open {b(2)} channels, close {b(3)} channels"],
+    [[4, 5, 6], f"GABA-B receptor result: {b(4)} moves {b(5)} of the cell, giving an {b(6)}PSP"]]),
+dict(match="(1) _____ signals via (2) _____ through G(3) _____", parts=[
+    [[1, 2], f"{b(2)} signals through {b(1)}"],
+    [[1, 3, 4], f"{b(1)} signal through G{b(3)} → {b(4)}"]]),
+dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx ((4)", parts=[
+    [[1, 4, 6], f"CB{b(1)}R → ↓ AC → ↓ Ca2+ influx ({b(4)}synaptic) and ↑ K+ efflux ({b(6)}synaptic) → ↓ NT release"],
+    [[3, 5, 7], f"CB1R → ↓ AC → {b(3)} Ca2+ influx, {b(5)} K+ efflux → {b(7)} NT release"]]),
+dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx → (4)", parts=[
+    [[1, 4, 5], f"CB{b(1)}R → ↓ AC → ↓ Ca2+ influx → {b(4)} proinflammatory signaling → {b(5)} effects"]]),
+dict(match="Major cholinergic cell groups in the brain:", parts=[
+    [[1, 2, 3], f"A major cholinergic cell group in the brain:\n{b(1)}, including the {b(2)}, which projects to the {b(3)}"],
+    [[4, 5], f"Another major cholinergic cell group in the brain:\n{b(4)}, which projects to the {b(5)}"]]),
+dict(match="Treatment of LEMS: (1) _____", parts=[
+    [[1, 3, 4], f"Treatment of LEMS: {b(1)}\nWhy it works: {b(3)} → membrane {b(4)} → VGCCs are more likely to open"]],
+    note="Blocking K+ channels → less K+ efflux → depolarization → VGCCs have more of a chance to open."),
+dict(match="Glutamate role in (1) _____:", parts=[
+    [[1, 2], f"Glutamate in {b(1)}: excessive glutamate signaling and Ca2+ influx through {b(2)} receptors"],
+    [[1, 3, 4], f"In {b(1)}, glutamate excitotoxicity affects {b(3)}, leading to {b(4)}"]]),
+dict(match="Brain Ischemia: Reduced cerebral blood flow", parts=[
+    [[1, 2, 3], f"Brain ischemia: ↓ blood flow → ↓ oxidative phosphorylation → {b(1)} depletion → {b(2)} malfunction → membrane {b(3)}"],
+    [[4, 5], f"Brain ischemia, next steps: VGCCs {b(4)} more → intracellular Ca2+ {b(5)} → ↑ glutamate release → excitotoxicity"]]),
+dict(match="ALS physiology:\nHyperactivation of", parts=[
+    [[1, 2], f"ALS physiology: hyperactivated {b(1)} release cytokines → inflammation and more {b(2)} release"],
+    [[3, 4, 5], f"ALS physiology: {b(3)} dysfunction → more {b(4)} stays in the synaptic cleft longer → binds {b(5)} receptors → excitotoxicity and cell death"]]),
+dict(match="Key points of HD:", parts=[
+    [[1, 2, 3], f"Huntington disease:\nUpregulation of {b(1)}\nDownregulation of {b(2)} and {b(3)}"],
+    [[4, 5, 6], f"Huntington disease:\nLoss of {b(4)}- and {b(5)}-containing neurons in the striatum\nLoss of GABA in the {b(6)}"]]),
+dict(match="Schizophrenia is associated with\nNMDA receptor", parts=[
+    [[1, 2, 3], f"Schizophrenia: NMDA receptor {b(1)}function → {b(2)} Ca2+ influx and {b(3)} synaptic plasticity"],
+    [[1, 4, 5], f"Schizophrenia: NMDA receptor {b(1)}function also → {b(4)} excitatory drive and {b(5)}"],
+    [[6, 7], f"Schizophrenia: {b(6)} GABAergic transmission → {b(7)} inhibitory input"],
+    [[8, 9], f"Schizophrenia: {b(8)} dopamine signaling → {b(9)} symptoms"]]),
+dict(match="NE activates β-adrenergic receptors on excitatory neurons", parts=[
+    [[1, 2], f"NE → β-adrenergic receptors on excitatory neurons → AC → ↑ cAMP → activates {b(1)} → phosphorylates {b(2)}"],
+    [[3, 4], f"NE acting on β-adrenergic receptors ends with AMPA receptor {b(3)} → {b(4)}"]]),
+dict(match="Opioid receptor signaling:", parts=[
+    [[1, 2], f"Opioid receptor signaling: {b(1)} of AC → {b(2)} cAMP"],
+    [[3, 4], f"Opioid receptor signaling: {b(3)} of K+ channels → {b(4)} K+ efflux"],
+    [[5, 6], f"Opioid receptor signaling: {b(5)} of VGCCs → {b(6)} Ca2+ influx"]]),
+dict(match="Ca2+ activates (1) _____ → converts L-arginine", parts=[
+    [[1, 2, 3], f"Ca2+ activates {b(1)}, which converts L-arginine to {b(2)}, which activates {b(3)}"],
+    [[4, 5], f"Ca2+ / L-arginine signaling, last steps: ↑ {b(4)} → PK{b(5)} → increased NT release"]]),
+# ---------------- Limbic system, dementia & delirium ----------------
+dict(match="The hippocampus occupies the (1) _____ horn", parts=[
+    [[1, 2], f"The hippocampus sits in the {b(1)} horn of the {b(2)} ventricle, submerged in CSF"],
+    [[3, 4], f"The hippocampus is made of {b(3)}, which is thinner and less complex than {b(4)}"]]),
+dict(match="Wernicke-Korsakoff Syndrome has two stages:", parts=[
+    [[1, 2], f"Wernicke-Korsakoff syndrome, stage 1:\n{b(1)}: intense brain inflammation with the triad of {b(2)}"],
+    [[3, 4, 5], f"Wernicke-Korsakoff syndrome, stage 2:\n{b(3)}: profound {b(4)} amnesia with {b(5)} (creating fictitious memories)"]]),
+dict(match="How does the amygdala influence our sexual behavior?", parts=[
+    [[1, 2], f"How the amygdala influences sexual behavior:\n{b(1)} releases {b(2)} → sex drive, orgasm, and blood flow to the organ"],
+    [[3, 4], f"How the amygdala influences sexual behavior:\n{b(3)} releases {b(4)} → raises testosterone and sex drive"]]),
+dict(match="How does the amygdala influence motivational", parts=[
+    [[1, 2, 3], f"How the amygdala drives motivated behavior:\nIt connects with the {b(1)} and {b(2)}, which both communicate with the {b(3)}"],
+    [[4, 5, 6], f"Motivation: the {b(4)} sends dopamine to the {b(5)} (the {b(6)} pathway)"],
+    [[4, 7, 8], f"Motivation: the {b(4)} also sends dopamine to {b(7)} (the {b(8)} pathway)"]]),
+dict(match="The strongest risk factor for (1) _____ is the presence of the (2)", parts=[
+    [[1, 2], f"The strongest risk factor for {b(1)} is the {b(2)}"],
+    [[1, 3, 4], f"{b(1)} risk with its strongest risk factor:\nHeterozygotes: {b(3)} greater lifetime risk\nHomozygotes: more than {b(4)} times the risk"]]),
+dict(match="Treatment for Alzheimer's:", parts=[
+    [[1, 2, 3], f"Alzheimer's treatment to reduce plaque formation:\n{b(1)}-lowering drugs / anti-{b(2)} immunotherapy\nSpecific drugs: {b(3)}"],
+    [[4, 6], f"Alzheimer's symptomatic treatment — which drug(s)?\nNMDA glutamate receptor antagonist: {b(4)}\nCholinesterase inhibitors: {b(6)}"],
+    [[8, 10], f"Alzheimer's comorbidities — which drug?\nInsomnia: {b(8)}\nAgitation: {b(10)}"]]),
+dict(match="Cerebral amyloid angiopathy: Accumulation of", parts=[
+    [[1, 2], f"Cerebral amyloid angiopathy: {b(1)} builds up in the tunica {b(2)} of leptomeningeal and cortical vessels"],
+    [[3, 4], f"Cerebral amyloid angiopathy: fragile vessels → {b(3)} or {b(4)} hemorrhages → headache, focal neurologic symptoms, seizures, changes in consciousness"]]),
+dict(match="Two forms of multiple system atrophy:", parts=[
+    [[1, 2], f"Multiple system atrophy with mainly parkinsonian features: {b(1)}, from {b(2)} degeneration"],
+    [[4, 5], f"Multiple system atrophy with mainly cerebellar symptoms: {b(4)}, from {b(5)} atrophy"]]),
+dict(match="MRI in Wilson's disease shows hyperintensities", parts=[
+    [[1, 2], f"Wilson's disease:\nMRI hyperintensities in the {b(1)}\nSerum ceruloplasmin: {b(2)}"],
+    [[3, 4], f"Wilson's disease tests:\nSerum copper: {b(3)}\nUrinary copper: {b(4)}"]]),
+# ---------------- Neuro exam, coma & seizures ----------------
+dict(match="Example of a seizure description in sequence:", parts=[
+    [[1, 2], f"A seizure described in order:\nRising epigastric sensation → {b(1)}\nLip smacking and fumbling → {b(2)}"],
+    [[3, 4], f"Seizure: rising epigastric sensation, then lip smacking, then impaired response and recall → {b(3)}\nThe whole event is a {b(4)} seizure"]]),
+dict(match="Older wording: current wording", parts=[
+    [[1, 2, 3], f"Old seizure term → current term:\nPartial seizure → {b(1)}\nSimple partial (focal aware) → {b(2)}\nComplex partial (focal impaired awareness) → {b(3)}"],
+    [[4, 5], f"Old seizure term → current term:\nSecondary generalization → {b(4)}\nBenign rolandic epilepsy → {b(5)}"]]),
+dict(match="Etiology is considered at every level:", parts=[
+    [[1, 2, 3], f"Epilepsy etiology categories:\n{b(1)}: cortical malformation, remote stroke, tumor, GSW\n{b(2)}: a pathogenic variant or established genetic contribution\n{b(3)}: epilepsy after a CNS infection (e.g., meningitis → cystic encephalomalacia)"],
+    [[4, 5, 6], f"Epilepsy etiology categories:\n{b(4)}: e.g., Niemann-Pick disease type C\n{b(5)}: e.g., anti-NMDA receptor encephalitis\n{b(6)}: very common in children"]]),
+dict(match="(1) _____ seizure:\nAge 6 months - 5 years\nAlways associated with a fever\n(2) _____ (Generalized or Focal) and (3) _____ (shorter or longer) than 15 minutes\n(4) _____ (#) seizure in 24 hours\nWorkup: nothing!", parts=[
+    [[1, 2], f"Febrile seizure (age 6 months-5 years, always with fever) that needs no workup:\n{b(1)} seizure\nType: {b(2)} (generalized or focal)"],
+    [[1, 3, 4], f"{b(1)} seizure:\nLasts {b(3)} (shorter or longer) than 15 minutes\n{b(4)} (#) seizure in 24 hours"]]),
+dict(match="(1) _____ seizure:\nAge 6 months - 5 years\nAlways associated with a fever\n(2) _____ (Generalized or Focal) and (3) _____ (shorter or longer) than 15 minutes\n(4) _____ (#) seizure in 24 hours\nWorkup required", parts=[
+    [[1, 2], f"Febrile seizure (age 6 months-5 years, always with fever) that requires workup:\n{b(1)} seizure\nType: {b(2)} (generalized or focal)"],
+    [[1, 3, 4], f"{b(1)} seizure:\nLasts {b(3)} (shorter or longer) than 15 minutes\n{b(4)} (#) seizure in 24 hours"]]),
+# ---------------- Nerves, tumors & neurosurgery ----------------
+dict(match="(1) _____ neuropathy:\nPain at the (2) _____ or distally", parts=[
+    [[1, 2, 3], f"{b(1)} neuropathy:\nPain at the {b(2)} or distally along the nerve\nTinel's at the {b(3)} evokes paresthesias"],
+    [[1, 4, 5], f"{b(1)} neuropathy:\nSensory loss in the medial hand ({b(4)})\nWartenberg sign: 5th digit more {b(5)} than normal"],
+    [[1, 6, 7], f"{b(1)} neuropathy — Froment sign:\nThe patient cannot hold a piece of paper between the {b(6)} and {b(7)} fingers"]],
+    note="Ulnar neuropathy weakness includes the 1st dorsal interosseus."),
+dict(match="(1) _____ neuropathy:\nWeakness\nFoot drop:", parts=[
+    [[1, 2, 3], f"{b(1)} neuropathy:\nFoot drop: weak {b(2)}\nWeak toe {b(3)}"],
+    [[1, 4, 5], f"{b(1)} neuropathy:\n{b(4)} gait\nSensory loss over the {b(5)} leg"],
+    [[1, 6, 7], f"{b(1)} neuropathy:\nSensory loss over the {b(6)} of the foot\nPain and Tinel's sign over the {b(7)}"]]),
+dict(match="(1) _____:\nPain around the (2) _____ and (3) _____ of foot", parts=[
+    [[1, 2, 3], f"{b(1)}: burning pain around the {b(2)} and {b(3)} of the foot, with paresthesias and sensory loss of the sole"],
+    [[1, 4], f"{b(1)} may occur with {b(4)}"]],
+    note="Its Tinel sign is over the tarsal tunnel."),
+dict(match="Upper plexus lesions:", parts=[
+    [[1, 2, 3], f"Upper plexus lesion: the arm is {b(1)}, {b(2)} at the elbow, and {b(3)} rotated"],
+    [[4], f"Upper plexus lesion: sensory loss over the {b(4)} (specific muscle) and arm"]]),
+dict(match="(1) _____:\nSudden onset pain caused by", parts=[
+    [[1, 2], f"{b(1)}: sudden pain caused by {b(2)}; usually in contact sports"],
+    [[1, 3, 4], f"{b(1)}: burning dysesthesia distributed {b(3)} > {b(4)}"]]),
+dict(match="Neonatal Brachial Plexopathy presents with:", parts=[
+    [[1, 2], f"Neonatal brachial plexopathy with arm adduction, internal rotation, forearm pronation and extension:\n{b(1)}, involving the {b(2)} nerve"],
+    [[4, 5], f"Neonatal brachial plexopathy with hand paralysis:\n{b(4)}, involving the {b(5)} nerve"]]),
+dict(match="In a (1) _____, the eyes go (2) _____ the lesion.", parts=[
+    [[2, 4], f"Where do the eyes look?\nIn a seizure: {b(2)} the lesion\nIn a stroke: {b(4)} the lesion"]]),
+dict(match="Flow of CSF:", parts=[
+    [[1, 2, 3], f"Flow of CSF (steps 1-3): {b(1)} → {b(2)} → {b(3)} → …"],
+    [[4, 5], f"Flow of CSF (steps 4-5): … → {b(4)} → {b(5)} → …"],
+    [[6, 7], f"Flow of CSF (steps 6-7): … → {b(6)} → {b(7)}"]]),
+dict(match="(1) _____:\nPain or paresthesia along a dermatonal distribution", parts=[
+    [[1], f"{b(1)}: pain or paresthesia in a dermatomal distribution, with weakness in a myotomal pattern"],
+    [[3, 5], f"Reflex changes help find the level of a nerve root lesion:\nAreflexic/hyporeflexic {b(3)} the level\nHyperreflexic {b(5)} the level"]]),
+# ---------------- Visual system & neuro-ophthalmology ----------------
+dict(match="Cells and layers of the retina:", fix={1: "Photoreceptors", 4: "Ganglion cells", 5: "Interneurons", 7: "Muller cells"}, parts=[
+    [[1, 2], f"Retina:\n{b(1)} include rods (night, no color, low light, poor spatial resolution) and {b(2)} (day, concentrated in the fovea, color, high spatial resolution)"],
+    [[3, 4], f"Retina cell layers:\n{b(3)}\n{b(4)}: each has a receptive field; smaller ones near the fovea allow finer visual discrimination"],
+    [[5, 6, 7], f"Retina:\n{b(5)}: horizontal cells and {b(6)} cells\n{b(7)}: support function"]]),
+dict(match="The (1) _____ contains (2) _____ (ipsilateral or contralateral) eye", parts=[
+    [[1, 3, 5], f"The {b(1)} carries, to the LGN:\nIpsilateral eye {b(3)} (nasal or temporal) retinal fibers\nContralateral eye {b(5)} (nasal or temporal) retinal fibers"]]),
+dict(match="(1) _____:\nLies on either side of the (2) _____ sulcus", parts=[
+    [[1, 2], f"{b(1)}: lies on either side of the {b(2)} sulcus"],
+    [[1, 3, 4], f"{b(1)} receives input from the {b(3)}lateral {b(4)}"],
+    [[1, 5], f"In the {b(1)}, {b(5)} organization persists"]]),
+dict(match="Retinotopic organization:\nMost (1) _____ part", parts=[
+    [[1, 3], f"Retinotopic organization of the visual cortex:\nCentral vision → the most {b(1)} part\nPeripheral vision → the most {b(3)} part"]]),
+dict(match="The Pupillary light reflex:", parts=[
+    [[1, 2, 3], f"Pupillary light reflex, a {b(1)} (sympathetic or parasympathetic) reflex:\nLight → retina → some RGC axons travel via the brachium of the superior colliculus to the dorsal midbrain\nThey synapse on the {b(2)}, which sends axons to both {b(3)}"],
+    [[4, 5], f"Pupillary light reflex, efferent limb: preganglionic {b(4)} fibers travel in CN 3 to the {b(5)} in the orbit"],
+    [[6, 7], f"Pupillary light reflex, last step: postganglionic {b(6)} fibers travel to the {b(7)}"]]),
+dict(match="(1) _____: ipsilateral (2) _____, (3) _____, and (4) _____", parts=[
+    [[1, 2], f"{b(1)} causes ipsilateral {b(2)} (one of its three signs)"],
+    [[1, 3, 4], f"{b(1)} also causes ipsilateral {b(3)} and {b(4)}"]]),
+dict(match="How to determine which pupil is abnormal in anisocoria:", parts=[
+    [[2, 3], f"Anisocoria, difference greater in the dark: the {b(2)} pupil is abnormal (it should {b(3)}, but can't)"],
+    [[5, 6], f"Anisocoria, difference greater in the light: the {b(5)} pupil is abnormal (it should {b(6)}, but can't)"]]),
+dict(match="Dysfunction in the (1) _____ stream:", parts=[
+    [[1, 2], f"Dysfunction in the {b(1)} stream can cause {b(2)} (with optic ataxia and ocular apraxia)"],
+    [[1, 3, 4], f"{b(1)} stream dysfunction:\n{b(3)}: inability to perceive parts of a visual scene as a whole\n{b(4)}: R-L confusion, agraphia, acalculia, finger agnosia"]]),
+# ---------------- Hypothalamus, headaches & neuroimmunology ----------------
+dict(match="(1) _____: continued secretion of vasopressin", parts=[
+    [[1], f"{b(1)}: vasopressin keeps being secreted despite normal or increased plasma volume → water retention, urinary sodium loss, hyponatremia"],
+    [[1, 2, 4], f"{b(1)} labs:\nSerum osmolality: {b(2)}\nUrine osmolality: {b(4)}"]]),
+dict(match="(1) _____: (2) _____ release of ADH, resulting in", parts=[
+    [[1, 2], f"{b(1)}: {b(2)} release of ADH"],
+    [[1, 3, 5], f"{b(1)} causes {b(3)} (excessive urination) and {b(5)} (excessive thirst)"],
+    [[1, 4], f"{b(1)} also causes {b(4)} (waking at night to urinate)"]]),
+dict(match="In females:\n(1) _____ acts on the (2) _____", parts=[
+    [[1, 2], f"In females: {b(1)} acts on the {b(2)} to start androstenedione production, which converts to estradiol and causes ovulation"],
+    [[3, 4], f"In females: {b(3)} acts on the {b(4)} to start follicular development (ovulation by the mature Graafian follicle)"]]),
+dict(match="(1) _____: the sella appears empty", parts=[
+    [[1, 2], f"{b(1)}: the sella looks empty because it is filled with {b(2)}, which flattens the pituitary against the sella wall"],
+    [[1, 4, 5], f"Typical {b(1)} patient: female, {b(4)}, and {b(5)}"]],
+    note="May have idiopathic intracranial hypertension or spinal fluid rhinorrhea."),
+dict(match='Headache Red Flags: "SNOOP"', fix={1: "Systemic symptoms", 2: "Secondary risk factors", 3: "Neurologic symptoms or abnormal signs", 4: "Onset", 5: "Older patient", 6: "Previous headache", 7: "Positional component", 8: "Provocative factors"}, parts=[
+    [[1, 2, 3], f"Headache red flags (SNOOP):\nS — fever, weight loss: {b(1)}\nS — cancer, HIV, immunocompromised: {b(2)}\nN: {b(3)}"],
+    [[4, 5], f"Headache red flags (SNOOP):\nO — new-onset, chronic headache, thunderclap: {b(4)}\nO — new headaches after age 50: {b(5)}"],
+    [[6, 7, 8], f"Headache red flags (SNOOP):\nP — big change in headache frequency or features: {b(6)}\nP — worse when upright: {b(7)}\nP — brought on by coughing or straining: {b(8)}"]]),
+dict(match="Classic signs of (1) _____: (2) _____, (3) _____, & (4)", parts=[
+    [[1, 4], f"Classic signs of {b(1)}: {b(4)}, plus two others"],
+    [[1, 2, 3], f"Classic signs of {b(1)} also include {b(2)} and {b(3)}"]]),
+dict(match="(1) _____ sensitization: prolonged activation", parts=[
+    [[1, 2, 3], f"{b(1)} sensitization: prolonged activation of the {b(2)} and {b(3)}"],
+    [[1, 4], f"{b(1)} sensitization causes {b(4)}"]]),
+dict(match="(1) _____:\nMonophasic demyelinating disease of the CNS", parts=[
+    [[1, 2, 3], f"{b(1)}: monophasic demyelinating CNS disease, typically in children 1-2 weeks after a viral or bacterial infection (rarely vaccines); sleepy, confused, multifocal deficits\nMRI: {b(2)} {b(3)} matter lesions"],
+    [[1, 4, 5], f"{b(1)}:\nMRI: {b(4)} matter may also be involved (thalamus and basal ganglia)\nCSF: {b(5)}"],
+    [[1, 6], f"{b(1)} treatment: {b(6)} first line, then IVIG or PLEX"]]),
+dict(match="(1) _____:\nAutoimmune demyelinating syndrome to", parts=[
+    [[1, 2], f"{b(1)}: autoimmune demyelinating syndrome against {b(2)}; tends to present like ADEM and optic neuritis"],
+    [[1, 3, 4], f"{b(1)} prefers the {b(3)} spinal cord, such as the {b(4)}"],
+    [[1, 5, 6], f"{b(1)} may present with {b(5)} (headache and neck stiffness)\nDiagnosis: clinical presentation plus {b(6)}"],
+    [[1, 7], f"{b(1)} treatment: {b(7)} first line (then PLEX, immunosuppression, IVIG)"]]),
+dict(match="Clinical pearls of (1) _____:", parts=[
+    [[1, 2], f"Clinical pearl of {b(1)}:\n{b(2)}: brief electric-shock sensation down the spine and limbs on neck flexion"],
+    [[1, 3, 4], f"Clinical pearls of {b(1)}:\n{b(3)}: symptoms worse with heat\n{b(4)}: sudden brief neurologic symptoms (seconds to minutes) from focal demyelination/misfiring, often recurring through the day"]]),
+dict(match="Types of MS:", parts=[
+    [[1, 2, 3], f"Types of MS:\n{b(1)}: MRI looks like MS but no clinical attacks\n{b(2)}: one clinical attack\n{b(3)}: the most common type"],
+    [[4, 5], f"Types of MS:\n{b(4)}: develops from the most common type if untreated\n{b(5)}: steady worsening from the start, without early relapses or clear remissions"]]),
+dict(match="(1) _____:\nRelapsing, aggressive disease that needs aggressive management", parts=[
+    [[1, 2], f"{b(1)}: relapsing, aggressive disease that needs aggressive management\nDiagnosis: {b(2)} seropositivity plus one core feature"],
+    [[1, 3, 6], f"{b(1)} core features include:\n{b(3)} (blurry vision, painful eye movements)\n{b(6)} (intractable hiccups)"],
+    [[1, 4, 5], f"{b(1)} core feature: longitudinally extensive {b(4)} (more than {b(5)} vertebral segments)"]],
+    note="Other core features: brainstem, diencephalic or cerebral syndromes.\nTreatment: acute = high-dose steroids for 5-7 days, plus PLEX at the same time if severe; long term = immune modulation."),
+dict(match="(1) _____:\nPost (2) _____\n(3) _____ sign", parts=[
+    [[1, 2, 3], f"{b(1)}: follows {b(2)} infection; {b(3)} sign"],
+    [[1, 4, 5], f"{b(1)}: the major risk is {b(4)}; treat with {b(5)} for at least 5 years"]]),
+dict(match="(1) _____:\nPeripheral demyelinating disease", parts=[
+    [[1, 2], f"{b(1)}: peripheral demyelinating disease, often post-infectious, with rapidly progressive {b(2)} symmetric paralysis and areflexia"],
+    [[1, 3, 4], f"{b(1)} CSF: {b(3)} protein ({b(4)})"],
+    [[1, 5], f"{b(1)} treatment: {b(5)}"]]),
+dict(match="(1) _____:\n(2) _____synaptic (3) _____ or (4) _____ antibody", parts=[
+    [[1, 3, 4], f"{b(1)}: antibodies against {b(3)} or {b(4)} at the NMJ"],
+    [[1, 2, 5], f"{b(1)}: the antibody target is {b(2)}synaptic; often associated with {b(5)}"],
+    [[1, 6, 7], f"{b(1)}: painless, fluctuating, fatigable weakness that {b(6)} with activity; reflexes are {b(7)}"],
+    [[1, 8, 10], f"{b(1)} treatment: {b(8)}, AChE inhibitors, and {b(10)}"]],
+    note="Diagnosis: antibody testing in blood."),
+dict(match="(1) _____:\n(2) _____synaptic (3) _____ at the NMJ\nParaneoplastic", parts=[
+    [[1, 2, 3], f"{b(1)}: {b(2)}synaptic antibodies against the {b(3)} at the NMJ; paraneoplastic"],
+    [[1, 4, 5], f"{b(1)}: proximal limb weakness and autonomic symptoms; strength {b(4)} with activity; reflexes are {b(5)}"]],
+    note="Diagnosis: antibody testing. Treatment: treat the underlying malignancy, immunosuppression."),
+dict(match="Inflammatory muscle disease:\nAll are", parts=[
+    [[1, 2], f"Inflammatory muscle diseases are all {b(1)}, and mostly affect the {b(2)} muscles"],
+    [[3, 4], f"The inflammatory muscle disease that mainly affects {b(4)} muscles instead: {b(3)}"],
+    [[5], f"In every inflammatory muscle disease subtype, the {b(5)} muscles are spared"]],
+    note="Facial muscles are commonly affected in IBM. Muscle atrophy is usually late, except in IBM."),
+]
+
+TXT.update({
+"Part 1 of 2:\n1. α-1 Adrenergic receptors activate G⟦_____⟧ → ⟦_____⟧ → ⟦_____⟧ → _____ → _____ effect\n2. α-2 Adrenergic receptors activate G⟦_____⟧ → ⟦_____⟧ → ⟦_____⟧ → _____ → _____ effect\n3. β Adrenergic receptors activate G⟦_____⟧ → ⟦_____⟧ → ⟦_____⟧ → _____ → _____ effect":
+    "Part 1 of 2:\nAdrenergic receptor signaling: pick G protein · next step · second messenger\n1. α-1\n2. α-2\n3. β",
+"Part 2 of 2:\n1. α-1 Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect\n2. α-2 Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect\n3. β Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect":
+    "Part 2 of 2:\nAdrenergic receptor signaling: pick the last step · overall effect\n1. α-1\n2. α-2\n3. β",
+})
