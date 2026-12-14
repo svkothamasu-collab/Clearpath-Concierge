@@ -97,6 +97,24 @@ h1 em { font-style: normal; color: var(--terminal) }
 .qopts.rowcheck .mrow:has(.tbtns) { grid-template-columns: minmax(0, 1fr) auto }
 .qopts.rowcheck .mrow:has(.tbtns) label { grid-column: auto }
 @media (max-width: 560px) { .qopts.rowcheck .mrow:has(.tbtns) { grid-template-columns: minmax(0, 1fr) } .tbtns { justify-content: flex-start } }
+.qopts.combo { display: flex; flex-direction: column; gap: 8px }
+.qopts.combo .mrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px }
+.qopts.combo .mrow .mfix { grid-column: 1 / -1 }
+.qopts.combo .mrow.stack { grid-template-columns: minmax(0, 1fr) }
+.qopts.combo .mrow.stack .tbtns { flex-direction: column; align-items: stretch }
+.qopts.combo .mrow.stack .tb { text-align: left }
+@media (max-width: 560px) { .qopts.combo .mrow { grid-template-columns: minmax(0, 1fr) } }
+.qopts.combo .mrow.group { display: flex; flex-direction: column; align-items: stretch; gap: 4px }
+.qopts.combo .mrow.group > label { text-align: left }
+.qopts.combo .sub { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; border-top: 1px dashed var(--line); padding-top: 6px }
+.qopts.combo .sub label { font-weight: 700; color: var(--muted) }
+.qopts.combo .sub.stack { grid-template-columns: minmax(0, 1fr) }
+.qopts.combo .sub.stack .tbtns { flex-direction: column; align-items: stretch }
+.qopts.combo .sub .mfix { grid-column: 1 / -1 }
+.qopts.combo .sub.right label { color: var(--ok) } .qopts.combo .sub.wrong label { color: var(--bad) }
+.mrow.group.wrong .sub.right .tb.on, .qopts.combo .sub.right .tb.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)) }
+.qopts.combo .sub.wrong .tb.on { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)) }
+@media (max-width: 560px) { .qopts.combo .sub { grid-template-columns: minmax(0, 1fr) } }
 .chint { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 700 }
 @media (max-width: 560px) { .chain { flex-direction: column } .chain .carrow { transform: rotate(90deg); align-self: center } .chain .cbox { flex: none; min-height: 48px } }
 @media (prefers-reduced-motion: reduce) { .chain .cbox.shake { animation: none } }
@@ -1296,6 +1314,77 @@ function openMissedDialog(qs, again) {
   d.onkeydown = e => { if (e.key === "Escape") closeDialog(); };
 }
 function closeDialog() { const d = $("missedDlg"); if (d) d.remove(); }
+// Combo questions (each choice is one combination of blanks): one row per blank, one tap per row (user's request)
+const CMB = {};
+function comboOf(q) {
+  if (q.match || q.board || !q.wrong || !q.wrong.length) return null;
+  const parse = s => { const ls = String(s).split("\n"); return ls.every(l => /^\d+\. /.test(l)) ? ls.map(l => [l.match(/^(\d+)\. /)[1], l.replace(/^\d+\. /, "")]) : null; };
+  const A = parse(q.ans); if (!A || A.length < 2) return null;
+  const keys = A.map(x => x[0]), W = q.wrong.map(parse);
+  if (new Set(keys).size !== keys.length || W.some(w => !w || w.map(x => x[0]).join() !== keys.join())) return null;
+  return { keys, ans: A.map(x => x[1]), opts: keys.map((k, i) => [...new Set([A[i][1], ...W.map(w => w[i][1])])]), parse };
+}
+function renderCombo(c, q, store, CB) {
+  const { keys, ans, opts, parse } = CB, done = q.id in store, st = CMB[q.id] ||= { first: {}, cur: {} };
+  // Each blank's own stem line becomes its row label when every blank sits on its own line.
+  const lines = q.text.replace(/[⟦⟧]/g, "").split("\n");
+  const own = keys.map(k => lines.findIndex(l => l.includes(`(${k}) _____`) || l.startsWith(`${k}. `)));
+  const sep = own.every(x => x >= 0) && new Set(own).size === keys.length;
+  let stem = sep ? lines.filter((_, i) => !own.includes(i)).join("\n").trim() : q.text;
+  if (sep) stem = stem ? (/[.?!:]$/.test(stem) ? stem : stem + ":") : "Fill in each blank:";
+  c.querySelector(".qt").innerHTML = fmt(stem);
+  const box = c.querySelector(".qopts"); box.classList.add("rowcheck", "combo");
+  const pickedPos = done ? (parse(store[q.id]) || []).map(x => x[1]) : [];
+  // Cells: one per blank. A line whose answer is "a · b · c" is split into one row per blank.
+  const cells = [];
+  keys.forEach((k, i) => {
+    const flat = q.text.replace(/[⟦⟧]/g, "").replace(/\n/g, " "), at = flat.indexOf(`(${k}) _____`);
+    const pre = at > 0 ? flat.slice(0, at).replace(/\(\d+\) _____/g, "___").trim().split(/\s+/).slice(-3).join(" ") : "";
+    const line = sep ? lines[own[i]] : (pre ? (flat.slice(0, at).trim().split(/\s+/).length > 3 ? "… " : "") + pre + ` (${k}) _____` : `(${k}) _____`), nb = (line.match(/_____/g) || []).length;
+    const parts = opts[i].map(o => o.split(" · ")), m = parts[0].length;
+    const split = m > 1 && parts.every(x => x.length === m) && ans[i].split(" · ").length === m;
+    if (!split) { cells.push({ i, j: -1, label: line, ans: ans[i], opts: opts[i] }); return; }
+    for (let j = 0; j < m; j++) {
+      const seg = nb === m ? line.split("_____")[j].replace(/^\(?\d+\)?\.?\s*/, j ? "" : "").trim() : "";
+      const w = seg.split(/\s+/).filter(Boolean), label = !seg ? `Blank ${j + 1}` : w.length > 2 ? "… " + w.slice(-2).join(" ") : seg;
+      cells.push({ i, j, label, line, ans: ans[i].split(" · ")[j], opts: [...new Set(parts.map(x => x[j]))] });
+    }
+  });
+  const pickOf = (cl, src) => cl.j < 0 ? src[cl.i] : (src[cl.i] || "").split(" · ")[cl.j];
+  cells.forEach((cl, ci) => {
+    const o = qOrder[q.id + "~" + ci] ||= shuf(cl.opts);
+    if (cl.opts.length === 1 && !done) st.first[ci] = st.cur[ci] = cl.ans;
+    const pick = done ? pickOf(cl, pickedPos) : st.cur[ci];
+    let r = document.createElement("div");
+    if (cl.j >= 0) {
+      let g = box.querySelector(`[data-g="${cl.i}"]`);
+      if (!g) { g = document.createElement("div"); g.className = "mrow group"; g.dataset.g = cl.i; g.innerHTML = `<label>${fmt(cl.line)}</label>`; box.appendChild(g); }
+      g.appendChild(r);
+    }
+    r.className = (cl.j >= 0 ? "sub" : "mrow") + (o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
+    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${fmt(ch)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer: ${fmt(cl.ans)}</span>` : ""}`;
+    if (!done) r.querySelectorAll(".tb").forEach((b, jj) => b.onclick = () => {
+      const v = o[jj]; if (st.first[ci] === undefined) st.first[ci] = v; st.cur[ci] = v;
+      r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x === b));
+      r.classList.remove("right", "wrong"); r.classList.add(v === cl.ans ? "right" : "wrong");
+      const g = r.closest(".group"); if (g) { g.classList.remove("right", "wrong"); const subs = [...g.querySelectorAll(".sub")]; if (subs.every(x => x.classList.contains("right"))) g.classList.add("right"); }
+      if (cells.every((cc, m) => st.cur[m] === cc.ans)) {
+        const s_ = keys.map((kk, ii) => `${kk}. ${cells.map((cc, m) => [cc, m]).filter(([cc]) => cc.i === ii).map(([, m]) => st.first[m]).join(" · ")}`).join("\n");
+        delete CMB[q.id]; answerQ(q, s_, store);
+      }
+    });
+    if (cl.j < 0) box.appendChild(r);
+  });
+  box.querySelectorAll(".group").forEach(g => { const subs = [...g.querySelectorAll(".sub")]; if (subs.length && subs.every(x => x.classList.contains("right"))) g.classList.add("right"); else if (done) g.classList.add("wrong"); });
+  if (done) {
+    const ok = store[q.id] === q.ans, p = document.createElement("p");
+    p.className = "hint " + (ok ? "good" : "bad");
+    p.textContent = ok ? "Correct." : `${cells.filter(cl => pickOf(cl, pickedPos) === cl.ans).length} of ${cells.length} right on the first tap. Answers are shown above.`;
+    c.appendChild(p);
+    if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+    if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
+  }
+}
 // Pathway board: tap tiles in order; each fills the next box in the chain.
 const CHST = {};
 function renderChain(c, q, store, box) {
@@ -1638,6 +1727,7 @@ function renderQs() {
     c.querySelector(".flagbtn").onclick = () => { if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true; save(); pushHist(); const y = window.scrollY; renderQs(); window.scrollTo(0, y); };
     if (q.match) { renderMatch(c, q, store); if (!(q.id in store) && [...c.querySelectorAll(".mlegend")].some(l => l.style.display !== "none")) { const hb = document.createElement("button"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; c.classList.toggle("hidech", !!HIDECH[q.id]); }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; c.querySelector(".qt").after(hb); upd(); } $("qlist").appendChild(c); return; }
     if (!(q.id in store)) { const hb = document.createElement("button"), qo = c.querySelector(".qopts"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; qo.style.display = HIDECH[q.id] ? "none" : ""; }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; qo.before(hb); upd(); }
+    { const CB = comboOf(q); if (CB) { renderCombo(c, q, store, CB); $("qlist").appendChild(c); return; } }
     // Board questions keep the guide's A–E order; the rest are shuffled once per visit.
     const opts = (q.board || q.fixed) ? guideOrder(q) : (qOrder[q.id] ||= shuf([q.ans, ...q.wrong]));
     opts.forEach((o, oi) => {
