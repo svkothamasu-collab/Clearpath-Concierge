@@ -1,7 +1,7 @@
 """Turn the Neurology Final Sort into quiz + flashcard specs, one per exam, keeping each card's own wording.
 Practice-question cards -> quiz questions; flashcard cards -> flashcards; duplicates skipped.
 usage: python3 tools/gen_sort.py <sorted.json> <notes.json> <media dir> <img out dir> <specs dir>"""
-import sys, json, re, random, collections, os, html, math
+import sys, json, re, random, collections, os, html, math, runpy
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from io_masks_lib import groups, masked
 from PIL import Image
@@ -142,7 +142,7 @@ for code, ex in EXAMS:
         new = [[sec0, x[0], x[1], x[2], x[3]] + ([False, x[4]] if len(x) > 4 else []) for x in SR["QS"]]
         QS[:] = [q for q in QS[:pos] if q not in drop] + new + [q for q in QS[pos:] if q not in drop]
     if not ex:   # no dropdowns: each blank of a multi-blank card becomes its own question, "Part k of N", in card order
-        OPP = [("ipsilateral", "contralateral", "bilateral"), ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),
+        OPP = [("ipsilateral", "contralateral", "bilateral"), ("ipsi", "contra", "bi"), ("below", "above"), ("dilated", "constricted"), ("goes away", "is still present"), ("increased", "decreased"), ("increase", "decrease"), ("increases", "decreases"),
                ("upper", "lower"), ("higher", "lower"), ("anterior", "posterior"), ("medial", "lateral"), ("left", "right"), ("excitatory", "inhibitory"),
                ("hyper", "hypo"), ("superior", "inferior"), ("dorsal", "ventral"), ("afferent", "efferent"), ("motor", "sensory"), ("white", "gray"),
                ("central", "peripheral"), ("more", "less"), ("agonist", "antagonist"), ("acute", "chronic"), ("positive", "negative"), ("presynaptic", "postsynaptic"),
@@ -179,10 +179,13 @@ for code, ex in EXAMS:
                 v0 = float(m_.group(1)); word = m_.group(2)
                 near = sorted((x for x in LAD[ua] if x != v0), key=lambda x: abs(math.log(x / v0)) if v0 else x)
                 cand += [f"{x:g} {word}" for x in near[:3] if f"{x:g} {word}".lower() not in own]
-            for x in [y for y in opp if y.lower() not in own] + sorted(cand, key=score):
+            for x in opp + sorted(cand, key=score):
                 if x.lower() != al and x.lower() not in {y.lower() for y in res}: res.append(x)
                 if len(res) == 3: break
             return res
+        RWF = os.path.join(SPECS, "rewrites.py")
+        RWD = runpy.run_path(RWF) if os.path.exists(RWF) else {}
+        REWS = RWD.get("REW", []); TXT = RWD.get("TXT", {})
         out = []; EXTRA.clear()
         # look-alike cards (same card text, "(card N)") are merged into one compare question (on request)
         base = lambda q: re.sub(r" \(card \d+\)$", "", q[1].split(": ", 1)[1])
@@ -283,14 +286,25 @@ for code, ex in EXAMS:
                 fix = {}
                 hrs = lambda x: re.sub(r"(\d)\s*hrs?\b", r"\1 hours", x)
                 A = [hrs("Transient ischemic attack" if tia and x == "TIA" else fix.get(x, x)) for _, x in rws]
-                m = -(-n // 3); sizes = [n // m + (1 if j < n % m else 0) for j in range(m)]
-                st = 0
-                for pi, sz in enumerate(sizes, 1):
-                    idx = list(range(st, st + sz)); st += sz
-                    hc = card
-                    if m > 1:
-                        for i in idx:
-                            b_ = f"({i + 1}) _____"; hc = hc.replace(b_, "⟦" + b_ + "⟧", 1)
+                rw = [e for e in REWS if re.sub(r" \(card \d+\)$", "", card).startswith(e["match"])]
+                assert len(rw) <= 1, card[:60]
+                if rw:   # hand-written wording (on request): same facts, each part reads on its own
+                    rw = rw[0]; rw["used"] = rw.get("used", 0) + 1
+                    assert max(max(a_) for a_, _ in rw["parts"]) <= n, ("rewrite has more blanks than card", rw["match"][:50], n)
+                    for k_, v_ in rw.get("fix", {}).items(): A[int(k_) - 1] = v_
+                    plan = [([b_ - 1 for b_ in ask], stem) for ask, stem in rw["parts"]]
+                    if rw.get("note"): extra = (rw["note"] + ("\n" + extra if extra else "")).strip()
+                else:
+                    m = -(-n // 3); sizes = [n // m + (1 if j < n % m else 0) for j in range(m)]
+                    plan = []; st = 0
+                    for sz in sizes:
+                        idx = list(range(st, st + sz)); st += sz; hc = card
+                        if m > 1:
+                            for i in idx:
+                                b_ = f"({i + 1}) _____"; hc = hc.replace(b_, "⟦" + b_ + "⟧", 1)
+                        plan.append((idx, hc))
+                m = len(plan)
+                for pi, (idx, hc) in enumerate(plan, 1):
                     nt = uniq((f"Part {pi} of {m}:\n" if m > 1 else "") + hc)
                     right = [A[i] for i in idx]
                     lab = lambda v: "\n".join(f"{i + 1}. {x}" for i, x in zip(idx, v)) if len(v) > 1 else v[0]
@@ -298,14 +312,21 @@ for code, ex in EXAMS:
                     def add(v):
                         k_ = tuple(x.lower() for x in v)
                         if k_ not in seen and len(wr) < 3: seen.add(k_); wr.append(lab(v))
-                    if len(right) > 1:
-                        add(right[1:] + right[:1]) if len(set(right)) == len(right) else None
+                    def compat(x, y):   # only swap answers that are the same kind of thing (so a swapped choice is plausible)
+                        if unit(x) is not None and unit(x) == unit(y): return True
+                        if any(x.lower() in g and y.lower() in g for g in OPP): return True
+                        wx, wy = len(x.split()), len(y.split())
+                        return x[:1].isupper() and y[:1].isupper() and wx <= 4 and wy <= 4 and abs(wx - wy) <= 1
+                    if len(right) > 1 and len(set(right)) == len(right) and all(compat(right[i], right[(i + 1) % len(right)]) for i in range(len(right))):
+                        add(right[1:] + right[:1])
                     pools = [(["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"] if tia else [hrs(w) for w in dwrong(x, sec, card, own)]) for x in right]
                     for j in range(4):
                         for pos in random.sample(range(len(right)), len(right)):
                             if j < len(pools[pos]): v = right[:]; v[pos] = pools[pos][j]; add(v)
                     if len(right) > 1:
                         import itertools
+                        for v in itertools.permutations(right):
+                            if all(compat(a_, b_) for a_, b_ in zip(v, right)): add(list(v))
                         for v in itertools.permutations(right): add(list(v))
                     last = pi == m
                     out.append([sec, nt, lab(right), wr, ((extra + "\n") if extra and last else "") + src])
@@ -321,6 +342,20 @@ for code, ex in EXAMS:
                 if t in AIMG and i == n: AIMG[nt] = AIMG[t]
             QIMG.pop(t, None); AIMG.pop(t, None)
         QS[:] = out
+        bad = [e["match"][:50] for e in REWS if not e.get("used")]
+        assert not bad, ("rewrite matched no card", bad)
+        for q in QS:   # final-text rewrites (merged look-alike questions and single questions)
+            if q[1] in TXT:
+                v_ = TXT[q[1]]; t0 = q[1]; nt = v_["text"] if isinstance(v_, dict) else v_
+                q[1] = nt
+                if isinstance(v_, dict):
+                    if v_.get("note"): q[4] = v_["note"] + "\n" + q[4]
+                    if v_.get("ans"): q[2] = v_["ans"]
+                    if v_.get("wrong"): q[3] = v_["wrong"]
+                for m_ in (QIMG, AIMG):
+                    if t0 in m_: m_[nt] = m_.pop(t0)
+                v_ = TXT.pop(t0)
+        assert not TXT, ("text rewrite matched nothing", [k[:50] for k in TXT])
     if not ex:   # one-off choice fixes requested for single questions
         for q in QS:
             if q[1].startswith("Part 1 of 2:\n⟦(1) _____⟧ Ischemic Stroke Etiology:\nMRI: unilateral watershed"):   # reworded stem (on request)
