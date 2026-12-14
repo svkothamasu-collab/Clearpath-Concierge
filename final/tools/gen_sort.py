@@ -421,9 +421,30 @@ for code, ex in EXAMS:
         for q in QS:
             if q[1].replace("⟦", "").replace("⟧", "") in ADD:
                 k, path, note = ADD[q[1].replace("⟦", "").replace("⟧", "")]; IMGS[k] = path; AIMG[q[1]] = k; q[4] = note + "\n" + q[4]
+    TRIQ = {}
+    if not ex:   # combined questions from the earlier unit sets replace the single questions they cover (on request)
+        RW2 = runpy.run_path(os.path.join(SPECS, "rewrites.py")) if os.path.exists(os.path.join(SPECS, "rewrites.py")) else {}
+        drops = RW2.get("DROP", []); used_ = set()
+        keep_ = []
+        for q in QS:
+            hit = [d for d in drops if q[1].startswith(d)]
+            if hit: used_.update(hit); QIMG.pop(q[1], None); AIMG.pop(q[1], None)
+            else: keep_.append(q)
+        assert len(used_) == len(drops), ("drop matched nothing", [d[:50] for d in drops if d not in used_])
+        assert len(QS) - len(keep_) == len(drops), "a drop matched more than one question"
+        QS[:] = keep_
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        for fn, sec_, texts in RW2.get("IMPORT", []):
+            import qlib; qlib.QS.clear(); qlib.FC.clear()
+            U = runpy.run_path(os.path.join(SPECS, fn)); got = {q[1]: q for q in U["QS"]}
+            for t in texts:
+                q = list(got[t]); q[0] = sec_
+                if t in RW2.get("IMPNOTE", {}): q[4] = RW2["IMPNOTE"][t] + (" " if q[4] else "") + q[4]
+                QS.append(q)
+                if t in U.get("TRIQ", {}): TRIQ[t] = U["TRIQ"][t]
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
-                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA)
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ)
     open(f"{SPECS}/sort_{code}.py", "w").write("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items()).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")

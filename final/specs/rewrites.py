@@ -434,3 +434,43 @@ TXT['Type _____ Narcolepsy is associated with cataplexy (sudden loss of muscle t
   text='Narcolepsy types:\n1. Excessive daytime sleepiness WITH cataplexy (sudden loss of muscle tone triggered by strong emotions)\n2. Excessive daytime sleepiness WITHOUT cataplexy\nName each type',
   ans='1. Type 1\n2. Type 2', wrong=['1. Type 2\n2. Type 1', '1. Type 1\n2. Type 1', '1. Type 2\n2. Type 2'])
 TXT['Type _____ Narcolepsy is associated with excessive daytime sleepiness but not cataplexy'] = None
+
+# Smooth combined questions brought in from the earlier unit sets (on request; may exceed 3 rows)
+IMPORT = [("u01_strokes.py", "Hemispheres, blood supply & strokes", [
+  "Aphasias: for each, pick fluency, comprehension and repetition.",
+  "Which aphasia goes with each finding? The number after each is how many findings it has.",
+  "Aphasia locations: match each.",
+  "Dominant or non-dominant hemisphere?",
+  "Hearing loss from the cortex: match each.",
+  "Reading and writing: match each to its lesion.",
+  "Cortical syndromes: for each, pick its description and the area damaged.",
+  "Visual cortex syndromes: match each to its lesion.",
+  "Frontal lobe lesions: match each."])]
+IMPNOTE = {
+  "Aphasia locations: match each.": "Your Left ACA card: a stroke with transcortical aphasia points to the ACA (watershed at the ACA-MCA border).",
+  "Visual cortex syndromes: match each to its lesion.": "Balint syndrome triad: simultanagnosia (can't perceive parts of a scene as a whole), optic ataxia (dysmetria with visual cues), ocular apraxia (trouble voluntarily directing the eyes to a target).",
+  "Reading and writing: match each to its lesion.": "Gerstmann syndrome: agraphia, acalculia, right-left disorientation, finger agnosia. Each can occur alone from different lesions, but several together point to the dominant inferior parietal lobule.",
+  "Hearing loss from the cortex: match each.": "Pure word deafness is also called verbal auditory agnosia.",
+}
+DROP = [   # final questions now covered by the imported ones
+  "Rule (transcortical): a stroke with transcortical aphasia points to the _____",
+  "(1) _____ aphasia is associated with:\nFrustration",
+  "(1) _____ aphasia is associated with:\n(2) _____lateral visual field cut",
+  "Conduction aphasia typically occurs with lesions that disrupt the _____",
+  "(1) _____ aphasia: (2) _____ with preserved repetition\n(3) _____ infarcts",
+  "1. _____: _____ with preserved repetition; Subcortical lesions",
+  "1. Alexia is due to lesions of _____",
+  "(1) _____ presents with (2) _____",
+  "(1) _____ occurs with (2) _____ lesion(s) to the (3) _____\nPts are aware of sounds",
+  "Pts with (1) _____ lesion(s) to the (2) _____ may have (3) _____",
+  "Apraxia is due to disconnect b/w",
+  "Aphemia is due to lesions in the _____",
+  "Hemineglect is present with lesions in the _____",
+  "(1) _____:\nLesions to (2) _____\nComplete vision loss",
+  "Part 1 of 2:\n⟦(1) _____⟧ is caused by lesions of the ⟦(2) _____⟧\nOne feature of its classic triad",
+  "Part 2 of 2:\nThe classic triad of ⟦(1) _____⟧ also includes",
+  "Prosopangnosia occurs with lesions to the _____",
+  "_____: unable to name, point to, or match colors presented visually",
+  "Achromatopsia occurs with lesions to the _____",
+  "Forms of frontal lobe dysfunction:",
+]
