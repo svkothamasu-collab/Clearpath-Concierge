@@ -542,7 +542,7 @@ for code, ex in EXAMS:
     if not ex:
         _r = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r); _ty = _r.get("TYPO", {})
     def _fixty(x):
-        for a_, b_ in _ty.items(): x = re.sub(r"(?<![A-Za-z])" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
+        for a_, b_ in _ty.items(): x = re.sub(r"(?:(?<![A-Za-z])|(?<=\\n))" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
         return x
     open(f"{SPECS}/sort_{code}.py", "w").write(_fixty("\n".join(f"{k} = {json.dumps(v, ensure_ascii=False)}" for k, v in spec.items())).replace(": true", ": True").replace(": false", ": False").replace(", false,", ", False,").replace("[false", "[False") + "\n")
     print(ex, len(QS), "questions", len(FC), "flashcards", len(IMGS), "images")
