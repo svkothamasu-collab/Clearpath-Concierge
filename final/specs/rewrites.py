@@ -477,6 +477,6 @@ DROP = [   # final questions now covered by the imported ones
 T_FR = "Frontal lobe lesions: where is each lesion?"
 NUMQ = [T_FR]   # rows stay in numbered order (on request)
 IMPREP = {"Frontal lobe lesions: match each.": dict(text=T_FR, rows=[
-  ("1. Emotional change", "Medial prefrontal"), ("2. Low motivation and drive", "Medial prefrontal"),
-  ("3. Impulsive, disinhibited", "Orbitofrontal"), ("4. Poor judgment and insight", "Orbitofrontal"),
+  ("1. Emotional change", "Medial prefrontal"), ("2. Low motivation", "Medial prefrontal"),
+  ("3. Disinhibited, impulsive", "Orbitofrontal"), ("4. Poor judgment and insight", "Orbitofrontal"),
   ("5. Poor executive function", "Dorsolateral prefrontal"), ("6. Perseveration", "Dorsolateral prefrontal"), ("7. Poor working memory", "Dorsolateral prefrontal")])}
