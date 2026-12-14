@@ -714,3 +714,35 @@ FCSPLIT = {
 }
 TYPO.update({"intedterminante": "indeterminate", "synpase": "synapse"})
 TYPO.update({"complicaitons": "complications"})
+
+# Pathway boards in the question deck (user: "replace the questions within the question deck")
+_ves = 'High Ca2+ activates (1) _____ which phosphorylates (2) _____\nThe vesicle falls to the active zone at the presynaptic terminal for fusion\nCa2+ binds to (3) _____ and facilitates vesicle fusion'
+_glg = '(1) _____ enters the TCA cycle to become alpha-ketoglutarate, which is then converted into (2) _____ first, and then into glutamine'
+_ST = lambda n: [("1st", None), ("2nd", None), ("3rd", None)] + [(f"{k}th", None) for k in range(4, n + 1)]
+def _steps(xs): return [(t, x) for (t, _), x in zip(_ST(len(xs)), xs)]
+NEWM += [
+ dict(sec="Neurotransmitters & histology", text="Vesicle release: build the chain",
+  rows=[("1. High Ca2+ activates", "CaMK2"), ("2. Which phosphorylates", "Synapsin 1"), ("3. Then", "The vesicle falls to the active zone"), ("4. Ca2+ binds to", "Synaptotagmin"), ("5. Result", "Vesicle fusion")],
+  note="", decoys=["PKA", "PKC"], drop=[_ves]),
+ dict(sec="Neurotransmitters & histology", text="Making glutamine: build the chain",
+  rows=[("1. Enters the TCA cycle", "Glucose"), ("2. Becomes", "Alpha-ketoglutarate"), ("3. Converted first into", "Glutamate"), ("4. Then into", "Glutamine")],
+  note="", decoys=["Lactate", "GABA"], drop=[_glg]),
+ dict(sec="Basal ganglia & movement disorders", text="Direct pathway: build it in order", rows=_steps(["Cortex", "Striatum", "Globus pallidus interna or substantia nigra", "Thalamus", "Motor cortex"]),
+  note="Source: your direct pathway flashcard.", decoys=["Globus pallidus externa", "Subthalamic nuclei"], drop=[]),
+ dict(sec="Basal ganglia & movement disorders", text="Indirect pathway: build it in order", rows=_steps(["Cortex", "Striatum", "Globus pallidus externa", "Subthalamic nuclei", "Globus pallidus interna or substantia nigra", "Thalamus", "Motor cortex"]),
+  note="Source: your indirect pathway flashcard.", decoys=[], drop=[]),
+ dict(sec="Basal ganglia & movement disorders", text="Auditory pathway: build it in order", rows=_steps(["Eighth cranial nerve", "Cochlear nuclei", "Superior olivary nucleus", "Lateral lemniscus", "Inferior colliculus", "Medial geniculate body", "Temporal gyrus"]),
+  note="Mnemonic: ECOLI MT.\nSource: your auditory pathway flashcard.", decoys=["Lateral geniculate body", "Superior colliculus"], drop=[]),
+ dict(sec="Visual system & neuro-ophthalmology", text="Pupil dilation pathway: build it in order", rows=_steps(["Autonomic nuclei in the hypothalamus", "Descending pathways in the lateral brainstem and spinal cord", "Intermediolateral cell column (T1–T2)", "Preganglionic axons exit via ventral roots → sympathetic chain", "Superior cervical ganglion", "Postganglionic fibers ascend along the ICA wall", "Cavernous sinus: fibers leave the ICA and enter the orbit", "Pupillary dilator muscle"]),
+  note="Source: your pupil dilation pathway flashcard.", decoys=["Ciliary ganglion", "Edinger-Westphal nucleus"], drop=[]),
+]
+for _t in [_ves, _glg]: WFIX.pop(_t, None); AFIX.pop(_t, None)
+CHAIN.update({
+ "Vesicle release: build the chain": dict(tags=["High Ca2+ activates", "Which phosphorylates", "Then", "Ca2+ binds to", "Result"], decoys=["PKA", "PKC"]),
+ "Making glutamine: build the chain": dict(tags=["Enters the TCA cycle", "Becomes", "Converted first into", "Then into"], decoys=["Lactate", "GABA"]),
+ "Direct pathway: build it in order": dict(decoys=["Globus pallidus externa", "Subthalamic nuclei"]),
+ "Indirect pathway: build it in order": dict(decoys=[]),
+ "Auditory pathway: build it in order": dict(decoys=["Lateral geniculate body", "Superior colliculus"]),
+ "Pupil dilation pathway: build it in order": dict(decoys=["Ciliary ganglion", "Edinger-Westphal nucleus"]),
+})
+TYPO.update({"Straitum": "Striatum"})
