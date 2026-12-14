@@ -146,12 +146,29 @@ for code, ex in EXAMS:
                ("upper", "lower"), ("higher", "lower"), ("anterior", "posterior"), ("medial", "lateral"), ("left", "right"), ("excitatory", "inhibitory"),
                ("hyper", "hypo"), ("superior", "inferior"), ("dorsal", "ventral"), ("afferent", "efferent"), ("motor", "sensory"), ("white", "gray"),
                ("central", "peripheral"), ("more", "less"), ("agonist", "antagonist"), ("acute", "chronic"), ("positive", "negative"), ("presynaptic", "postsynaptic"),
-               ("internally", "externally"), ("flexion", "extension"), ("abduction", "adduction"), ("proximal", "distal"), ("smaller", "larger"), ("faster", "slower"), ("early", "late")]
+               ("internally", "externally"), ("flexion", "extension"), ("abduction", "adduction"), ("proximal", "distal"), ("smaller", "larger"), ("faster", "slower"), ("early", "late"), ("will", "will not"), ("away from", "toward"), ("enters", "exits"), ("in", "out"), ("improves", "worsens"), ("normal", "reduced"), ("shorter", "longer"), ("↑", "↓")]
         bpool = collections.defaultdict(list)
         for q in QS:
             if len(q) > 6: bpool[q[0]] += [x[1] for x in q[6]]
         for d, v in pool.items(): bpool[TOPIC[d.split(" / ", 1)[1]]] += v
         allb = list(dict.fromkeys(x for v in bpool.values() for x in v))
+        lecof = lambda w: (re.findall(r"Source: your (.+?) cards? \(", w or "") or [""])[-1]
+        dpool = collections.defaultdict(list)   # values from the same lecture deck come first, so wrong choices stay on topic (on request)
+        for q in QS:
+            if len(q) > 6 and q[6]: dpool[lecof(q[4])] += [x[1] for x in q[6]]
+        for d, v in pool.items(): dpool[d.split(" / ", 1)[1]] += v
+        CUR = {"lec": ""}
+        KINDS = [("drug", r"(?:ine|ide|mab|pril|olol|azole|epam|olam|statin|sartan|parin|xaban|grel|dopa|cillin|mycin|toxin|steroids?|IVIG|PLEX|inhibitors?|blockers?|agonists?|antagonists?)\b"),
+                 ("disease", r"(?:syndrome|disease|itis|omas?|pathy|palsy|ataxia|aphasia|agnosia|plegia|paresis|sclerosis|dystrophy|atrophy|disorder|seizures?|epilepsy|headaches?|stroke|hemorrhage|infarcts?|dementia|dyskinesia|deafness|blindness|tremor|chorea|dystonia|neuropathy|myelitis|encephal\w*|meningitis)\b"),
+                 ("cell", r"(?:cells?|neurons?|astrocytes?|glia|microglia|oligodendrocytes?|photoreceptors|interneurons)\b"),
+                 ("receptor", r"(?:receptors?|channels?|transporters?|R|GluA\d|NR\w*|M\d.*)\b"),
+                 ("anatomy", r"(?:nerves?|cortex|cortices|nucle(?:us|i)|tracts?|arter(?:y|ies)|gyr(?:us|i)|lobes?|ventricles?|cord|fasciculus|lemniscus|ganglia|thalamus|hypothalamus|cerebellum|pons|medulla|midbrain|roots?|plexus|sinus|veins?|horns?|columns?|lobule|capsule|bod(?:y|ies)|area|space|foramen|aqueduct|sulcus|fissure|hemisphere|vermis|striatum|putamen|caudate|amygdala|hippocampus|retina|fovea|chiasm)\b")]
+        def kind(x):
+            for k_, rx in KINDS:
+                if re.search(rx, x, re.I if k_ != "receptor" else 0): return k_
+            return None
+        def ogroup(x):
+            return next((g for g in OPP if x.lower() in g), None)
         YN = {"true", "false", "yes"}
         def shape(x): return (bool(re.search(r"\d", x)), len(x.split()), x[:1].isupper())
         UNITS = [("hour", r"(hours?|hrs?)"), ("day", r"days?"), ("min", r"(minutes?|mins?)"), ("week", r"weeks?"), ("month", r"months?"), ("year", r"years?"), ("sec", r"seconds?"), ("ratio", r"/\d+$"), ("pct", r"%"), ("mmhg", r"mm ?hg"), ("mass", r"(mg|g|kg|mcg)(/\w+)?")]
@@ -164,14 +181,15 @@ for code, ex in EXAMS:
         def dwrong(a, sec, card, own):
             al = a.lower(); opp = []
             for g in OPP:
-                if al in g: opp += [x if a[:1].islower() else x.capitalize() for x in g if x != al]
+                if al in g: opp += [x.upper() if a.isupper() and len(a) > 1 else x if a[:1].islower() or not a[:1].isalpha() else x.capitalize() for x in g if x != al]
             na, wa, ca = shape(a)
-            ua = unit(a)
+            ua = unit(a); DP = set(dpool.get(CUR["lec"], [])); ka = kind(a)
+            if opp and ogroup(a) and len(ogroup(a)) >= 2: return list(dict.fromkeys(opp))[:3]   # opposites only (e.g. will / will not)
             cand = [x for x in dict.fromkeys(bpool[sec] + allb) if unit(x) == ua and x.lower() not in own and x.lower() not in card.lower() and len(x) < 120
                     and (x.lower() in YN) == (al in YN) and not re.search(r"\b(to|of|the|and|in|a|by|with)$", x.lower()) and len(x) > 1 and x.lower() != "no" and "{{" not in x and "\n" not in x]
             def score(x):
                 n, w, c = shape(x)
-                return (n != na, min(4, abs(w - wa)), min(5, abs(len(x) - len(a)) // 5), x not in bpool[sec], c != ca, random.random())
+                return (n != na, kind(x) != ka, x not in DP, x not in bpool[sec], min(4, abs(w - wa)), min(5, abs(len(x) - len(a)) // 5), c != ca, random.random())
             res = []
             LAD = {"hour": [1, 3, 4.5, 6, 12, 24, 48, 72], "min": [5, 10, 20, 30, 60, 90], "day": [3, 7, 14, 21, 30, 90], "week": [1, 2, 4, 6, 12], "month": [1, 3, 6, 12, 24], "year": [1, 2, 5, 10, 20]}
             m_ = re.match(r"^(\d+(?:\.\d+)?)\s*(.*)$", a.strip())
@@ -197,7 +215,7 @@ for code, ex in EXAMS:
                 and not (k[0] == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + k[1]))}
         famof = {id(x): k for k, v in fams.items() for x in v}
         def mergefam(k, mem):
-            sec, b = k; nb = len(mem[0][6]); V = [[r[1] for r in x[6]] for x in mem]
+            sec, b = k; nb = len(mem[0][6]); V = [[r[1] for r in x[6]] for x in mem]; CUR["lec"] = lecof(mem[0][4])
             if any(len(v) != nb for v in V): return False
             mean = [sum(len(v[j]) for v in V) / len(V) for j in range(nb)]
             same = [j for j in range(nb) if len({v[j].lower() for v in V}) == 1]
@@ -267,7 +285,7 @@ for code, ex in EXAMS:
             if len(q) < 7 or q[1].startswith("Rule"): out.append(q); continue
             sec, t, _, _, why, _, rws = q
             card = t.split(": ", 1)[1]; n = len(rws); own = {x[1].lower() for x in rws}
-            src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
+            src = why.split("\n")[-1]; extra = why[: -len(src)].strip(); CUR["lec"] = lecof(src)
             if not (sec == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + card)):   # one-tap: each choice fills up to 3 blanks (on request)
                 tia = "temporary lack of blood flow" in card
                 if "GRE or SWI: (7) _____" in card:   # MRI card: one question, one-line choices (on request)
@@ -313,6 +331,8 @@ for code, ex in EXAMS:
                         k_ = tuple(x.lower() for x in v)
                         if k_ not in seen and len(wr) < 3: seen.add(k_); wr.append(lab(v))
                     def compat(x, y):   # only swap answers that are the same kind of thing (so a swapped choice is plausible)
+                        if ogroup(x) or ogroup(y): return ogroup(x) is ogroup(y)
+                        if kind(x) != kind(y): return False
                         if unit(x) is not None and unit(x) == unit(y): return True
                         if any(x.lower() in g and y.lower() in g for g in OPP): return True
                         wx, wy = len(x.split()), len(y.split())
@@ -446,6 +466,34 @@ for code, ex in EXAMS:
                 elif r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
                 QS.append(q)
                 if t in U.get("TRIQ", {}): TRIQ[t] = U["TRIQ"][t]
+    if not ex:   # flashcards whose nested clozes came through broken
+        FT = RW2.get("FCTXT", {}); hit_ = 0
+        for c in FC:
+            if c[1] in FT:
+                nf, nb_ = FT[c[1]]
+                for m_ in (CQIMG, CAIMG):
+                    if c[1] in m_: m_[nf] = m_.pop(c[1])
+                c[1], c[2] = nf, nb_; hit_ += 1
+        assert hit_ == len(FT), ("FCTXT matched", hit_, len(FT))
+    if not ex and RW2.get("FCDROP"):   # flashcards that test exactly what a question tests
+        fd = {tuple(x) for x in RW2["FCDROP"]}; n0 = len(FC)
+        gone = {}
+        for c in FC:
+            if (c[1], c[2]) in fd: CQIMG.pop(c[1], None); gone[c[1]] = CAIMG.pop(c[1], None)
+        for qt_, fr_ in RW2.get("FCIMG2Q", {}).items():   # keep a cut card's answer image on the question that now tests it
+            ks = [gone[f] for f in fr_ if gone.get(f)]
+            if len(ks) == 1: AIMG[qt_] = ks[0]
+            elif ks:
+                import hashlib
+                ims = [Image.open(IMGS[k_]).convert("RGB") for k_ in ks]; W = min(900, max(i.width for i in ims))
+                ims = [i.resize((W, max(1, round(i.height * W / i.width)))) if i.width > W else i for i in ims]
+                H = sum(i.height for i in ims) + 24 * (len(ims) - 1); cv = Image.new("RGB", (W, H), "white"); y = 0
+                for i in ims: cv.paste(i, ((W - i.width) // 2, y)); y += i.height + 24
+                ck = "mcomp" + hashlib.md5("|".join(ks).encode()).hexdigest()[:12]
+                cp = os.path.join(os.path.dirname(IMGS[ks[0]]), ck + ".jpg"); cv.save(cp, quality=85)
+                IMGS[ck] = cp; AIMG[qt_] = ck
+        FC[:] = [c for c in FC if (c[1], c[2]) not in fd]
+        assert n0 - len(FC) == len(fd), ("FCDROP", n0 - len(FC), len(fd))
     NUMQ_ = []
     if not ex:   # smooth numbered dropdown questions that replace multi-Part cards (on request)
         byt = {q[1]: q for q in QS}; src_ = ""
