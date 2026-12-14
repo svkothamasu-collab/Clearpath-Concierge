@@ -345,6 +345,7 @@ for code, ex in EXAMS:
         bad = [e["match"][:50] for e in REWS if not e.get("used")]
         assert not bad, ("rewrite matched no card", bad)
         for q in QS:   # final-text rewrites (merged look-alike questions and single questions)
+            if q[1] in TXT and TXT[q[1]] is None: TXT.pop(q[1]); q[1] = None; continue
             if q[1] in TXT:
                 v_ = TXT[q[1]]; t0 = q[1]; nt = v_["text"] if isinstance(v_, dict) else v_
                 q[1] = nt
@@ -355,7 +356,18 @@ for code, ex in EXAMS:
                 for m_ in (QIMG, AIMG):
                     if t0 in m_: m_[nt] = m_.pop(t0)
                 v_ = TXT.pop(t0)
+        QS[:] = [q for q in QS if q[1] is not None]
         assert not TXT, ("text rewrite matched nothing", [k[:50] for k in TXT])
+        for qi, q in enumerate(QS):   # cards whose answer is an option number: real multiple choice with the card's own options
+            L_ = q[1].split("\n")
+            if L_[-1].strip() != "_____" or not re.fullmatch(r"\d", q[2].strip()): continue
+            L_ = L_[:-1]; k_ = 1
+            if len(L_) == 7 and L_[1][:1].islower(): k_ = 2
+            stem, op = " ".join(L_[:k_]), L_[k_:]
+            ai = int(q[2]) - 1; assert 0 <= ai < len(op) and len(op) >= 4, q[1][:60]
+            for m_ in (QIMG, AIMG):
+                if q[1] in m_: m_[stem] = m_.pop(q[1])
+            QS[qi] = [q[0], stem, op[ai], op[:ai] + op[ai + 1:], q[4], 0, 0, ai, 1]
     if not ex:   # one-off choice fixes requested for single questions
         for q in QS:
             if q[1].startswith("Part 1 of 2:\n⟦(1) _____⟧ Ischemic Stroke Etiology:\nMRI: unilateral watershed"):   # reworded stem (on request)

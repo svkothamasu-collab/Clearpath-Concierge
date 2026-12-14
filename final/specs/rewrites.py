@@ -173,35 +173,35 @@ dict(match="Disrupted signaling pathways in pathological conditions:", parts=[
 dict(match="AMPA receptors have four types of subunits", parts=[
     [[1], f"AMPA receptors: four subunit types (GluA1, A2, A3, A4) combine to form {b(1)}"],
     [[2, 4, 6], f"One AMPA subunit, {b(2)}, controls Ca2+ permeability:\nWithout it, the receptor {b(4)} be permeable to Ca2+\nWith it, the receptor {b(6)} be permeable to Ca2+"]]),
-dict(match="Phosphorylation of AMPA receptors ((1) _____ subunit)", parts=[
+dict(match="Phosphorylation of AMPA receptors ((1) _____ subunit)", fix={4: 'LTP'}, parts=[
     [[1, 2], f"Phosphorylation of the AMPA receptor {b(1)} subunit → {b(2)} channel conductance"],
-    [[1, 3, 4], f"Phosphorylation of the AMPA receptor {b(1)} subunit also causes:\n{b(3)} trafficking to the synapse\nSupport of LT{b(4)}"]]),
+    [[1, 3, 4], f"Phosphorylation of the AMPA receptor {b(1)} subunit also causes:\n{b(3)} trafficking to the synapse\nSupport of {b(4)}"]]),
 dict(match="Activation of the GABAA receptor results in", parts=[
     [[1, 2], f"GABA-A receptor activation opens the {b(1)} channel, and {b(2)} (enters or exits) the neuron"],
     [[3, 4], f"GABA-A receptor activation: the neuron {b(3)} (depolarizes or hyperpolarizes), which {b(4)} (activates or inhibits) it"]]),
 dict(match="Muscarinic ACh receptors:", parts=[
     [[1, 2], f"Excitatory muscarinic ACh receptors: {b(1)}\nSignaling: {b(2)}"],
     [[3, 4], f"Inhibitory muscarinic ACh receptors: {b(3)}\nSignaling: {b(4)}"]]),
-dict(match="(1) _____ mGluRs are typically (2) _____synaptic", parts=[
-    [[1, 2, 3], f"{b(1)} mGluRs are typically {b(2)}synaptic and {b(3)} glutamate release"],
+dict(match="(1) _____ mGluRs are typically (2) _____synaptic", fix={2: 'Presynaptic'}, parts=[
+    [[1, 2, 3], f"{b(1)} mGluRs are typically {b(2)} and {b(3)} glutamate release"],
     [[1, 4, 5], f"{b(1)} mGluRs signal via {b(4)} ⊣ {b(5)} → ↓ cAMP"]]),
-dict(match="(1) _____ mGluRs are mainly (2) _____synaptic", parts=[
-    [[1, 2, 3], f"{b(1)} mGluRs are mainly {b(2)}synaptic and {b(3)} excitatory synaptic responses"],
+dict(match="(1) _____ mGluRs are mainly (2) _____synaptic", fix={2: 'Postsynaptic'}, parts=[
+    [[1, 2, 3], f"{b(1)} mGluRs are mainly {b(2)} and {b(3)} excitatory synaptic responses"],
     [[1, 4, 5], f"{b(1)} mGluRs signal via {b(4)} → {b(5)} → ↑ IP3 & DAG"]]),
-dict(match="Heteromeric dopamine receptors signal via", parts=[
-    [[1, 2], f"Heteromeric dopamine receptors signal via G{b(1)} → {b(2)} → …"],
+dict(match="Heteromeric dopamine receptors signal via", fix={1: 'Gαq'}, parts=[
+    [[1, 2], f"Heteromeric dopamine receptors signal via {b(1)} → {b(2)} → …"],
     [[3, 4], f"Heteromeric dopamine receptor signaling ends: … → {b(3)} → {b(4)}"]]),
-dict(match="Mechanism of GABAB receptors:", parts=[
+dict(match="Mechanism of GABAB receptors:", fix={6: 'IPSP'}, parts=[
     [[1, 2, 3], f"GABA-B receptor mechanism: {b(1)}, open {b(2)} channels, close {b(3)} channels"],
-    [[4, 5, 6], f"GABA-B receptor result: {b(4)} moves {b(5)} of the cell, giving an {b(6)}PSP"]]),
-dict(match="(1) _____ signals via (2) _____ through G(3) _____", parts=[
+    [[4, 5, 6], f"GABA-B receptor result: {b(4)} moves {b(5)} of the cell, giving an {b(6)}"]]),
+dict(match="(1) _____ signals via (2) _____ through G(3) _____", fix={3: 'Gq'}, parts=[
     [[1, 2], f"{b(2)} signals through {b(1)}"],
-    [[1, 3, 4], f"{b(1)} signal through G{b(3)} → {b(4)}"]]),
-dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx ((4)", parts=[
-    [[1, 4, 6], f"CB{b(1)}R → ↓ AC → ↓ Ca2+ influx ({b(4)}synaptic) and ↑ K+ efflux ({b(6)}synaptic) → ↓ NT release"],
+    [[1, 3, 4], f"{b(1)} signal through {b(3)} → {b(4)}"]]),
+dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx ((4)", fix={1: "CB1R", 4: "Presynaptic", 6: "Postsynaptic"}, parts=[
+    [[1, 4, 6], f"Which cannabinoid receptor works this way?\n{b(1)} → ↓ AC → ↓ Ca2+ influx ({b(4)}) and ↑ K+ efflux ({b(6)}) → ↓ NT release"],
     [[3, 5, 7], f"CB1R → ↓ AC → {b(3)} Ca2+ influx, {b(5)} K+ efflux → {b(7)} NT release"]]),
-dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx → (4)", parts=[
-    [[1, 4, 5], f"CB{b(1)}R → ↓ AC → ↓ Ca2+ influx → {b(4)} proinflammatory signaling → {b(5)} effects"]]),
+dict(match="CB(1) _____R → (2) _____ AC → (3) _____ Ca2+ influx → (4)", fix={1: "CB2R"}, parts=[
+    [[1, 4, 5], f"Which cannabinoid receptor works this way?\n{b(1)} → ↓ AC → ↓ Ca2+ influx → {b(4)} proinflammatory signaling → {b(5)} effects"]]),
 dict(match="Major cholinergic cell groups in the brain:", parts=[
     [[1, 2, 3], f"A major cholinergic cell group in the brain:\n{b(1)}, including the {b(2)}, which projects to the {b(3)}"],
     [[4, 5], f"Another major cholinergic cell group in the brain:\n{b(4)}, which projects to the {b(5)}"]]),
@@ -220,9 +220,9 @@ dict(match="ALS physiology:\nHyperactivation of", parts=[
 dict(match="Key points of HD:", parts=[
     [[1, 2, 3], f"Huntington disease:\nUpregulation of {b(1)}\nDownregulation of {b(2)} and {b(3)}"],
     [[4, 5, 6], f"Huntington disease:\nLoss of {b(4)}- and {b(5)}-containing neurons in the striatum\nLoss of GABA in the {b(6)}"]]),
-dict(match="Schizophrenia is associated with\nNMDA receptor", parts=[
-    [[1, 2, 3], f"Schizophrenia: NMDA receptor {b(1)}function → {b(2)} Ca2+ influx and {b(3)} synaptic plasticity"],
-    [[1, 4, 5], f"Schizophrenia: NMDA receptor {b(1)}function also → {b(4)} excitatory drive and {b(5)}"],
+dict(match="Schizophrenia is associated with\nNMDA receptor", fix={1: 'hypofunction'}, parts=[
+    [[1, 2, 3], f"Schizophrenia: NMDA receptor {b(1)} → {b(2)} Ca2+ influx and {b(3)} synaptic plasticity"],
+    [[1, 4, 5], f"Schizophrenia: NMDA receptor {b(1)} also → {b(4)} excitatory drive and {b(5)}"],
     [[6, 7], f"Schizophrenia: {b(6)} GABAergic transmission → {b(7)} inhibitory input"],
     [[8, 9], f"Schizophrenia: {b(8)} dopamine signaling → {b(9)} symptoms"]]),
 dict(match="NE activates β-adrenergic receptors on excitatory neurons", parts=[
@@ -232,9 +232,9 @@ dict(match="Opioid receptor signaling:", parts=[
     [[1, 2], f"Opioid receptor signaling: {b(1)} of AC → {b(2)} cAMP"],
     [[3, 4], f"Opioid receptor signaling: {b(3)} of K+ channels → {b(4)} K+ efflux"],
     [[5, 6], f"Opioid receptor signaling: {b(5)} of VGCCs → {b(6)} Ca2+ influx"]]),
-dict(match="Ca2+ activates (1) _____ → converts L-arginine", parts=[
+dict(match="Ca2+ activates (1) _____ → converts L-arginine", fix={5: 'PKG'}, parts=[
     [[1, 2, 3], f"Ca2+ activates {b(1)}, which converts L-arginine to {b(2)}, which activates {b(3)}"],
-    [[4, 5], f"Ca2+ / L-arginine signaling, last steps: ↑ {b(4)} → PK{b(5)} → increased NT release"]]),
+    [[4, 5], f"Ca2+ / L-arginine signaling, last steps: ↑ {b(4)} → {b(5)} → increased NT release"]]),
 # ---------------- Limbic system, dementia & delirium ----------------
 dict(match="The hippocampus occupies the (1) _____ horn", parts=[
     [[1, 2], f"The hippocampus sits in the {b(1)} horn of the {b(2)} ventricle, submerged in CSF"],
@@ -320,9 +320,9 @@ dict(match="Cells and layers of the retina:", fix={1: "Photoreceptors", 4: "Gang
     [[5, 6, 7], f"Retina:\n{b(5)}: horizontal cells and {b(6)} cells\n{b(7)}: support function"]]),
 dict(match="The (1) _____ contains (2) _____ (ipsilateral or contralateral) eye", parts=[
     [[1, 3, 5], f"The {b(1)} carries, to the LGN:\nIpsilateral eye {b(3)} (nasal or temporal) retinal fibers\nContralateral eye {b(5)} (nasal or temporal) retinal fibers"]]),
-dict(match="(1) _____:\nLies on either side of the (2) _____ sulcus", parts=[
+dict(match="(1) _____:\nLies on either side of the (2) _____ sulcus", fix={3: 'ipsilateral'}, parts=[
     [[1, 2], f"{b(1)}: lies on either side of the {b(2)} sulcus"],
-    [[1, 3, 4], f"{b(1)} receives input from the {b(3)}lateral {b(4)}"],
+    [[1, 3, 4], f"{b(1)} receives input from the {b(3)} {b(4)}"],
     [[1, 5], f"In the {b(1)}, {b(5)} organization persists"]]),
 dict(match="Retinotopic organization:\nMost (1) _____ part", parts=[
     [[1, 3], f"Retinotopic organization of the visual cortex:\nCentral vision → the most {b(1)} part\nPeripheral vision → the most {b(3)} part"]]),
@@ -391,14 +391,14 @@ dict(match="(1) _____:\nPeripheral demyelinating disease", parts=[
     [[1, 2], f"{b(1)}: peripheral demyelinating disease, often post-infectious, with rapidly progressive {b(2)} symmetric paralysis and areflexia"],
     [[1, 3, 4], f"{b(1)} CSF: {b(3)} protein ({b(4)})"],
     [[1, 5], f"{b(1)} treatment: {b(5)}"]]),
-dict(match="(1) _____:\n(2) _____synaptic (3) _____ or (4) _____ antibody", parts=[
+dict(match="(1) _____:\n(2) _____synaptic (3) _____ or (4) _____ antibody", fix={2: 'Postsynaptic', 5: 'thymoma', 8: 'thymectomy', 10: 'immunosuppression'}, parts=[
     [[1, 3, 4], f"{b(1)}: antibodies against {b(3)} or {b(4)} at the NMJ"],
-    [[1, 2, 5], f"{b(1)}: the antibody target is {b(2)}synaptic; often associated with {b(5)}"],
+    [[1, 2, 5], f"{b(1)}: the antibody target is {b(2)}; often associated with {b(5)}"],
     [[1, 6, 7], f"{b(1)}: painless, fluctuating, fatigable weakness that {b(6)} with activity; reflexes are {b(7)}"],
     [[1, 8, 10], f"{b(1)} treatment: {b(8)}, AChE inhibitors, and {b(10)}"]],
     note="Diagnosis: antibody testing in blood."),
-dict(match="(1) _____:\n(2) _____synaptic (3) _____ at the NMJ\nParaneoplastic", parts=[
-    [[1, 2, 3], f"{b(1)}: {b(2)}synaptic antibodies against the {b(3)} at the NMJ; paraneoplastic"],
+dict(match="(1) _____:\n(2) _____synaptic (3) _____ at the NMJ\nParaneoplastic", fix={2: 'Presynaptic'}, parts=[
+    [[1, 2, 3], f"{b(1)}: {b(2)} antibodies against the {b(3)} at the NMJ; paraneoplastic"],
     [[1, 4, 5], f"{b(1)}: proximal limb weakness and autonomic symptoms; strength {b(4)} with activity; reflexes are {b(5)}"]],
     note="Diagnosis: antibody testing. Treatment: treat the underlying malignancy, immunosuppression."),
 dict(match="Inflammatory muscle disease:\nAll are", parts=[
@@ -414,3 +414,23 @@ TXT.update({
 "Part 2 of 2:\n1. α-1 Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect\n2. α-2 Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect\n3. β Adrenergic receptors activate G_____ → _____ → _____ → ⟦_____⟧ → ⟦_____⟧ effect":
     "Part 2 of 2:\nAdrenergic receptor signaling: pick the last step · overall effect\n1. α-1\n2. α-2\n3. β",
 })
+
+# Phase 2: odd single questions
+TXT['Side of the deficit after a spinal cord lesion:\nVibration and proprioception: ⟦(1) _____⟧lateral\nPain and temperature: ⟦(3) _____⟧lateral\nMotor: ⟦(5) _____⟧lateral'] = dict(
+  text='Spinal cord lesion — is each deficit on the same side (ipsi) or opposite side (contra) of the lesion?\nVibration and proprioception: ⟦(1) _____⟧\nPain and temperature: ⟦(3) _____⟧\nMotor: ⟦(5) _____⟧',
+  ans='1. Ipsilateral\n3. Contralateral\n5. Ipsilateral',
+  wrong=['1. Ipsilateral\n3. Contralateral\n5. Contralateral','1. Contralateral\n3. Contralateral\n5. Ipsilateral','1. Ipsilateral\n3. Ipsilateral\n5. Ipsilateral'])
+
+# Number answers: sensible numeric distractors; merge the two narcolepsy questions
+TXT['Acute management of Hemorrhagic strokes is focused on blood pressure control\nTarget approx _____ systolic'] = dict(
+  text='Acute management of hemorrhagic stroke focuses on blood pressure control\nTarget: approx _____ systolic', ans='140', wrong=['120', '160', '180'])
+TXT['The POINT trial showed that bleeding risk started to increase after _____ days, and outweighed the stroke prevention benefit at that point\nTHUS, most regimens are now DAPT for _____ days, then asprin alone'] = dict(
+  text='The POINT trial: bleeding risk started to rise after _____ days and then outweighed the stroke prevention benefit\nSo most regimens now give DAPT for that many days, then aspirin alone', ans='21', wrong=['7', '14', '30'])
+TXT['C_____ is the most frequently affected nerve root, accounding for approx. 70% of patients with cervical radiculopathy'] = dict(
+  text='The most frequently affected nerve root in cervical radiculopathy (approx. 70% of patients): _____', ans='C7', wrong=['C5', 'C6', 'C8'])
+TXT['_____% of patients with cancer will develop brain metastases'] = dict(
+  text='_____% of patients with cancer will develop brain metastases', ans='20', wrong=['5', '40', '60'])
+TXT['Type _____ Narcolepsy is associated with cataplexy (sudden loss of muscle tone triggered by strong emotions)'] = dict(
+  text='Narcolepsy types:\n1. Excessive daytime sleepiness WITH cataplexy (sudden loss of muscle tone triggered by strong emotions)\n2. Excessive daytime sleepiness WITHOUT cataplexy\nName each type',
+  ans='1. Type 1\n2. Type 2', wrong=['1. Type 2\n2. Type 1', '1. Type 1\n2. Type 1', '1. Type 2\n2. Type 2'])
+TXT['Type _____ Narcolepsy is associated with excessive daytime sleepiness but not cataplexy'] = None
