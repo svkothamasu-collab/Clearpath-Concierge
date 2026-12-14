@@ -87,6 +87,16 @@ h1 em { font-style: normal; color: var(--terminal) }
 .ctray button { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 15px; text-align: left; box-shadow: 0 2px 0 var(--line) }
 .ctray button:hover:not(:disabled) { border-color: var(--c) }
 .ctray button:disabled { opacity: .35; cursor: default; text-decoration: line-through }
+.tbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
+.tbtns .tb { border: 2px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-weight: 700; min-width: 64px; font-size: 16px }
+.tbtns .tb:hover:not(:disabled) { border-color: var(--c) }
+.tbtns .tb.on { border-color: var(--fg) }
+.mrow.right .tb.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)) }
+.mrow.wrong .tb.on { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)) }
+.tbtns .tb:disabled { cursor: default }
+.qopts.rowcheck .mrow:has(.tbtns) { grid-template-columns: minmax(0, 1fr) auto }
+.qopts.rowcheck .mrow:has(.tbtns) label { grid-column: auto }
+@media (max-width: 560px) { .qopts.rowcheck .mrow:has(.tbtns) { grid-template-columns: minmax(0, 1fr) } .tbtns { justify-content: flex-start } }
 .chint { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 700 }
 @media (max-width: 560px) { .chain { flex-direction: column } .chain .carrow { transform: rotate(90deg); align-self: center } .chain .cbox { flex: none; min-height: 48px } }
 @media (prefers-reduced-motion: reduce) { .chain .cbox.shake { animation: none } }
@@ -1312,7 +1322,7 @@ function renderChain(c, q, store, box) {
     if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
     return;
   }
-  const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = st.hint || "Tap the tile that comes next. Some tiles don't belong.";
+  const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = st.hint || ("Tap the tile that comes next." + ((C.decoys || []).length ? " Some tiles don't belong." : ""));
   const tray = document.createElement("div"); tray.className = "ctray";
   tiles.forEach(t => {
     const b = document.createElement("button"); b.type = "button"; b.innerHTML = fmt(t);
@@ -1448,7 +1458,7 @@ function renderMatch(c, q, store) {
   // The CAR-T steps stay in step order.
   const TF = choices.length === 2 && choices.every(ch => ch === "True" || ch === "False");
   if (TF) choices.sort().reverse();   // True first
-  const PAIRED = PAIRQ.has(q.text);
+  const PAIRED = PAIRQ.has(q.text), TWO = choices.length === 2 && !q.match.some(m => m[0].startsWith("img:"));   // two choices: one tap per row (user's request)
   if (PAIRED && !rowOrder[q.id]) rowOrder[q.id] = shuf(q.match.map((_, i) => i).filter(i => i % 2 === 0)).flatMap(i => Math.random() < 0.5 ? [i, i + 1] : [i + 1, i]);   // pairs stay together; which side each goes on is random
   const rows = rowOrder[q.id] ||= (q.text.startsWith("Put the CAR-T steps") || (q.text.includes("fill in the blanks") || q.text.startsWith("Label the ") || q.text.startsWith("List the ") || q.text.startsWith("Match each numbered ") || NUMQ.includes(q.text)) ? q.match.map((_, i) => i) : shuf(q.match.map((_, i) => i)));
   // Full answer choices, lettered, so long ones are never cut off inside the drop-down.
@@ -1456,13 +1466,14 @@ function renderMatch(c, q, store) {
   const lg = document.createElement("ol"); lg.className = "mlegend";
   lg.innerHTML = choices.map(ch => `<li><b>${L(ch)}</b><span>${fmt(ch)}</span></li>`).join("");
   const splitL = c.querySelector(".splitL"); (splitL || box).appendChild(lg); if (splitL) { const lg2 = lg.cloneNode(true); lg2.classList.add("rightcopy"); box.prepend(lg2); }
-  if (TF) lg.style.display = "none";
+  if (TF || TWO) lg.style.display = "none";
   rows.forEach(i => {
     const [left, right] = q.match[i];
     const row = document.createElement("div");
     row.className = "mrow" + (done ? (picked[i] === right ? " right" : " wrong") : "");
     const id = `m-${q.id}-${i}`;
     row.innerHTML = `<label for="${id}">${left.startsWith("img:") ? `<img class="mimg" src="${IMGS[left.slice(4)]}" alt="Image ${left.slice(4)}">` : fmt(left)}</label><select id="${id}"${done ? " disabled" : ""}><option value="">${c.querySelector(".splitL") ? "–" : "Choose…"}</option>${choices.map(ch => `<option value="${esc(ch)}"${picked[i] === ch ? " selected" : ""}>${c.querySelector(".splitL") ? L(ch) : L(ch) + " · " + esc(ch)}</option>`).join("")}</select>${done && picked[i] !== right ? `<span class="mfix">Answer: ${L(right)} · ${fmt(right)}</span>` : ""}`;
+    if (TWO) { row.dataset.i = i; row.innerHTML = `<label>${fmt(left)}</label><span class="tbtns">${choices.map(ch => `<button type="button" class="tb${done && picked[i] === ch ? " on" : ""}" data-v="${esc(ch)}"${done ? " disabled" : ""}>${fmt(ch)}</button>`).join("")}</span>${done && picked[i] !== right ? `<span class="mfix">Answer: ${fmt(right)}</span>` : ""}`; }
     box.appendChild(row);
   });
   {   // every dropdown question: each row is checked on its own, no final Check (user's request)
@@ -1475,13 +1486,22 @@ function renderMatch(c, q, store) {
     } else if (PAIRED) {
       box.classList.add("rowcheck", "paired");
       cr = document.createElement("div"); cr.className = "pairgrid"; box.querySelectorAll(".mrow").forEach(r => cr.appendChild(r)); box.append(cr);
-    } else if (!TF && !splitL && !QIMG[q.text] && !ONECOL.has(q.text)) {
+    } else if (!TWO && !splitL && !QIMG[q.text] && !ONECOL.has(q.text)) {
       box.classList.add("twocol"); if (q.match.some(m => m[0].startsWith("img:"))) box.classList.add("imgrows");
       const cl = document.createElement("div"); cl.className = "tcL"; cr = document.createElement("div"); cr.className = "tcR";
       cl.appendChild(lg); box.querySelectorAll(".mrow").forEach(r => cr.appendChild(r)); box.append(cl, cr);
     } else box.classList.add("rowcheck");
     const first = [];   // first answer checked in each row is what gets scored
-    if (!done) cr.querySelectorAll(".mrow").forEach(r => {
+    if (!done && TWO) cr.querySelectorAll(".mrow").forEach(r => {
+      const i = +r.dataset.i;
+      r.querySelectorAll(".tb").forEach(b => b.onclick = () => {
+        const v = b.dataset.v; if (first[i] === undefined) first[i] = v;
+        r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x === b));
+        r.classList.remove("right", "wrong"); r.classList.add(v === q.match[i][1] ? "right" : "wrong");
+        if ([...cr.querySelectorAll(".mrow")].every(x => x.classList.contains("right"))) answerQ(q, q.match.map((_, k) => first[k]).join(" | "), store);
+      });
+    });
+    else if (!done) cr.querySelectorAll(".mrow").forEach(r => {
       const sel = r.querySelector("select"), i = +sel.id.split("-").pop(), b = document.createElement("button");
       sel.querySelectorAll("option").forEach(o => o.textContent = o.value ? (TF ? o.value : L(o.value)) : "–");   // letters only; the full choices are on the left
       b.type = "button"; b.className = "rowchk"; b.textContent = "Check row";
@@ -1506,6 +1526,7 @@ function renderMatch(c, q, store) {
   const btn = document.createElement("button");
   btn.className = "btn"; btn.textContent = "Check"; btn.disabled = true;
   const sels = q.match.map((_, i) => box.querySelector(`[id="m-${q.id}-${i}"]`));
+  if (TWO) return;
   sels.forEach(sel => sel.onchange = () => { btn.disabled = sels.some(x => !x.value); });
   btn.onclick = () => answerQ(q, sels.map(x => x.value).join(" | "), store);
   const wrap = document.createElement("div"); wrap.className = "btns"; wrap.appendChild(btn);

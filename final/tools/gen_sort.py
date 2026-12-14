@@ -499,14 +499,16 @@ for code, ex in EXAMS:
         byt = {q[1]: q for q in QS}; src_ = ""
         for e in RW2.get("NEWM", []):
             ks = list(dict.fromkeys(AIMG[t] for t in e["drop"] if t in AIMG))   # keep the replaced Parts' answer images
+            qk_ = list(dict.fromkeys(QIMG[t] for t in e["drop"] if t in QIMG)) if e.get("keepq") else []
             for t in e["drop"]:
-                assert t in byt, ("NEWM drop matched nothing", t[:60])
+                assert t in byt, ("NEWM drop matched nothing", t[:60], [k for k in byt if k[:25] == t[:25]])
                 src_ = [l for l in byt[t][4].split("\n") if l.startswith("Source:")][-1:] or [src_]; src_ = src_[0]
                 QIMG.pop(t, None); AIMG.pop(t, None)
             dset = set(e["drop"]); QS[:] = [q for q in QS if q[1] not in dset]
             why = "\n".join(x for x in (e["note"], src_) if x)
             QS.append([e["sec"], e["text"], " | ".join(r[1] for r in e["rows"]), [], why, False, [list(r) for r in e["rows"]]])
             NUMQ_.append(e["text"])
+            if len(qk_) == 1: QIMG[e["text"]] = qk_[0]
             if len(ks) == 1: AIMG[e["text"]] = ks[0]
             elif ks:
                 import hashlib

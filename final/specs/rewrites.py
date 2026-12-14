@@ -644,3 +644,62 @@ CHAIN = {
  "Norepinephrine on beta-adrenergic receptors of excitatory neurons: AC → ↑ cAMP → … Complete each step": dict(start="NE → beta receptor → AC → ↑ cAMP", tags=["Activates", "Which phosphorylates", "AMPA receptor", "Result"], decoys=["PKC", "GluA2", "Internalization", "LTD"]),
  "Pupillary light reflex: put the pathway in order": dict(start="Light", tags=["1st", "2nd", "3rd", "4th", "5th", "6th"], decoys=["Lateral geniculate nucleus", "Superior cervical ganglion"]),
 }
+
+# Bladder dysfunction: 4 giant-choice questions → one dropdown (user's layout: acute central split into bladder + sphincter)
+_bl = ['Rapidly evolving spinal cord lesions cause _____ (bowel and bladder dysfunction symptoms)',
+       'Acute central lesions cause _____ (bowel and bladder dysfunction symptoms)',
+       'Chronic central lesions cause _____ (bowel and bladder dysfunction symptoms)',
+       'Peripheral nerve injury or spinal cord lesions at sacral levels S2/4 cause _____ (bowel and bladder dysfunction symptoms)']
+NEWM.append(dict(sec="Spinal cord & roots", text="Bowel and bladder dysfunction: what does each lesion cause?",
+  rows=[("1. Rapidly evolving spinal cord lesion →", "Urinary hesitancy, then retention"),
+        ("2. Acute central lesion → bladder", "Flaccid bladder"),
+        ("3. Acute central lesion → urethral sphincter", "Contracted sphincter"),
+        ("4. Chronic central lesion →", "Hyperreflexic bladder (detrusor-sphincter dyssynergia)"),
+        ("5. S2–S4 or peripheral nerve lesion →", "Flaccid areflexic bladder")],
+  note="Rapidly evolving lesions: urinary hesitancy and finally retention of urine and feces.\n"
+       "Acute central lesions: flaccid bladder (can't contract) with reflex contraction of the urethral sphincter → hesitancy, retention, and overflow incontinence when the bladder doesn't completely empty.\n"
+       "Chronic central lesions: hyperreflexic bladder with urgency, urge incontinence and incomplete emptying caused by detrusor sphincter dyssynergia.\n"
+       "Peripheral nerve injury or sacral (S2–S4) lesions: flaccid areflexic bladder (silent painless bladder distention, retention with overflow incontinence) due to a loss of parasympathetic outflow to the detrusor and/or a loss of afferent sensory information from the bladder and urethra.",
+  decoys=["Relaxed sphincter"], drop=_bl))
+for _t in _bl: WFIX.pop(_t, None); AFIX.pop(_t, None)
+
+# Pitch 1 + 2 (user: "You can do all the pitches")
+_ad = 'According to the 2011 NIA-AA guidlines, AD diagnosis requires core criteria to be met:_____ (4 criteria)'
+_ac = 'Anterior cord lesion:\nSymptoms:\n(1) _____\n(2) _____\n(3) _____'
+_ic = 'Common symptoms and signs of (1) _____:(2) _____'
+_vr = 'VRACs open → (1) _____ of Cl-, K+ and organic osmolytes → osmolarity outside (2) _____ → water (3) _____ → osmolarity outside normalizes → normal cell volume is restored'
+_ae = 'AChE inhibitors are used in AD to (1) _____ the degradation of ACh → (2) _____ ACh in the synapse → (3) _____ the chance of binding to its receptor'
+_le = 'Treatment of LEMS: ⟦(1) _____⟧\nWhy it works: ⟦(3) _____⟧ → membrane ⟦(4) _____⟧ → VGCCs are more likely to open'
+NEWM += [
+ dict(sec="Limbic system, dementia & delirium", text="2011 NIA-AA core criteria for an AD diagnosis: complete each",
+  rows=[("1. Cognitive concern reported by", "Patient, caregiver, or clinician"), ("2. Onset", "Gradual, over months to years"),
+        ("3. Evidence of", "Longitudinal cognitive decline"), ("4. The differential diagnosis rules out", "Vascular, traumatic, and medical causes")],
+  note="All 4 core criteria must be met.", decoys=["Sudden, over days", "Positive amyloid PET scan", "Abnormal EEG"], drop=[_ad]),
+ dict(sec="Spinal cord & roots", text="Anterior cord lesion: what does damage to each structure cause?",
+  rows=[("1. Anterolateral system →", "Pain and temperature loss below the level of the lesion"),
+        ("2. Anterior horn cells →", "Lower motor neuron loss at the level of the lesion"),
+        ("3. Lateral corticospinal tract →", "Upper motor neuron involvement")],
+  note="", decoys=["Vibration and proprioception loss below the level of the lesion", "Pain and temperature loss in a cape distribution"], drop=[_ac]),
+ dict(sec="Brain environs & imaging", text="Common symptoms and signs of (1) _____ include headache, altered mental status (irritability, depressed alertness and attention), nausea and vomiting, and visual loss. Name the other three:",
+  rows=[("1. The condition", "Elevated intracranial pressure"),
+        ("2. Swelling of the optic nerve head in both eyes", "Papilledema"),
+        ("3. Double vision", "Diplopia"),
+        ("4. Hypertension, bradycardia, irregular respirations", "Cushing's triad")],
+  note="Full list: headache, altered mental status (irritability and depressed level of alertness and attention), nausea and vomiting, papilledema, visual loss, diplopia, Cushing's triad.",
+  decoys=["Low intracranial pressure", "Neck stiffness", "Photophobia"], drop=[_ic]),
+ dict(sec="Neurotransmitters & histology", text="VRACs open: complete each step",
+  rows=[("1. Cl-, K+ and organic osmolytes", "Efflux"), ("2. Osmolarity outside", "Increases"), ("3. Water", "Follows")],
+  note="Then osmolarity outside normalizes → normal cell volume is restored.", decoys=["Influx", "Decreases", "Moves the opposite way"], drop=[_vr]),
+ dict(sec="Neurotransmitters & histology", text="AChE inhibitors in AD: ↑ or ↓ at each step?",
+  rows=[("1. Degradation of ACh", "↓"), ("2. ACh in the synapse", "↑"), ("3. Chance of ACh binding its receptor", "↑")],
+  note="", decoys=[], drop=[_ae]),
+ dict(sec="Neurotransmitters & histology", text="Treatment of LEMS: complete each step", keepq=1,
+  rows=[("1. Treatment", "Block K+ channels"), ("2. Which causes", "↓ K+ efflux"), ("3. Membrane", "Depolarization")],
+  note="→ VGCCs are more likely to open.", decoys=["Block Na+ channels", "↑ K+ efflux", "Hyperpolarization"], drop=[_le]),
+]
+for _t in [_ad, _ac, _ic, _vr, _ae, _le]: WFIX.pop(_t, None); AFIX.pop(_t, None)
+CHAIN.update({
+ "VRACs open: complete each step": dict(start="VRACs open", tags=["Cl-, K+ and organic osmolytes", "Osmolarity outside", "Water"], decoys=["Influx", "Decreases", "Moves the opposite way"]),
+ "Treatment of LEMS: complete each step": dict(start="LEMS", tags=["Treatment", "Which causes", "Membrane"], decoys=["Block Na+ channels", "↑ K+ efflux", "Hyperpolarization"]),
+ "Flow of CSF: put each structure in order": dict(tags=["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], decoys=[]),
+})
