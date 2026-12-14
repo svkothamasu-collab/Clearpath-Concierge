@@ -323,6 +323,19 @@ for code, ex in EXAMS:
         QS[:] = out
     if not ex:   # one-off choice fixes requested for single questions
         for q in QS:
+            if q[1].startswith("Part 1 of 2:\n⟦(1) _____⟧ Ischemic Stroke Etiology:\nMRI: unilateral watershed"):   # reworded stem (on request)
+                t0 = q[1]; q[1] = ("Part 1 of 2:\n⟦(1) _____⟧ is the ischemic stroke etiology when MRI shows unilateral watershed strokes or embolic strokes in the territory of a narrowed artery\n"
+                                   "Symptomatic extracranial carotid stenosis needs surgery when it is > ⟦(2) _____⟧%")
+                q[3] = ["1. Small Vessel\n2. 70", "1. Cardioembolic\n2. 70", "1. Large Artery Atherosclerosis\n2. 50"]
+                for m_ in (QIMG, AIMG):
+                    if t0 in m_: m_[q[1]] = m_.pop(t0)
+            if q[1].startswith("Part 2 of 2:\n(1) _____ Ischemic Stroke Etiology:\nMRI: unilateral watershed"):
+                t0 = q[1]; q[1] = ("Part 2 of 2:\nCarotid stenosis:\nAsymptomatic extracranial carotid stenosis needs surgery when it is > ⟦(3) _____⟧%\n"
+                                   "High-intensity statin therapy targets LDL < ⟦(4) _____⟧")
+                q[3] = ["3. 70\n4. 90", "3. 80\n4. 70", "3. 90\n4. 100"]
+                q[4] = "Completely occluded carotid: no surgery.\nIntracranial stenosis: medical therapy only (aspirin and Plavix).\n" + q[4]
+                for m_ in (QIMG, AIMG):
+                    if t0 in m_: m_[q[1]] = m_.pop(t0)
             if q[1].startswith("Part 2 of 3:") and q[2] == "TIA" and "temporary lack of blood flow" in q[1]:
                 q[2] = "Transient ischemic attack"
                 q[3] = ["Amaurosis Fugax", "Reversible cerebral vasoconstriction syndrome", "Posterior reversible encephalopathy syndrome", "Cerebral amyloid angiopathy"]
