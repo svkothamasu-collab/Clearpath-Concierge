@@ -69,6 +69,27 @@ h1 em { font-style: normal; color: var(--terminal) }
 .slot.filled { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); cursor: default }
 .slot.shake { animation: shake .35s; border-color: var(--bad); border-style: solid }
 @keyframes shake { 20%, 60% { transform: translateX(-5px) } 40%, 80% { transform: translateX(5px) } }
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px }
+.chain .carrow { align-self: center; font: 700 18px var(--mono); color: var(--muted) }
+.chain .cbox { flex: 1 1 120px; min-width: 0; min-height: 64px; border: 2px dashed var(--line); background: var(--sunk); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 4px }
+.chain .cbox .ctag { font: 700 11px var(--mono); letter-spacing: .04em; color: var(--muted) }
+.chain .cbox .ctxt { font-weight: 700; font-size: 15px; line-height: 1.3; overflow-wrap: anywhere }
+.chain.vert { flex-direction: column } .chain.vert .carrow { transform: rotate(90deg) } .chain.vert { gap: 2px } .chain.vert .cbox { flex: none; min-height: 42px; display: grid; grid-template-columns: minmax(6em, 13em) minmax(0, 1fr); align-items: center; gap: 2px 12px; padding: 6px 12px } .chain.vert .carrow { font-size: 14px; line-height: 1 }
+.chain.vert .cbox .cmiss { grid-column: 2 }
+@media (max-width: 560px) { .chain.vert .cbox { grid-template-columns: minmax(0, 1fr) } .chain.vert .cbox .cmiss { grid-column: 1 } }
+.chain .cbox.start { border-style: solid; background: var(--surface) }
+.chain .cbox.next { border-color: var(--c); border-style: solid }
+.chain .cbox.right { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)) }
+.chain .cbox.wrong { border-style: solid; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)) }
+.chain .cbox .cmiss { font-size: 12px; color: var(--bad); font-weight: 700 }
+.chain .cbox.shake { animation: shake .35s; border-color: var(--bad); border-style: solid }
+.ctray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
+.ctray button { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 15px; text-align: left; box-shadow: 0 2px 0 var(--line) }
+.ctray button:hover:not(:disabled) { border-color: var(--c) }
+.ctray button:disabled { opacity: .35; cursor: default; text-decoration: line-through }
+.chint { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 700 }
+@media (max-width: 560px) { .chain { flex-direction: column } .chain .carrow { transform: rotate(90deg); align-self: center } .chain .cbox { flex: none; min-height: 48px } }
+@media (prefers-reduced-motion: reduce) { .chain .cbox.shake { animation: none } }
 
 .tray-label { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .tray { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px }
@@ -1076,6 +1097,7 @@ const SPLIT_EXTRA = ["Which findings are seen in apoptosis on hematoxylin and eo
 const TWO_COL = ["Match each type of tremor to its description.", "Classify each tremor.", "Provoked vs. unprovoked (part 1 of 2): classify each seizure.", "Ataxia onset (part 1 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 2 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)", "Ataxia onset (part 3 of 3): what onset should make you think of each cause? (sudden, acute, subacute, or chronic)"];
 const EXTRA = {};
 const NUMQ = [];
+const CHAIN = {};
 const ONECOL = new Set([]);
 const PAIRQ = new Set(["Direct or indirect pathway?", "Dystonia or spasticity?"]);
 const AIMG = {"This MRI shows bright signal in the putamen, caudate, thalami and brainstem. It is the classic finding of:": "wilA"};
@@ -1264,6 +1286,56 @@ function openMissedDialog(qs, again) {
   d.onkeydown = e => { if (e.key === "Escape") closeDialog(); };
 }
 function closeDialog() { const d = $("missedDlg"); if (d) d.remove(); }
+// Pathway board: tap tiles in order; each fills the next box in the chain.
+const CHST = {};
+function renderChain(c, q, store, box) {
+  const C = CHAIN[q.text], ans = q.match.map(m => m[1]), done = q.id in store, picked = done ? store[q.id].split(" | ") : [];
+  const st = CHST[q.id] ||= { n: 0, first: [], gone: {} };
+  if (!done && st.n >= ans.length) Object.assign(st, { n: 0, first: [], gone: {} });
+  const tiles = qOrder[q.id] ||= shuf([...new Set([...ans, ...(C.decoys || [])])]);
+  const filled = done ? ans.length : st.n;
+  const flow = document.createElement("div"); flow.className = "chain vert";
+  const addBox = (cls, tag, txt, miss) => { const b = document.createElement("div"); b.className = "cbox " + cls; b.innerHTML = `<span class="ctag">${fmt(tag)}</span><span class="ctxt">${txt ? fmt(txt) : ""}</span>${miss ? `<span class="cmiss">You picked: ${fmt(miss)}</span>` : ""}`; flow.appendChild(b); return b; };
+  const arrow = () => { const a = document.createElement("span"); a.className = "carrow"; a.textContent = "→"; a.setAttribute("aria-hidden", "true"); flow.appendChild(a); };
+  if (C.start) addBox("start", C.startTag || "Start", C.start);
+  const boxes = ans.map((a, k) => {
+    if (C.start || k) arrow();
+    const f = k < filled, first = done ? picked[k] : st.first[k];
+    return addBox(f ? (done && first !== a ? "wrong" : "right") : k === filled ? "next" : "", (C.tags || [])[k] || `Step ${k + 1}`, f ? a : "", done && first !== a ? first : "");
+  });
+  box.appendChild(flow);
+  if (done) {
+    const ok = store[q.id] === q.ans, p = document.createElement("p");
+    p.className = "hint " + (ok ? "good" : "bad");
+    p.textContent = ok ? "Correct." : `${picked.filter((x, i) => x === ans[i]).length} of ${ans.length} steps right on the first tap. The full chain is shown above.`;
+    c.appendChild(p);
+    if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+    return;
+  }
+  const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = st.hint || "Tap the tile that comes next. Some tiles don't belong.";
+  const tray = document.createElement("div"); tray.className = "ctray";
+  tiles.forEach(t => {
+    const b = document.createElement("button"); b.type = "button"; b.innerHTML = fmt(t);
+    const usedRight = ans.slice(0, st.n).filter(x => x === t).length >= ans.filter(x => x === t).length && ans.includes(t);
+    b.disabled = !!st.gone[t] || usedRight;
+    b.onclick = () => {
+      const k = st.n;
+      if (st.first[k] === undefined) st.first[k] = t;
+      if (t === ans[k]) {
+        st.n++; st.hint = "";
+        if (st.n === ans.length) { answerQ(q, st.first.join(" | "), store); return; }
+        const y = window.scrollY; box.innerHTML = ""; c.querySelectorAll(".hint, .why").forEach(e => e.remove()); renderChain(c, q, store, box); window.scrollTo(0, y);
+      } else {
+        if (!ans.includes(t)) st.gone[t] = 1;
+        st.hint = ans.includes(t) ? `"${t}" comes later in the chain.` : `"${t}" isn't in this chain.`;
+        hint.textContent = st.hint; b.disabled = !!st.gone[t];
+        const bx = boxes[k]; bx.classList.add("shake"); setTimeout(() => bx.classList.remove("shake"), 400);
+      }
+    };
+    tray.appendChild(b);
+  });
+  box.append(tray, hint);
+}
 // Matching question: a dropdown per row, then Check.
 const rowOrder = {};
 function renderTri(c, q, store, box) {
@@ -1315,6 +1387,7 @@ function renderMatch(c, q, store) {
   const box = c.querySelector(".qopts");
   box.classList.add("match");
   if (TRIQ[q.text]) return renderTri(c, q, store, box);
+  if (CHAIN[q.text]) return renderChain(c, q, store, box);
   if (/in order/.test(q.text)) {
     const ORD = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth"];
     const pos = i => ORD.indexOf(q.match[i][1].split("|")[0]), mean = i => q.match[i][1].split("|")[1];

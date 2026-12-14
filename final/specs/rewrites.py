@@ -636,3 +636,11 @@ for _e in NEWM:
     if _e["rows"][-1] == ("5. Brainstem level", "Medulla") and "tongue" in _e["text"]:
         _e["note"] = ("This is medial medullary syndrome.\n" + _e.get("note", "")).strip()
 TYPO.update({"Vental": "Ventral", "collicus": "colliculus", "liked to": "linked to", "Recieves": "Receives"})
+
+# Pathway board (tap tiles in order) for questions that are one chain (on request: "Your call")
+CHAIN = {
+ "Ca2+ / L-arginine signaling: complete each step": dict(start="Ca2+", tags=["Activates", "Converts L-arginine to", "Activates", "Increases", "Activates"], decoys=["cAMP", "PKA"]),
+ "Brain ischemia: ↓ blood flow → ↓ oxidative phosphorylation → … Complete each step": dict(startTag="Start", start="↓ Blood flow → ↓ oxidative phosphorylation", tags=["Depletion of", "Malfunction of", "Membrane", "VGCCs", "Intracellular Ca2+"], decoys=["Hyperpolarization", "Close"]),
+ "Norepinephrine on beta-adrenergic receptors of excitatory neurons: AC → ↑ cAMP → … Complete each step": dict(start="NE → beta receptor → AC → ↑ cAMP", tags=["Activates", "Which phosphorylates", "AMPA receptor", "Result"], decoys=["PKC", "GluA2", "Internalization", "LTD"]),
+ "Pupillary light reflex: put the pathway in order": dict(start="Light", tags=["1st", "2nd", "3rd", "4th", "5th", "6th"], decoys=["Lateral geniculate nucleus", "Superior cervical ganglion"]),
+}

@@ -537,7 +537,7 @@ for code, ex in EXAMS:
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
-                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, NUMQ=(RW2.get("NUMQ", []) + NUMQ_ if not ex else []))
+                SECTIONS=secs, CSECTIONS=secs, SOLO=0, QS=QS, FC=FC, QIMG=QIMG, AIMG=AIMG, CQIMG=CQIMG, CAIMG=CAIMG, IMGS=IMGS, EXTRA=EXTRA, TRIQ=TRIQ, CHAIN=({k: v for k, v in RW2.get("CHAIN", {}).items() if any(q[1] == k for q in QS)} if not ex else {}), NUMQ=(RW2.get("NUMQ", []) + NUMQ_ if not ex else []))
     _ty = {}
     if not ex:
         _r = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r); _ty = _r.get("TYPO", {})
