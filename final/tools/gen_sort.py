@@ -521,6 +521,10 @@ for code, ex in EXAMS:
                 ch = list(dict.fromkeys(r[1] for r in e["rows"])) + e["decoys"]; random.Random(e["text"]).shuffle(ch); EXTRA[e["text"]] = ch
         for q in QS:
             if q[1].startswith("Reading and writing: where is each lesion?") and "mpastef1b4074e3a0d7a9ab71" in IMGS: AIMG[q[1]] = "mpastef1b4074e3a0d7a9ab71"
+        WF = dict(RW2.get("WFIX", {}))   # hand-picked wrong choices
+        for q in QS:
+            if q[1] in WF: q[3] = list(WF.pop(q[1]))
+        assert not WF, ("WFIX matched nothing", [k[:50] for k in WF])
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
