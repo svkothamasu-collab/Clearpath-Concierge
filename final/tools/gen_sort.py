@@ -253,7 +253,20 @@ for code, ex in EXAMS:
             src = why.split("\n")[-1]; extra = why[: -len(src)].strip()
             if not (sec == "Hemispheres, blood supply & strokes" and re.search(r"\nSymptoms of .{0,40}Infarcts?:", "\n" + card)):   # one-tap: each choice fills up to 3 blanks (on request)
                 tia = "temporary lack of blood flow" in card
-                fix = {"hyperintense": "hyperintense (bright)", "dark": "hypointense (dark)"} if "GRE or SWI: (7) _____" in card else {}
+                if "GRE or SWI: (7) _____" in card:   # MRI card: one question, one-line choices (on request)
+                    bd = ["Bright" if "hyper" in x.lower() or "bright" in x.lower() else "Dark" for _, x in rws[1:]]
+                    lab = lambda v: " · ".join(f"({i}) {x}" for i, x in enumerate(v, 2))
+                    nt = uniq(card.replace("(1) _____", "MRI", 1)); wr = []; seen = {lab(bd)}
+                    for flips in ([0], [3], [1, 5], [2], [4], [5]):
+                        v = bd[:]
+                        for f_ in flips: v[f_] = "Dark" if v[f_] == "Bright" else "Bright"
+                        if lab(v) not in seen and len(wr) < 3: seen.add(lab(v)); wr.append(lab(v))
+                    out.append([sec, nt, lab(bd), wr, "Bright = hyperintense; Dark = hypointense\n" + why])
+                    if t in QIMG: QIMG[nt] = QIMG[t]
+                    if t in AIMG: AIMG[nt] = AIMG[t]
+                    QIMG.pop(t, None); AIMG.pop(t, None)
+                    continue
+                fix = {}
                 A = ["Transient ischemic attack" if tia and x == "TIA" else fix.get(x, x) for _, x in rws]
                 m = -(-n // 3); sizes = [n // m + (1 if j < n % m else 0) for j in range(m)]
                 st = 0
