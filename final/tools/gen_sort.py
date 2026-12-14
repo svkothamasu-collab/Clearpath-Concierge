@@ -440,6 +440,8 @@ for code, ex in EXAMS:
             for t in texts:
                 q = list(got[t]); q[0] = sec_
                 if t in RW2.get("IMPNOTE", {}): q[4] = RW2["IMPNOTE"][t] + (" " if q[4] else "") + q[4]
+                r_ = RW2.get("IMPREP", {}).get(t)
+                if r_: q = [sec_, r_["text"], r_["ans"], r_["wrong"], q[4]]
                 QS.append(q)
                 if t in U.get("TRIQ", {}): TRIQ[t] = U["TRIQ"][t]
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]

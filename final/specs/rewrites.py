@@ -474,3 +474,9 @@ DROP = [   # final questions now covered by the imported ones
   "Achromatopsia occurs with lesions to the _____",
   "Forms of frontal lobe dysfunction:",
 ]
+IMPREP = {   # imported match questions turned into numbered one-tap questions (on request)
+  "Frontal lobe lesions: match each.": dict(
+    text="Frontal lobe lesions: where is each lesion?\n1. Emotional change, low motivation and drive\n2. Impulsive, disinhibited, poor judgment and insight\n3. Poor executive function, perseveration, poor working memory",
+    ans="1. Medial prefrontal\n2. Orbitofrontal\n3. Dorsolateral prefrontal",
+    wrong=["1. Orbitofrontal\n2. Medial prefrontal\n3. Dorsolateral prefrontal", "1. Dorsolateral prefrontal\n2. Orbitofrontal\n3. Medial prefrontal", "1. Medial prefrontal\n2. Dorsolateral prefrontal\n3. Orbitofrontal"]),
+}
