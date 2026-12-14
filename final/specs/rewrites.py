@@ -703,3 +703,14 @@ CHAIN.update({
  "Treatment of LEMS: complete each step": dict(start="LEMS", tags=["Treatment", "Which causes", "Membrane"], decoys=["Block Na+ channels", "↑ K+ efflux", "Hyperpolarization"]),
  "Flow of CSF: put each structure in order": dict(tags=["1st", "2nd", "3rd", "4th", "5th", "6th", "7th"], decoys=[]),
 })
+
+# Long flashcard holding two separate facts → two cards (on request)
+FCSPLIT = {
+ "The sciatic nerve branches into:\n_____: motor to the _____ leg and some intrinsic foot muscles; _____ (action); sensory to the skin of the _____\n_____: motor to the _____ leg and the remaining intrinsic foot muscles; sensory to the skin of the _____": [
+  ("The sciatic nerve branches into the _____ nerve: motor to the _____ leg and some intrinsic foot muscles; _____ (action); sensory to the skin of the _____",
+   "The sciatic nerve branches into the tibial nerve: motor to the posterior leg and some intrinsic foot muscles; flexion of the knee and plantar flexion of the ankle; sensory to the skin of the posterolateral leg, lateral foot, and sole of the foot"),
+  ("The sciatic nerve also branches into the _____ nerve: motor to the _____ leg and the remaining intrinsic foot muscles; sensory to the skin of the _____",
+   "The sciatic nerve also branches into the fibular nerve: motor to the anterior and lateral leg and the remaining intrinsic foot muscles; sensory to the skin of the lateral leg and the dorsum of the foot (the triangular region of skin between the 1st and 2nd toes)")],
+}
+TYPO.update({"intedterminante": "indeterminate", "synpase": "synapse"})
+TYPO.update({"complicaitons": "complications"})

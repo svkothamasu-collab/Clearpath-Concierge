@@ -475,6 +475,10 @@ for code, ex in EXAMS:
                     if c[1] in m_: m_[nf] = m_.pop(c[1])
                 c[1], c[2] = nf, nb_; hit_ += 1
         assert hit_ == len(FT), ("FCTXT matched", hit_, len(FT))
+        SP = dict(RW2.get("FCSPLIT", {}))   # long cards that hold separate facts → one card each (on request)
+        for k_, parts_ in list(SP.items()):
+            ix_ = [n_ for n_, c in enumerate(FC) if c[1] == k_]; assert len(ix_) == 1, ("FCSPLIT", k_[:50])
+            c0 = FC[ix_[0]]; FC[ix_[0]:ix_[0] + 1] = [[c0[0], f_, b_, [], ""] for f_, b_ in parts_]; SP.pop(k_)
     if not ex and RW2.get("FCDROP"):   # flashcards that test exactly what a question tests
         fd = {tuple(x) for x in RW2["FCDROP"]}; n0 = len(FC)
         gone = {}

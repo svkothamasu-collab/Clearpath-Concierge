@@ -115,6 +115,13 @@ h1 em { font-style: normal; color: var(--terminal) }
 .mrow.group.wrong .sub.right .tb.on, .qopts.combo .sub.right .tb.on { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)) }
 .qopts.combo .sub.wrong .tb.on { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)) }
 @media (max-width: 560px) { .qopts.combo .sub { grid-template-columns: minmax(0, 1fr) } }
+.qopts.seltiles { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 8px }
+.stile { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; text-align: left }
+.stile[aria-pressed="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 16%, var(--surface)) }
+.stile.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--surface)) }
+.stile.wrong { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, var(--surface)) }
+.stile.missed { border-color: var(--ok); border-style: dashed }
+.qc .hidebtn { display: inline-block !important; width: auto !important; align-self: flex-start; margin: 0 0 6px }
 .chint { margin: 2px 0 0; font-size: 14px; color: var(--muted); font-weight: 700 }
 @media (max-width: 560px) { .chain { flex-direction: column } .chain .carrow { transform: rotate(90deg); align-self: center } .chain .cbox { flex: none; min-height: 48px } }
 @media (prefers-reduced-motion: reduce) { .chain .cbox.shake { animation: none } }
@@ -186,7 +193,7 @@ h1 em { font-style: normal; color: var(--terminal) }
 .qc .why { margin: 0; font-size: 14px; color: var(--muted); background: var(--sunk); border-radius: 8px; padding: 8px 10px }
 .qc .qn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
 .flagbtn { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 10px; font: 500 12px var(--mono); letter-spacing: 0; text-transform: none; color: var(--muted); cursor: pointer }
-.hidebtn { display: block; margin: 0 0 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: 500 12px var(--mono); color: var(--muted); cursor: pointer }
+.hidebtn { display: inline-block; width: auto !important; margin: 0 0 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 12px; font: 500 12px var(--mono); color: var(--muted); cursor: pointer }
 .hidebtn:hover { border-color: var(--c) }
 .qopts.twocol.imgrows .mrow { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px }
 .qopts.twocol.imgrows .mrow label { grid-column: 1 / -1 }
@@ -1314,11 +1321,43 @@ function openMissedDialog(qs, again) {
   d.onkeydown = e => { if (e.key === "Escape") closeDialog(); };
 }
 function closeDialog() { const d = $("missedDlg"); if (d) d.remove(); }
+// List questions (each choice is a whole list): tap every item that belongs, then Check (user's request)
+const SELST = {};
+function listOf(q) {
+  if (q.match || q.board || !q.wrong || !q.wrong.length || !q.ans.includes("\n")) return null;
+  const L = s => String(s).split("\n").map(x => x.trim()).filter(Boolean);
+  const A = L(q.ans); if (A.length < 2 || A.some(x => /^\d+\. |^\(\d+\)/.test(x))) return null;
+  const all = [...new Set([...A, ...q.wrong.flatMap(L)])]; if (all.length <= A.length) return null;
+  return { A, all, L };
+}
+function renderList(c, q, store, LS) {
+  const { A, all, L } = LS, done = q.id in store, st = SELST[q.id] ||= { on: {} };
+  const items = qOrder[q.id] ||= shuf(all), box = c.querySelector(".qopts"); box.classList.add("seltiles");
+  const picked = done ? new Set(L(store[q.id])) : null;
+  const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = `Tap every item that belongs (${A.length}), then Check.`;
+  items.forEach(it => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "stile"; b.innerHTML = fmt(it);
+    if (done) { b.disabled = true; const inA = A.includes(it), was = picked.has(it); if (inA && was) b.classList.add("right"); else if (inA) b.classList.add("missed"); else if (was) b.classList.add("wrong"); }
+    else { b.setAttribute("aria-pressed", st.on[it] ? "true" : "false"); b.onclick = () => { st.on[it] = !st.on[it]; b.setAttribute("aria-pressed", st.on[it] ? "true" : "false"); }; }
+    box.appendChild(b);
+  });
+  if (!done) {
+    const btn = document.createElement("button"); btn.className = "btn"; btn.textContent = "Check";
+    btn.onclick = () => { const sel = items.filter(x => st.on[x]); const exact = sel.length === A.length && A.every(x => sel.includes(x)); delete SELST[q.id]; answerQ(q, exact ? q.ans : sel.join("\n") || "(none)", store); };
+    const w = document.createElement("div"); w.className = "btns"; w.appendChild(btn); c.append(hint, w); return;
+  }
+  const ok = store[q.id] === q.ans, p = document.createElement("p");
+  p.className = "hint " + (ok ? "good" : "bad"); p.innerHTML = ok ? "Correct." : `Answer: ${A.map(fmt).join(" · ")}`; c.appendChild(p);
+  if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+  if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
+}
 // Combo questions (each choice is one combination of blanks): one row per blank, one tap per row (user's request)
 const CMB = {};
 function comboOf(q) {
   if (q.match || q.board || !q.wrong || !q.wrong.length) return null;
   const parse = s => { const ls = String(s).split("\n"); return ls.every(l => /^\d+\. /.test(l)) ? ls.map(l => [l.match(/^(\d+)\. /)[1], l.replace(/^\d+\. /, "")]) : null; };
+  const dot = s => /^\(\d+\) /.test(s) ? s.split(" · ").map(x => x.replace(/^\((\d+)\) /, "$1. ")).join("\n") : s;
+  if (/^\(\d+\) /.test(q.ans)) { const p0 = parse, r = comboOf({ ...q, ans: dot(q.ans), wrong: q.wrong.map(dot) }); if (r) { r.parse = x => p0(dot(x)); r.out = x => x.split("\n").map(l => l.replace(/^(\d+)\. /, "($1) ")).join(" · "); } return r; }
   const A = parse(q.ans); if (!A || A.length < 2) return null;
   const keys = A.map(x => x[0]), W = q.wrong.map(parse);
   if (new Set(keys).size !== keys.length || W.some(w => !w || w.map(x => x[0]).join() !== keys.join())) return null;
@@ -1331,8 +1370,8 @@ function renderCombo(c, q, store, CB) {
   const own = keys.map(k => lines.findIndex(l => l.includes(`(${k}) _____`) || l.startsWith(`${k}. `)));
   const sep = own.every(x => x >= 0) && new Set(own).size === keys.length;
   let stem = sep ? lines.filter((_, i) => !own.includes(i)).join("\n").trim() : q.text;
-  if (sep) stem = stem ? (/[.?!:]$/.test(stem) ? stem : stem + ":") : "Fill in each blank:";
-  c.querySelector(".qt").innerHTML = fmt(stem);
+  if (sep) stem = stem ? (/[.?!:]$/.test(stem) ? stem : stem + ":") : "";
+  c.querySelector(".qt").innerHTML = fmt(stem); if (!stem) c.querySelector(".qt").hidden = true;
   const box = c.querySelector(".qopts"); box.classList.add("rowcheck", "combo");
   const pickedPos = done ? (parse(store[q.id]) || []).map(x => x[1]) : [];
   // Cells: one per blank. A line whose answer is "a · b · c" is split into one row per blank.
@@ -1370,7 +1409,7 @@ function renderCombo(c, q, store, CB) {
       const g = r.closest(".group"); if (g) { g.classList.remove("right", "wrong"); const subs = [...g.querySelectorAll(".sub")]; if (subs.every(x => x.classList.contains("right"))) g.classList.add("right"); }
       if (cells.every((cc, m) => st.cur[m] === cc.ans)) {
         const s_ = keys.map((kk, ii) => `${kk}. ${cells.map((cc, m) => [cc, m]).filter(([cc]) => cc.i === ii).map(([, m]) => st.first[m]).join(" · ")}`).join("\n");
-        delete CMB[q.id]; answerQ(q, s_, store);
+        delete CMB[q.id]; answerQ(q, CB.out ? CB.out(s_) : s_, store);
       }
     });
     if (cl.j < 0) box.appendChild(r);
@@ -1547,7 +1586,7 @@ function renderMatch(c, q, store) {
   // The CAR-T steps stay in step order.
   const TF = choices.length === 2 && choices.every(ch => ch === "True" || ch === "False");
   if (TF) choices.sort().reverse();   // True first
-  const PAIRED = PAIRQ.has(q.text), TWO = choices.length === 2 && !q.match.some(m => m[0].startsWith("img:"));   // two choices: one tap per row (user's request)
+  const PAIRED = PAIRQ.has(q.text), TWO = (choices.length === 2 || (choices.length <= 4 && choices.every(ch => ch.length <= 30))) && !q.match.some(m => m[0].startsWith("img:"));   // two choices: one tap per row (user's request)
   if (PAIRED && !rowOrder[q.id]) rowOrder[q.id] = shuf(q.match.map((_, i) => i).filter(i => i % 2 === 0)).flatMap(i => Math.random() < 0.5 ? [i, i + 1] : [i + 1, i]);   // pairs stay together; which side each goes on is random
   const rows = rowOrder[q.id] ||= (q.text.startsWith("Put the CAR-T steps") || (q.text.includes("fill in the blanks") || q.text.startsWith("Label the ") || q.text.startsWith("List the ") || q.text.startsWith("Match each numbered ") || NUMQ.includes(q.text)) ? q.match.map((_, i) => i) : shuf(q.match.map((_, i) => i)));
   // Full answer choices, lettered, so long ones are never cut off inside the drop-down.
@@ -1727,6 +1766,7 @@ function renderQs() {
     c.querySelector(".flagbtn").onclick = () => { if (flags[q.id]) delete flags[q.id]; else flags[q.id] = true; save(); pushHist(); const y = window.scrollY; renderQs(); window.scrollTo(0, y); };
     if (q.match) { renderMatch(c, q, store); if (!(q.id in store) && [...c.querySelectorAll(".mlegend")].some(l => l.style.display !== "none")) { const hb = document.createElement("button"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; c.classList.toggle("hidech", !!HIDECH[q.id]); }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; c.querySelector(".qt").after(hb); upd(); } $("qlist").appendChild(c); return; }
     if (!(q.id in store)) { const hb = document.createElement("button"), qo = c.querySelector(".qopts"); hb.className = "hidebtn"; const upd = () => { hb.textContent = HIDECH[q.id] ? "Show answer choices" : "Hide answer choices"; qo.style.display = HIDECH[q.id] ? "none" : ""; }; hb.onclick = () => { HIDECH[q.id] = !HIDECH[q.id]; upd(); }; qo.before(hb); upd(); }
+    { const LS = listOf(q); if (LS) { renderList(c, q, store, LS); $("qlist").appendChild(c); return; } }
     { const CB = comboOf(q); if (CB) { renderCombo(c, q, store, CB); $("qlist").appendChild(c); return; } }
     // Board questions keep the guide's A–E order; the rest are shuffled once per visit.
     const opts = (q.board || q.fixed) ? guideOrder(q) : (qOrder[q.id] ||= shuf([q.ans, ...q.wrong]));
