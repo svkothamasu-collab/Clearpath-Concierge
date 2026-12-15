@@ -787,8 +787,10 @@ QDROP = ['Giving tPA/TNK for stroke:\n1. With only a noncontrast CT head, you ca
 _PD = [("Motor pathway", "contralateral arm and leg weakness"), ("Medial lemniscus", "contralateral loss of vibration and proprioception"),
        ("Medial longitudinal fasciculus (MLF)", "ipsilateral internuclear ophthalmoplegia"), ("Spinocerebellar pathway", "ipsilateral ataxia of the arm and leg"),
        ("Spinothalamic pathway", "contralateral decreased pain and temp arm and leg"), ("Sympathetic pathway", "ipsilateral Horner's")]
-QADD.append(["Brainstem & cranial nerves", "Brainstem pathway deficits: pick the deficit for each", " | ".join(d for _, d in _PD), [],
-             "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2).", False, [[n, d] for n, d in _PD]])
+_PDL = {"contralateral loss of vibration and proprioception": "Contralateral loss of:\n1. Vibration\n2. Proprioception",
+        "contralateral decreased pain and temp arm and leg": "Contralateral decreased, arm and leg:\n1. Pain\n2. Temp"}
+QADD.append(["Brainstem & cranial nerves", "Brainstem pathway deficits: which pathway causes each deficit?", " | ".join(n for n, _ in _PD), [],
+             "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2).", False, [[_PDL.get(d, d[0].upper() + d[1:]), n] for n, d in _PD]])
 QDROP += ["Motor pathway deficit: _____", "Medial lemniscus deficit: _____", "Medial longitudinal fasciculus deficit: _____",
           "Spinocerebellar pathway deficit: _____", "Spinothalamic pathway deficit: _____", "Sympathetic pathway deficit: _____"]
 
