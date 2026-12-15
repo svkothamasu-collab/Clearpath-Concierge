@@ -755,3 +755,6 @@ FCIMG2Q.update({
  "Auditory pathway: build it in order": ["Auditory pathway\n_____\n_____\n_____\n_____\n_____\n_____\n_____"],
  "Pupil dilation pathway: build it in order": [[f for f, _ in FCDROP if f.startswith("Sympathetic pathway for pupil")][0]],
 })
+
+# Q28: restore the card's hyperintense/hypointense wording (user)
+AFIX.update({'MRI:\nT1: White matter is (2) _____, Dark matter is (3) _____, CSF is (4) _____\nT2: CSF is (5) _____\nT2 FLAIR: lesions are usually (6) _____\nDWI\nADC\nGRE or SWI: (7) _____ indicates blood product': {'ans': '(2) Hyperintense · (3) Hypointense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hypointense', 'wrong': ['(2) Hyperintense · (3) Hypointense · (4) Hyperintense · (5) Hyperintense · (6) Hypointense · (7) Hypointense', '(2) Hypointense · (3) Hypointense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hypointense', '(2) Hyperintense · (3) Hypointense · (4) Hypointense · (5) Hypointense · (6) Hyperintense · (7) Hypointense', '(2) Hyperintense · (3) Hyperintense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hyperintense']}})
