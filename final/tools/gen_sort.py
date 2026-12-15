@@ -578,6 +578,8 @@ for code, ex in EXAMS:
             else: FC2_.append(c)
         FC[:] = FC2_
         assert not FCRW, ("FCRW matched nothing", [k[:60] for k in FCRW])
+    for q_ in (RW2.get("QADD", []) if not ex else []):   # new questions written on request
+        assert not any(q[1] == q_[1] for q in QS), ("QADD dup", q_[1][:50]); QS.append(list(q_))
     for sec_, f_, b_ in (RW2.get("FCADD", []) if not ex else []):   # cards restored from the deck for high-yield topics
         assert not any(c[1] == f_ for c in FC), ("FCADD dup", f_[:50]); FC.append([sec_, f_, b_, [], ""])
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
