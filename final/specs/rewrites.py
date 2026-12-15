@@ -786,11 +786,12 @@ QDROP = ['Giving tPA/TNK for stroke:\n1. With only a noncontrast CT head, you ca
 # Brainstem pathway deficits: six one-blank questions merged into one dropdown question (CN5 sensory nucleus stays separate)
 _PD = [("Motor pathway", "contralateral arm and leg weakness"), ("Medial lemniscus", "contralateral loss of vibration and proprioception"),
        ("Medial longitudinal fasciculus (MLF)", "ipsilateral internuclear ophthalmoplegia"), ("Spinocerebellar pathway", "ipsilateral ataxia of the arm and leg"),
-       ("Spinothalamic pathway", "contralateral decreased pain and temp arm and leg"), ("Sympathetic pathway", "ipsilateral Horner's")]
+       ("Spinothalamic (anterolateral) pathway", "contralateral decreased pain and temp arm and leg"), ("Sympathetic pathway", "ipsilateral Horner's")]
 _PDL = {"contralateral loss of vibration and proprioception": "Contralateral loss of:\n1. Vibration\n2. Proprioception",
-        "contralateral decreased pain and temp arm and leg": "Contralateral decreased, arm and leg:\n1. Pain\n2. Temp"}
+        "contralateral decreased pain and temp arm and leg": "Contralateral decreased, arm and leg:\n1. Pain\n2. Temp",
+        "ipsilateral Horner's": "Ipsilateral Horner's:\n1. Ptosis (droopy eyelid)\n2. Miosis (small pupil)\n3. Anhidrosis (no sweating)"}
 QADD.append(["Brainstem & cranial nerves", "Brainstem pathway deficits: which pathway causes each deficit?", " | ".join(n for n, _ in _PD), [],
-             "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2).", False, [[_PDL.get(d, d[0].upper() + d[1:]), n] for n, d in _PD]])
+             "Midline (the M's of the Rule of 4's):\n1. Motor pathway: contralateral arm and leg weakness\n2. Medial lemniscus: contralateral loss of vibration and proprioception\n3. MLF: ipsilateral internuclear ophthalmoplegia\nSide (the S's):\n1. Spinocerebellar pathway: ipsilateral ataxia of the arm and leg\n2. Spinothalamic (anterolateral) pathway: contralateral decreased pain and temp, arm and leg (it carries pain, temp and crude touch; it is sensory, not motor)\n3. Sympathetic pathway: ipsilateral Horner's (ptosis, miosis, anhidrosis)\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2) and Neuro-ophthalmology card (Exam 5).", False, [[_PDL.get(d, d[0].upper() + d[1:]), n] for n, d in _PD]])
 QDROP += ["Motor pathway deficit: _____", "Medial lemniscus deficit: _____", "Medial longitudinal fasciculus deficit: _____",
           "Spinocerebellar pathway deficit: _____", "Spinothalamic pathway deficit: _____", "Sympathetic pathway deficit: _____"]
 
