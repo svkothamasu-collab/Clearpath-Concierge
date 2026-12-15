@@ -1365,8 +1365,9 @@ function comboOf(q) {
   return { keys, ans: A.map(x => x[1]), opts: keys.map((k, i) => [...new Set([A[i][1], ...W.map(w => w[i][1])])]), parse };
 }
 // Answers shown as a numbered list (one item per line) instead of a comma run.
-const LISTY = new Set(["hemorrhage, edema, midline shift"]);
-const lfmt = s => LISTY.has(s) ? `<span class="nlist">${s.split(", ").map((x, i) => `${i + 1}. ${fmt(x)}`).join("<br>")}</span>` : fmt(s);
+const LISTY = new Set(["hemorrhage, edema, midline shift", "difficulty speaking, swallowing, and breathing", "vibration, proprioception, Romberg's test, gait ataxia, light touch", "parkinson's, decreased or disturbed vision, disequilibrium of aging", "Glutamate, D-serine, and ATP", "Na+, K+, and some Ca2+", "Dopamine, glutamate, and GABA", "migraine, seizure, TIA", "acute confusion, incoordination, and ophthalmoplegia/nystagmus", "TDP-43, FUS, & RNA processing proteins", "severe hypoglycemia, acute stroke, intoxication, or withdrawal", "lateral deltoid, shoulder, and scapular region", "Arm adduction, internal rotation, forearm prontation and extension"]);
+// Number a choice only when another choice in the same set is also a list (so the format never gives the answer away); the revealed answer is always numbered.
+const lfmt = (s, opts) => LISTY.has(s) && (!opts || opts.filter(x => LISTY.has(x)).length > 1) ? `<span class="nlist">${s.split(", ").map((x, i) => `${i + 1}. ${fmt(x.replace(/^(and|or|&) /, ""))}`).join("<br>")}</span>` : fmt(s);
 function renderCombo(c, q, store, CB) {
   const { keys, ans, opts, parse } = CB, done = q.id in store, st = CMB[q.id] ||= { first: {}, cur: {} };
   // Each blank's own stem line becomes its row label when every blank sits on its own line.
@@ -1405,7 +1406,7 @@ function renderCombo(c, q, store, CB) {
       g.appendChild(r);
     }
     r.className = (cl.j >= 0 ? "sub" : "mrow") + (o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
-    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;
+    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch, o)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;
     if (!done) r.querySelectorAll(".tb").forEach((b, jj) => b.onclick = () => {
       const v = o[jj]; if (st.first[ci] === undefined) st.first[ci] = v; st.cur[ci] = v;
       r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x === b));
@@ -1597,7 +1598,7 @@ function renderMatch(c, q, store) {
   // Full answer choices, lettered, so long ones are never cut off inside the drop-down.
   const L = ch => "ABCDEFGHIJKLMNOP"[choices.indexOf(ch)];
   const lg = document.createElement("ol"); lg.className = "mlegend";
-  lg.innerHTML = choices.map(ch => `<li><b>${L(ch)}</b><span>${fmt(ch)}</span></li>`).join("");
+  lg.innerHTML = choices.map(ch => `<li><b>${L(ch)}</b><span>${lfmt(ch, choices)}</span></li>`).join("");
   const splitL = c.querySelector(".splitL"); (splitL || box).appendChild(lg); if (splitL) { const lg2 = lg.cloneNode(true); lg2.classList.add("rightcopy"); box.prepend(lg2); }
   if (TF || TWO) lg.style.display = "none";
   rows.forEach(i => {
@@ -1777,7 +1778,7 @@ function renderQs() {
     const opts = (q.board || q.fixed) ? guideOrder(q) : (qOrder[q.id] ||= shuf([q.ans, ...q.wrong]));
     opts.forEach((o, oi) => {
       const b = document.createElement("button");
-      b.innerHTML = `<b>${"ABCDEF"[oi]}</b><span>${fmt(o)}</span>`;
+      b.innerHTML = `<b>${"ABCDEF"[oi]}</b><span>${lfmt(o, opts)}</span>`;
       if (q.id in store) { b.disabled = true; if (o === q.ans) b.classList.add("right"); else if (o === store[q.id]) b.classList.add("wrong"); }
       b.onclick = () => answerQ(q, o, store);
       c.querySelector(".qopts").appendChild(b);
@@ -1785,7 +1786,7 @@ function renderQs() {
     if (q.id in store) {
       const ok = store[q.id] === q.ans, p = document.createElement("p");
       p.className = "hint " + (ok ? "good" : "bad");
-      p.innerHTML = ok ? "Correct." : `Answer: ${fmt(q.ans)}`;
+      p.innerHTML = ok ? "Correct." : `Answer:${LISTY.has(q.ans) ? "<br>" : " "}${lfmt(q.ans)}`;
       c.appendChild(p);
       if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
       if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
