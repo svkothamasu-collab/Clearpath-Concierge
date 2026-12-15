@@ -746,3 +746,12 @@ CHAIN.update({
  "Pupil dilation pathway: build it in order": dict(decoys=["Ciliary ganglion", "Edinger-Westphal nucleus"]),
 })
 TYPO.update({"Straitum": "Striatum"})
+
+# Pathway flashcards now tested exactly by the pathway boards (user: "do number 1")
+FCDROP += [('_____ pathway:\n_____\n_____\n_____\n_____\n_____', 'Direct pathway:\nCortex\nStraitum\nGlobus pallidus interna or sub. nigra\nThalamus\nMotor cortex'), ('_____ pathway:\n_____\n_____\n_____\n_____\n_____\n_____\n_____', 'Indirect pathway:\nCortex\nStriatum\nGlobus pallidus externa\nSubthalamic nuclei\nGlobus pallidus interna or sub. nigra\nThalamus\nMotor cortex'), ('Auditory pathway\n_____\n_____\n_____\n_____\n_____\n_____\n_____', 'Auditory pathway\nEighth cranial nerve \nCochlear nuclei\nSuperior olivary nucleus\nLateral lemniscus\nInferior colliculus\nMedial geniculate body\nTemporal gyrus\n\nECOLI MT'), ('Sympathetic pathway for pupil dilation:\nAutonomic nuclei in the hypothalamus send fibers through descending pathways in the lateral brainstem and spinal cord that synapse in the _____ at levels _____\n_____ sympathetic axons exit the SC via ventral roots and join the _____\nSynapse in the _____\n_____ sympathetic fibers ascend along the wall of the _____\nIn the cavernous sinus these fibers "hop off" the ICA and enter the orbit where they will synpase on the _____', 'Sympathetic pathway for pupil dilation:\nAutonomic nuclei in the hypothalamus send fibers through descending pathways in the lateral brainstem and spinal cord that synapse in the intermediolateral cell column at levels T1 and T2\nPreganglionic sympathetic axons exit the SC via ventral roots and join the sympathetic chain\nSynapse in the superior cervical ganglion\nPostganglionic sympathetic fibers ascend along the wall of the ICA\nIn the cavernous sinus these fibers "hop off" the ICA and enter the orbit where they will synpase on the pupillary dilator muscle')]
+FCIMG2Q.update({
+ "Direct pathway: build it in order": ["_____ pathway:\n_____\n_____\n_____\n_____\n_____"],
+ "Indirect pathway: build it in order": ["_____ pathway:\n_____\n_____\n_____\n_____\n_____\n_____\n_____"],
+ "Auditory pathway: build it in order": ["Auditory pathway\n_____\n_____\n_____\n_____\n_____\n_____\n_____"],
+ "Pupil dilation pathway: build it in order": [[f for f, _ in FCDROP if f.startswith("Sympathetic pathway for pupil")][0]],
+})

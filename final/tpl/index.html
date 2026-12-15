@@ -1448,6 +1448,7 @@ function renderChain(c, q, store, box) {
     p.textContent = ok ? "Correct." : `${picked.filter((x, i) => x === ans[i]).length} of ${ans.length} steps right on the first tap. The full chain is shown above.`;
     c.appendChild(p);
     if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+    if (AIMG[q.text]) { const im = document.createElement("img"); im.className = "qimg wide"; im.src = IMGS[AIMG[q.text]]; im.alt = "Answer diagram"; c.appendChild(im); }
     return;
   }
   const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = st.hint || ("Tap the tile that comes next." + ((C.decoys || []).length ? " Some tiles don't belong." : ""));

@@ -497,7 +497,7 @@ for code, ex in EXAMS:
                 cp = os.path.join(os.path.dirname(IMGS[ks[0]]), ck + ".jpg"); cv.save(cp, quality=85)
                 IMGS[ck] = cp; AIMG[qt_] = ck
         FC[:] = [c for c in FC if (c[1], c[2]) not in fd]
-        assert n0 - len(FC) == len(fd), ("FCDROP", n0 - len(FC), len(fd))
+        assert n0 - len(FC) == len(fd), ("FCDROP", n0 - len(FC), len(fd), [x[0][:40] for x in fd if x[0] not in gone])
     NUMQ_ = []
     if not ex:   # smooth numbered dropdown questions that replace multi-Part cards (on request)
         byt = {q[1]: q for q in QS}; src_ = ""
