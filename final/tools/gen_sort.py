@@ -580,6 +580,14 @@ for code, ex in EXAMS:
         assert not FCRW, ("FCRW matched nothing", [k[:60] for k in FCRW])
     for q_ in (RW2.get("QADD", []) if not ex else []):   # new questions written on request
         assert not any(q[1] == q_[1] for q in QS), ("QADD dup", q_[1][:50]); QS.append(list(q_))
+    QD_ = set(RW2.get("QDROP", [])) if not ex else set()   # questions merged into another (keyed by final text)
+    if QD_:
+        _r2 = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r2); _ty2 = _r2.get("TYPO", {})
+        def _fin2(x):
+            x = json.dumps(x, ensure_ascii=False).replace("\\n; ", "\\n")
+            for a_, b_ in _ty2.items(): x = re.sub(r"(?:(?<![A-Za-z])|(?<=\\n))" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
+            return json.loads(x)
+        n0_ = len(QS); QS[:] = [q for q in QS if _fin2(q[1]) not in QD_ and q[1] not in QD_]; assert n0_ - len(QS) == len(QD_), ("QDROP", n0_ - len(QS), len(QD_))
     for sec_, f_, b_ in (RW2.get("FCADD", []) if not ex else []):   # cards restored from the deck for high-yield topics
         assert not any(c[1] == f_ for c in FC), ("FCADD dup", f_[:50]); FC.append([sec_, f_, b_, [], ""])
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
