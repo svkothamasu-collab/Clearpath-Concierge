@@ -554,6 +554,10 @@ for code, ex in EXAMS:
                 v_ = QRW.pop(f_); v_ = v_ if isinstance(v_, dict) else dict(text=v_); t0 = q[1]; q[1] = v_["text"]
                 if "ans" in v_: q[2] = v_["ans"]; q[3] = list(v_["wrong"])
                 if v_.get("note"): q[4] = v_["note"] + "\n" + q[4]
+                if v_.get("plain"):   # a match/dropdown question turned into tap rows
+                    del q[5:]; EXTRA.pop(t0, None)
+                    for L_ in (NUMQ_, RW2.get("NUMQ", [])):
+                        while t0 in L_: L_.remove(t0)
                 for D_ in (QIMG, AIMG, EXTRA, TRIQ): 
                     if t0 in D_: D_[q[1]] = D_.pop(t0)
                 for L_ in (NUMQ_, RW2.get("NUMQ", [])):
