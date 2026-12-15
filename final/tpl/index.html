@@ -84,6 +84,18 @@ h1 em { font-style: normal; color: var(--terminal) }
 .chain .cbox.wrong { border-style: solid; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)) }
 .chain .cbox .cmiss { font-size: 12px; color: var(--bad); font-weight: 700 }
 .chain .cbox.shake { animation: shake .35s; border-color: var(--bad); border-style: solid }
+.sortq { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 }
+.sortq .zone { border: 2px dashed var(--line); border-radius: 10px; padding: 8px; min-height: 120px; background: var(--sunk); display: flex; flex-direction: column; gap: 6px }
+.sortq .zone.over, .sortq .zone.armed { border-color: var(--c); border-style: solid }
+.sortq .zone h4 { margin: 0 0 2px; font: 700 13px var(--mono); letter-spacing: .04em; color: var(--muted) }
+.sortq .chip { border: 2px solid var(--ok); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 14px }
+.sortq .chip.miss { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)) }
+.sortq .chip small { display: block; color: var(--bad); font-size: 12px }
+.stray button { touch-action: none; user-select: none }
+.stray button.sel { border-color: var(--c); outline: 2px solid var(--c) }
+.stray button.drag { position: relative; z-index: 5; box-shadow: 0 4px 12px rgba(0,0,0,.18); cursor: grabbing }
+.stray button.shake { animation: shake .35s; border-color: var(--bad) }
+@media (max-width: 560px) { .sortq { grid-template-columns: 1fr 1fr; gap: 6px } .sortq .chip { font-size: 13px; padding: 6px 8px } }
 .ctray { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px }
 .ctray button { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 15px; text-align: left; box-shadow: 0 2px 0 var(--line) }
 .ctray button:hover:not(:disabled) { border-color: var(--c) }
@@ -1285,16 +1297,21 @@ function troubleList() {
   return byMisses(PARTS[part].filter(q => h(q).misses > 0));
 }
 const mkKey = all => "done:" + all[0].id;
+// A question counts as done if it was answered, or if its set was marked done.
+const isDone = q => { if (q.id in qAns) return true; const k = QROUNDS.findIndex(a => a.some(x => x.id === q.id)); return k >= 0 && !!flags[mkKey(QROUNDS[k])]; };
+function trkHTML() { const n = ORDERED.filter(isDone).length, a = ORDERED.filter(q => q.id in qAns).length, ok = ORDERED.filter(q => qAns[q.id] === q.ans).length, pc = Math.round(100 * n / ORDERED.length);
+  return `<div class="trk-t"><span>Done <b>${n}/${ORDERED.length}</b> questions</span><span><b>${ok}</b> right · <b>${a - ok}</b> missed · <b>${ORDERED.length - n}</b> to go</span></div><div class="trk-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div>`; }
 const setLbl = all => { const d = all.filter(q => q.id in qAns).length; return flags[mkKey(all)] ? "\u2713 Done" : d ? `${d}/${all.length} done` : ""; };
 function relabel() {
   document.querySelectorAll("#secs button[data-k]").forEach(b => { b.querySelector("small").textContent = setLbl(QROUNDS[+b.dataset.k]); });
   const mb = document.getElementById("markSet"), ck = typeof sec === "string" && sec[0] === "r" ? +sec.slice(1) : -1; if (mb && QROUNDS[ck]) mb.textContent = flags[mkKey(QROUNDS[ck])] ? "\u2713 Done (undo)" : "\u2713 Mark set done";
-  document.querySelectorAll("#parts button[data-p]").forEach(b => { const qs = PARTS[+b.dataset.p], d = qs.filter(q => q.id in qAns).length; b.querySelector("small").textContent = d ? `${d}/${qs.length} done` : ""; });
+  const tk = document.getElementById("trk"); if (tk) tk.innerHTML = trkHTML();
+  document.querySelectorAll("#parts button[data-p]").forEach(b => { const qs = PARTS[+b.dataset.p], d = qs.filter(isDone).length; b.querySelector("small").textContent = d ? `${d}/${qs.length} done` : ""; });
 }
 function answerQ(q, o, store) {
   if (q.id in store) return;
   store[q.id] = o;
-  const allDone = sec !== PRACTICE && PARTS[part].every(x => x.id in qAns);
+  const allDone = sec !== PRACTICE && PARTS[part].every(isDone);
   const lastPage = sec === PRACTICE && (pPage + 1) * PER >= practiceAll.length && practice.every(x => x.id in pAns);
   const prev = h(q), ok = o === q.ans;
   hist[q.id] = { tries: prev.tries + 1, misses: prev.misses + (ok ? 0 : 1), last: ok ? 1 : 0 };
@@ -1368,7 +1385,57 @@ function comboOf(q) {
 const LISTY = new Set(["hemorrhage, edema, midline shift", "tumor growth, infection, calcification", "papilledema, diplopia, Cushing's triad", "neck stiffness, photophobia, papilledema", "photophobia, diplopia, neck stiffness", "difficulty speaking, swallowing, and breathing", "vibration, proprioception, Romberg's test, gait ataxia, light touch", "parkinson's, decreased or disturbed vision, disequilibrium of aging", "Glutamate, D-serine, and ATP", "Na+, K+, and some Ca2+", "Dopamine, glutamate, and GABA", "migraine, seizure, TIA", "acute confusion, incoordination, and ophthalmoplegia/nystagmus", "TDP-43, FUS, & RNA processing proteins", "severe hypoglycemia, acute stroke, intoxication, or withdrawal", "lateral deltoid, shoulder, and scapular region", "Arm adduction, internal rotation, forearm prontation and extension"]);
 // Number a choice only when another choice in the same set is also a list (so the format never gives the answer away); the revealed answer is always numbered.
 const lfmt = (s, opts) => LISTY.has(s) && (!opts || opts.filter(x => LISTY.has(x)).length > 1) ? `<span class="nlist">${s.split(", ").map((x, i) => `${i + 1}. ${fmt(x.replace(/^(and|or|&) /, ""))}`).join("<br>")}</span>` : fmt(s);
+// A Yes/No-per-item question is shown as drag-and-drop into a Yes zone and a No zone (tap a tile, then a zone, also works).
+function renderSort(c, q, store, CB) {
+  const { keys, ans, parse } = CB, done = q.id in store, st = CMB[q.id] ||= { first: {}, cur: {} };
+  const lines = q.text.split("\n"), lab = keys.map(k => (lines.find(l => l.startsWith(`${k}. `)) || "").replace(/^\d+\. /, ""));
+  c.querySelector(".qt").innerHTML = fmt(lines.filter(l => !/^\d+\. /.test(l)).join("\n"));
+  const box = c.querySelector(".qopts"), firstOf = done ? (parse(store[q.id]) || []).map(x => x[1]) : null;
+  const wrap = document.createElement("div"); wrap.className = "sortq";
+  const zones = ["Yes", "No"].map(v => { const z = document.createElement("div"); z.className = "zone"; z.dataset.v = v; z.innerHTML = `<h4>${v}</h4>`; wrap.appendChild(z); return z; });
+  const chip = (i, miss) => { const d = document.createElement("div"); d.className = "chip" + (miss ? " miss" : ""); d.innerHTML = fmt(lab[i]) + (miss ? "<small>First try: " + (miss) + "</small>" : ""); zones[ans[i] === "Yes" ? 0 : 1].appendChild(d); };
+  box.appendChild(wrap);
+  if (done) {
+    keys.forEach((_, i) => chip(i, firstOf[i] !== ans[i] ? firstOf[i] : ""));
+    const ok = store[q.id] === q.ans, p = document.createElement("p"); p.className = "hint " + (ok ? "good" : "bad");
+    p.textContent = ok ? "Correct." : `${firstOf.filter((x, i) => x === ans[i]).length} of ${ans.length} right on the first try. Red ones were wrong first.`;
+    c.appendChild(p);
+    if (q.why) { const w = document.createElement("p"); w.className = "why"; w.innerHTML = fmt(q.why); c.appendChild(w); }
+    return;
+  }
+  keys.forEach((_, i) => { if (st.cur[i] === ans[i]) chip(i, st.first[i] !== ans[i] ? st.first[i] : ""); });
+  const order = qOrder[q.id] ||= shuf(keys.map((_, i) => i));
+  const tray = document.createElement("div"); tray.className = "ctray stray"; box.appendChild(tray);
+  const hint = document.createElement("p"); hint.className = "chint"; hint.textContent = "Drag each item to Yes or No (or tap it, then tap a zone)."; box.appendChild(hint);
+  let sel = null;
+  const drop = (i, v, b) => {
+    if (st.first[i] === undefined) st.first[i] = v;
+    if (v !== ans[i]) { b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake"); hint.textContent = `"${lab[i]}" doesn't go in ${v}.`; return; }
+    st.cur[i] = v; b.remove(); chip(i, st.first[i] !== v ? st.first[i] : ""); hint.textContent = "Drag each item to Yes or No (or tap it, then tap a zone).";
+    sel = null; zones.forEach(z => z.classList.remove("armed"));
+    if (keys.every((_, m) => st.cur[m] === ans[m])) { const s_ = keys.map((k, m) => `${k}. ${st.first[m]}`).join("\n"); delete CMB[q.id]; answerQ(q, s_, store); }
+  };
+  zones.forEach(z => z.onclick = () => { if (sel) drop(sel.i, z.dataset.v, sel.b); });
+  order.forEach(i => {
+    if (st.cur[i] === ans[i]) return;
+    const b = document.createElement("button"); b.type = "button"; b.innerHTML = fmt(lab[i]); tray.appendChild(b);
+    b.onpointerdown = e => {
+      const x0 = e.clientX, y0 = e.clientY; let moved = false; b.setPointerCapture(e.pointerId);
+      const under = ev => zones.find(z => { const r = z.getBoundingClientRect(); return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom; });
+      const move = ev => { if (!moved && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; moved = true; b.classList.add("drag"); b.style.transform = `translate(${ev.clientX - x0}px, ${ev.clientY - y0}px)`; zones.forEach(z => z.classList.toggle("over", z === under(ev))); };
+      const up = ev => {
+        b.removeEventListener("pointermove", move); b.removeEventListener("pointerup", up); b.removeEventListener("pointercancel", up);
+        b.classList.remove("drag"); b.style.transform = ""; zones.forEach(z => z.classList.remove("over"));
+        if (moved) { const z = under(ev); if (z) drop(i, z.dataset.v, b); return; }
+        tray.querySelectorAll("button").forEach(x => x.classList.toggle("sel", x === b && sel?.b !== b));
+        sel = sel?.b === b ? null : { i, b }; zones.forEach(z => z.classList.toggle("armed", !!sel));
+      };
+      b.addEventListener("pointermove", move); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", up);
+    };
+  });
+}
 function renderCombo(c, q, store, CB) {
+  if (CB.opts.every(o => [...o].sort().join() === "No,Yes") && q.text.split("\n").filter(l => /^\d+\. /.test(l)).length === CB.keys.length) return renderSort(c, q, store, CB);
   const { keys, ans, opts, parse } = CB, done = q.id in store, st = CMB[q.id] ||= { first: {}, cur: {} };
   // Each blank's own stem line becomes its row label when every blank sits on its own line.
   const lines = q.text.replace(/[⟦⟧]/g, "").split("\n");
@@ -1444,7 +1511,7 @@ function renderChain(c, q, store, box) {
   const boxes = ans.map((a, k) => {
     if (C.start || k) arrow();
     const f = k < filled, first = done ? picked[k] : st.first[k];
-    return addBox(f ? (done && first !== a ? "wrong" : "right") : k === filled ? "next" : "", (C.tags || [])[k] || `Step ${k + 1}`, f ? a : "", done && first !== a ? first : "");
+    return addBox(f ? (done && first !== a ? "wrong" : "right") : k === filled ? "next" : "", (C.tags || [])[k] || `Step ${k + 1}`, f ? ((C.show || [])[k] || a) : "", done && first !== a ? first : "");
   });
   box.appendChild(flow);
   if (done) {
@@ -1690,8 +1757,7 @@ function renderQs() {
     <div class="stage-head">
       <div><h2>${isPractice ? `${practiceTitle || (practiceKind === "flagged" ? "Flagged for review" : "Most missed")}${pPages > 1 ? ` · set ${pPage + 1} of ${pPages}` : ""}` : `Questions ${qnum(list[0])}–${qnum(list[list.length - 1])}`}</h2><p class="goal">${isPractice ? `${practiceAll.length} ${practiceKind === "flagged" ? "flagged" : "missed"} question${practiceAll.length > 1 ? "s" : ""}, 10 at a time.` : `${total} questions from your Anki deck, 10 at a time. ${ri >= 0 ? "This set: " + esc(topics(list)) + "." : ""}`}</p></div>
       ${`<div class="score"><span>This set <b>${right}/${answered}</b> right</span><span><b>${answered}/${list.length}</b> done</span></div>`}
-      ${(() => { const n = ORDERED.filter(q => q.id in qAns).length, ok = ORDERED.filter(q => qAns[q.id] === q.ans).length, pc = Math.round(100 * n / ORDERED.length);
-        return `<div class="tracker"><div class="trk-t"><span>Answered <b>${n}/${ORDERED.length}</b> questions</span><span><b>${ok}</b> right · <b>${n - ok}</b> missed · <b>${ORDERED.length - n}</b> to go</span></div><div class="trk-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pc}%"></i></div></div>`; })()}
+      <div class="tracker" id="trk">${trkHTML()}</div>
     </div>
     <div class="secs parts" id="parts" hidden></div>
     <div class="setbar"><button id="setsToggle"></button><button id="prevSet">← Previous set</button><button id="nextSet">Next set →</button><button id="resetSet">↺ Reset set</button><button id="markSet">\u2713 Mark set done</button></div><div class="secs${setsHidden ? " collapsed" : ""}" id="secs"></div>
@@ -1704,7 +1770,7 @@ function renderQs() {
   $("resetNo").onclick = () => { $("resetConfirm").hidden = true; };
   $("resetYes").onclick = () => { qAns = {}; hist = {}; pAns = {}; practice = []; practiceAll = []; qOrder = {}; save(); pushHist(); closeDialog(); part = 0; goSec("r0"); };
   PARTS.forEach((qs, p) => {
-    const pb = document.createElement("button"), d = qs.filter(q => q.id in qAns).length, r = qs.filter(q => qAns[q.id] === q.ans).length;
+    const pb = document.createElement("button"), d = qs.filter(isDone).length, r = qs.filter(q => qAns[q.id] === q.ans).length;
     pb.innerHTML = `${partLabel(p)}<small>${d ? `${d}/${qs.length} done` : ""}</small>`;
     pb.dataset.p = p;
     pb.setAttribute("aria-current", p === part ? "true" : "false");
