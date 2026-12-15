@@ -591,6 +591,9 @@ for code, ex in EXAMS:
             x = json.dumps(x, ensure_ascii=False).replace("\\n; ", "\\n")
             for a_, b_ in _ty2.items(): x = re.sub(r"(?:(?<![A-Za-z])|(?<=\\n))" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
             return json.loads(x)
+        for new_, at_ in RW2.get("QPOS", {}).items():   # put a merged question where the first question it replaces was
+            qn_ = next(q for q in QS if q[1] == new_); QS.remove(qn_)
+            QS.insert(next(i for i, q in enumerate(QS) if _fin2(q[1]) == at_ or q[1] == at_), qn_)
         n0_ = len(QS); QS[:] = [q for q in QS if _fin2(q[1]) not in QD_ and q[1] not in QD_]; assert n0_ - len(QS) == len(QD_), ("QDROP", n0_ - len(QS), len(QD_))
     for sec_, f_, b_ in (RW2.get("FCADD", []) if not ex else []):   # cards restored from the deck for high-yield topics
         assert not any(c[1] == f_ for c in FC), ("FCADD dup", f_[:50]); FC.append([sec_, f_, b_, [], ""])

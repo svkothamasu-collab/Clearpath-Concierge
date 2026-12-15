@@ -791,3 +791,13 @@ QADD.append(["Brainstem & cranial nerves", "Brainstem pathway deficits: pick the
              "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2).", False, [[n, d] for n, d in _PD]])
 QDROP += ["Motor pathway deficit: _____", "Medial lemniscus deficit: _____", "Medial longitudinal fasciculus deficit: _____",
           "Spinocerebellar pathway deficit: _____", "Spinothalamic pathway deficit: _____", "Sympathetic pathway deficit: _____"]
+
+# Brainstem nucleus lesions: the CN motor nucleus and CN5 sensory nucleus questions merged into one
+_A1, _A2 = "Ipsilateral", "ipsilateral decreased face pain and temp"
+QADD.append(["Brainstem & cranial nerves", "Brainstem nucleus lesions:\n1. A cranial nerve motor nucleus lesion causes weakness on which side?\n2. What deficit does a lesion of the sensory nucleus of CN5 cause?",
+             f"1. {_A1}\n2. {_A2}",
+             [f"1. Contralateral\n2. {_A2}", f"1. Both sides\n2. {_A2}",
+              f"1. {_A1}\n2. contralateral decreased face pain and temp", f"1. {_A1}\n2. ipsilateral face weakness"],
+             "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2)."])
+QDROP += ["A cranial nerve motor nucleus lesion causes weakness on which side? _____", "Sensory nucleus of CN5 deficit: _____"]
+QPOS = {"Brainstem nucleus lesions:\n1. A cranial nerve motor nucleus lesion causes weakness on which side?\n2. What deficit does a lesion of the sensory nucleus of CN5 cause?": "A cranial nerve motor nucleus lesion causes weakness on which side? _____"}
