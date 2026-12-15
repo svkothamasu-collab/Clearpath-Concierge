@@ -561,6 +561,25 @@ for code, ex in EXAMS:
                 _ch = RW2.get("CHAIN", {})
                 if t0 in _ch: _ch[q[1]] = _ch.pop(t0)
         assert not QRW, ("QRW matched nothing", [k[:60] for k in QRW])
+    FCRW = dict(RW2.get("FCRW", {})) if not ex else {}   # flashcard rewrites/splits keyed by the final (post-TYPO) front: [(front, back), ...]
+    if FCRW:
+        _r1 = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r1); _ty1 = _r1.get("TYPO", {})
+        def _fin1(x):
+            x = json.dumps(x, ensure_ascii=False).replace("\\n; ", "\\n")
+            for a_, b_ in _ty1.items(): x = re.sub(r"(?:(?<![A-Za-z])|(?<=\\n))" + re.escape(a_) + r"(?![A-Za-z])", b_, x)
+            return json.loads(x)
+        FC2_ = []
+        for c in FC:
+            f_ = _fin1(c[1])
+            if f_ in FCRW:
+                for nf, nb in FCRW.pop(f_): FC2_.append([c[0], nf, nb] + list(c[3:]))
+                for D_ in (CQIMG, CAIMG):
+                    if c[1] in D_: D_[FCRW_first := FC2_[-1][1]] = D_.pop(c[1])
+            else: FC2_.append(c)
+        FC[:] = FC2_
+        assert not FCRW, ("FCRW matched nothing", [k[:60] for k in FCRW])
+    for sec_, f_, b_ in (RW2.get("FCADD", []) if not ex else []):   # cards restored from the deck for high-yield topics
+        assert not any(c[1] == f_ for c in FC), ("FCADD dup", f_[:50]); FC.append([sec_, f_, b_, [], ""])
     secs =[t for t, _ in TOPICS if any(x[0] == t for x in QS + FC)]
     QS.sort(key=lambda x: secs.index(x[0])); FC.sort(key=lambda x: secs.index(x[0]))
     spec = dict(TITLE=f"Neurology Final · {ex or 'All topics'}", KICKER=f"Neurology · Final · {ex or 'Exams 2–5'} · by topic", H1=f"{ex or 'Neurology final'}: by topic", KEY="nfs" + code,
