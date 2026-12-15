@@ -1,4 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}.nlist{display:inline-block;text-align:left}
+</style></head><body>
 <title>Neurology Exam 5 · Movement Disorders Quiz</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -87,7 +88,7 @@ h1 em { font-style: normal; color: var(--terminal) }
 .ctray button { border: 2px solid var(--line); background: var(--surface); border-radius: 9px; padding: 9px 12px; cursor: pointer; font-weight: 700; font-size: 15px; text-align: left; box-shadow: 0 2px 0 var(--line) }
 .ctray button:hover:not(:disabled) { border-color: var(--c) }
 .ctray button:disabled { opacity: .35; cursor: default; text-decoration: line-through }
-.tbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end }
+.tbtns { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; align-items: center }
 .tbtns .tb { border: 2px solid var(--line); background: var(--surface); border-radius: 8px; padding: 7px 14px; cursor: pointer; font-weight: 700; min-width: 64px; font-size: 16px }
 .tbtns .tb:hover:not(:disabled) { border-color: var(--c) }
 .tbtns .tb.on { border-color: var(--fg) }
@@ -1363,6 +1364,9 @@ function comboOf(q) {
   if (new Set(keys).size !== keys.length || W.some(w => !w || w.map(x => x[0]).join() !== keys.join())) return null;
   return { keys, ans: A.map(x => x[1]), opts: keys.map((k, i) => [...new Set([A[i][1], ...W.map(w => w[i][1])])]), parse };
 }
+// Answers shown as a numbered list (one item per line) instead of a comma run.
+const LISTY = new Set(["hemorrhage, edema, midline shift"]);
+const lfmt = s => LISTY.has(s) ? `<span class="nlist">${s.split(", ").map((x, i) => `${i + 1}. ${fmt(x)}`).join("<br>")}</span>` : fmt(s);
 function renderCombo(c, q, store, CB) {
   const { keys, ans, opts, parse } = CB, done = q.id in store, st = CMB[q.id] ||= { first: {}, cur: {} };
   // Each blank's own stem line becomes its row label when every blank sits on its own line.
@@ -1401,7 +1405,7 @@ function renderCombo(c, q, store, CB) {
       g.appendChild(r);
     }
     r.className = (cl.j >= 0 ? "sub" : "mrow") + (o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
-    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${fmt(ch)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer: ${fmt(cl.ans)}</span>` : ""}`;
+    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;
     if (!done) r.querySelectorAll(".tb").forEach((b, jj) => b.onclick = () => {
       const v = o[jj]; if (st.first[ci] === undefined) st.first[ci] = v; st.cur[ci] = v;
       r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x === b));
