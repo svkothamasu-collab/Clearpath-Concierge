@@ -758,3 +758,16 @@ FCIMG2Q.update({
 
 # Q28: restore the card's hyperintense/hypointense wording (user)
 AFIX.update({'MRI:\nT1: White matter is (2) _____, Dark matter is (3) _____, CSF is (4) _____\nT2: CSF is (5) _____\nT2 FLAIR: lesions are usually (6) _____\nDWI\nADC\nGRE or SWI: (7) _____ indicates blood product': {'ans': '(2) Hyperintense · (3) Hypointense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hypointense', 'wrong': ['(2) Hyperintense · (3) Hypointense · (4) Hyperintense · (5) Hyperintense · (6) Hypointense · (7) Hypointense', '(2) Hypointense · (3) Hypointense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hypointense', '(2) Hyperintense · (3) Hypointense · (4) Hypointense · (5) Hypointense · (6) Hyperintense · (7) Hypointense', '(2) Hyperintense · (3) Hyperintense · (4) Hypointense · (5) Hyperintense · (6) Hyperintense · (7) Hyperintense']}})
+
+# Q32/Q33 reworded (user: "worded weirdly ... switch the format and wording if it still tests the same material")
+AFIX.update({
+ 'First step in Code stroke is to _____\nLast known well\nWhen did symptoms start and was this witnessed\nNeuro exam\nNoncontrast CT head': dict(
+   text="Code stroke: what is the first step?",
+   ans="Determine their eligibility for tPA/TNK", wrong=["Give aspirin right away", "Get an MRI brain", "Start anticoagulation"],
+   note="How: last known well → when did symptoms start, and was it witnessed? → neuro exam → noncontrast CT head."),
+ 'Criteria for tPA/TNK with only noncontrast CT head:\nAcute onset focal neurological deficit\nDisabling deficit\nLast Known Well within (1) _____\nCTA with perfustion criteria can extend the TNK window up to (2) _____\nMRI protocol can extend the TNK window independent of LKW if time of symptom onset is uncertain and unwitnessed': dict(
+   text="Stroke treatment windows:\nWith only a noncontrast CT head (plus an acute-onset, disabling focal deficit), last known well must be within (1) _____\nCTA with perfusion criteria can extend the TNK window up to (2) _____\nIf symptom onset is uncertain and unwitnessed, (3) _____ can extend the TNK window regardless of last known well",
+   ans="1. 4.5 hours\n2. 24 hours\n3. MRI protocol",
+   wrong=["1. 3 hours\n2. 24 hours\n3. MRI protocol", "1. 4.5 hours\n2. 48 hours\n3. MRI protocol", "1. 4.5 hours\n2. 24 hours\n3. Repeat noncontrast CT head"],
+   note="Criteria for tPA/TNK with only a noncontrast CT head: acute-onset focal neurological deficit, disabling deficit, last known well within 4.5 hours."),
+})
