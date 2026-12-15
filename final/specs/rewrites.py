@@ -787,11 +787,18 @@ QDROP = ['Giving tPA/TNK for stroke:\n1. With only a noncontrast CT head, you ca
 _PD = [("Motor pathway", "contralateral arm and leg weakness"), ("Medial lemniscus", "contralateral loss of vibration and proprioception"),
        ("Medial longitudinal fasciculus (MLF)", "ipsilateral internuclear ophthalmoplegia"), ("Spinocerebellar pathway", "ipsilateral ataxia of the arm and leg"),
        ("Spinothalamic (anterolateral) pathway", "contralateral decreased pain and temp arm and leg"), ("Sympathetic pathway", "ipsilateral Horner's")]
-_PDL = {"contralateral loss of vibration and proprioception": "Contralateral loss of:\n1. Vibration\n2. Proprioception",
-        "contralateral decreased pain and temp arm and leg": "Contralateral decreased, arm and leg:\n1. Pain\n2. Temp",
-        "ipsilateral Horner's": "Ipsilateral Horner's:\n1. Ptosis (droopy eyelid)\n2. Miosis (small pupil)\n3. Anhidrosis (no sweating)"}
-QADD.append(["Brainstem & cranial nerves", "Brainstem pathway deficits: which pathway causes each deficit?", " | ".join(n for n, _ in _PD), [],
-             "Midline (the M's of the Rule of 4's):\n1. Motor pathway: contralateral arm and leg weakness\n2. Medial lemniscus: contralateral loss of vibration and proprioception\n3. MLF: ipsilateral internuclear ophthalmoplegia\nSide (the S's):\n1. Spinocerebellar pathway: ipsilateral ataxia of the arm and leg\n2. Spinothalamic (anterolateral) pathway: contralateral decreased pain and temp, arm and leg (it carries pain, temp and crude touch; it is sensory, not motor)\n3. Sympathetic pathway: ipsilateral Horner's (ptosis, miosis, anhidrosis)\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2) and Neuro-ophthalmology card (Exam 5).", False, [[_PDL.get(d, d[0].upper() + d[1:]), n] for n, d in _PD]])
+_PDL = {"contralateral loss of vibration and proprioception": "Loss of: ¶ 1. Vibration ¶ 2. Proprioception",
+        "contralateral decreased pain and temp arm and leg": "Decreased, arm and leg: ¶ 1. Pain ¶ 2. Temp",
+        "ipsilateral Horner's": "Horner's: ¶ 1. Ptosis (droopy eyelid) ¶ 2. Miosis (small pupil) ¶ 3. Anhidrosis (no sweating)"}
+_PDR = [(n, d.split(" ", 1)[0].capitalize(), _PDL.get(d, d.split(" ", 1)[1][0].upper() + d.split(" ", 1)[1][1:])) for n, d in _PD]
+_PDQ = "Brainstem pathway deficits: for each deficit, pick the side and the pathway\n" + "\n".join(f"{k}. {lab} | Side _____ Pathway _____" for k, (_, _, lab) in enumerate(_PDR, 1))
+_pda = lambda ch={}: "\n".join(f"{k}. {ch.get((k, 0), sd)} · {ch.get((k, 1), n)}" for k, (n, sd, _) in enumerate(_PDR, 1))
+_pdw = []
+for k, (n, sd, _) in enumerate(_PDR, 1):
+    _pdw.append(_pda({(k, 0): "Contralateral" if sd == "Ipsilateral" else "Ipsilateral"}))
+    _pdw += [_pda({(k, 1): o}) for o, _x in _PD if o != n]
+QADD.append(["Brainstem & cranial nerves", _PDQ, _pda(), _pdw,
+             "Midline (the M's of the Rule of 4's):\n1. Motor pathway: contralateral arm and leg weakness\n2. Medial lemniscus: contralateral loss of vibration and proprioception\n3. MLF: ipsilateral internuclear ophthalmoplegia\nSide (the S's):\n1. Spinocerebellar pathway: ipsilateral ataxia of the arm and leg\n2. Spinothalamic (anterolateral) pathway: contralateral decreased pain and temp, arm and leg (it carries pain, temp and crude touch; it is sensory, not motor)\n3. Sympathetic pathway: ipsilateral Horner's (ptosis, miosis, anhidrosis)\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2) and Neuro-ophthalmology card (Exam 5)."])
 QDROP += ["Motor pathway deficit: _____", "Medial lemniscus deficit: _____", "Medial longitudinal fasciculus deficit: _____",
           "Spinocerebellar pathway deficit: _____", "Spinothalamic pathway deficit: _____", "Sympathetic pathway deficit: _____"]
 
@@ -804,3 +811,4 @@ QADD.append(["Brainstem & cranial nerves", "Brainstem nucleus lesions:\n1. A cra
              "Source: your Brainstem, CNs, & Spine card (Exams 1 & 2)."])
 QDROP += ["A cranial nerve motor nucleus lesion causes weakness on which side? _____", "Sensory nucleus of CN5 deficit: _____"]
 QPOS = {"Brainstem nucleus lesions:\n1. A cranial nerve motor nucleus lesion causes weakness on which side?\n2. What deficit does a lesion of the sensory nucleus of CN5 cause?": "A cranial nerve motor nucleus lesion causes weakness on which side? _____"}
+QPOS[_PDQ] = "Motor pathway deficit: _____"

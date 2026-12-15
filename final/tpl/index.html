@@ -1456,34 +1456,38 @@ function renderCombo(c, q, store, CB) {
     const split = m > 1 && parts.every(x => x.length === m) && ans[i].split(" · ").length === m;
     if (!split) { cells.push({ i, j: -1, label: line, ans: ans[i], opts: opts[i] }); return; }
     for (let j = 0; j < m; j++) {
-      const seg = nb === m ? line.split("_____")[j].replace(/^\(?\d+\)?\.?\s*/, j ? "" : "").trim() : "";
+      const seg = nb === m ? line.replace(/^.* \| /, "").split("_____")[j].replace(/^\(?\d+\)?\.?\s*/, j ? "" : "").trim() : "";
       const w = seg.split(/\s+/).filter(Boolean), label = !seg ? `Blank ${j + 1}` : w.length > 2 ? "… " + w.slice(-2).join(" ") : seg;
       cells.push({ i, j, label, line, ans: ans[i].split(" · ")[j], opts: [...new Set(parts.map(x => x[j]))] });
     }
   });
   const pickOf = (cl, src) => cl.j < 0 ? src[cl.i] : (src[cl.i] || "").split(" · ")[cl.j];
   cells.forEach((cl, ci) => {
-    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : shuf(cl.opts));
+    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : [...cl.opts].sort().join() === "Contralateral,Ipsilateral" ? ["Ipsilateral", "Contralateral"] : shuf(cl.opts));
     if (cl.opts.length === 1 && !done) st.first[ci] = st.cur[ci] = cl.ans;
     const pick = done ? pickOf(cl, pickedPos) : st.cur[ci];
     let r = document.createElement("div");
     if (cl.j >= 0) {
       let g = box.querySelector(`[data-g="${cl.i}"]`);
-      if (!g) { g = document.createElement("div"); g.className = "mrow group"; g.dataset.g = cl.i; g.innerHTML = `<label>${fmt(cl.line)}</label>`; box.appendChild(g); }
+      if (!g) { g = document.createElement("div"); g.className = "mrow group"; g.dataset.g = cl.i; g.innerHTML = `<label>${fmt(cl.line.includes(" | ") ? cl.line.split(" | ")[0].replace(/ ¶ /g, "\n") : cl.line)}</label>`; box.appendChild(g); }
       g.appendChild(r);
     }
-    r.className = (cl.j >= 0 ? "sub" : "mrow") + (o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
-    r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch, o)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;
-    if (!done) r.querySelectorAll(".tb").forEach((b, jj) => b.onclick = () => {
-      const v = o[jj]; if (st.first[ci] === undefined) st.first[ci] = v; st.cur[ci] = v;
-      r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x === b));
+    const dd = cl.j >= 0 && cl.line.includes(" | ") && o.length > 4;   // long pick lists in "label | Side ___ Pathway ___" rows use a dropdown
+    r.className = (cl.j >= 0 ? "sub" : "mrow") + (!dd && o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
+    if (dd) r.innerHTML = `<label>${fmt(cl.label)}</label><select style="width:auto;max-width:80%;margin-left:auto"${done ? " disabled" : ""}><option value="">–</option>${o.map(ch => `<option${pick === ch ? " selected" : ""}>${esc(ch)}</option>`).join("")}</select>${done && pick !== cl.ans ? `<span class="mfix">Answer: ${fmt(cl.ans)}</span>` : ""}`;
+    else r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch, o)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;
+    const sel_ = r.querySelector("select"); if (sel_ && !done) sel_.onchange = () => { if (sel_.value) r._pick(sel_.value); };
+    r._pick = v => {
+      if (st.first[ci] === undefined) st.first[ci] = v; st.cur[ci] = v;
+      r.querySelectorAll(".tb").forEach(x => x.classList.toggle("on", x.dataset.v === v));
       r.classList.remove("right", "wrong"); r.classList.add(v === cl.ans ? "right" : "wrong");
       const g = r.closest(".group"); if (g) { g.classList.remove("right", "wrong"); const subs = [...g.querySelectorAll(".sub")]; if (subs.every(x => x.classList.contains("right"))) g.classList.add("right"); }
       if (cells.every((cc, m) => st.cur[m] === cc.ans)) {
         const s_ = keys.map((kk, ii) => `${kk}. ${cells.map((cc, m) => [cc, m]).filter(([cc]) => cc.i === ii).map(([, m]) => st.first[m]).join(" · ")}`).join("\n");
         delete CMB[q.id]; answerQ(q, CB.out ? CB.out(s_) : s_, store);
       }
-    });
+    };
+    if (!done) r.querySelectorAll(".tb").forEach((b, jj) => { b.dataset.v = o[jj]; b.onclick = () => r._pick(o[jj]); });
     if (cl.j < 0) box.appendChild(r);
   });
   box.querySelectorAll(".group").forEach(g => { const subs = [...g.querySelectorAll(".sub")]; if (subs.length && subs.every(x => x.classList.contains("right"))) g.classList.add("right"); else if (done) g.classList.add("wrong"); });
