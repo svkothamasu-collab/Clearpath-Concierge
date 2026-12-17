@@ -1457,13 +1457,13 @@ function renderCombo(c, q, store, CB) {
     if (!split) { cells.push({ i, j: -1, label: line, ans: ans[i], opts: opts[i] }); return; }
     for (let j = 0; j < m; j++) {
       const seg = nb === m ? line.replace(/^.* \| /, "").split("_____")[j].replace(/^\(?\d+\)?\.?\s*/, j ? "" : "").trim() : "";
-      const w = seg.split(/\s+/).filter(Boolean), label = !seg ? `Blank ${j + 1}` : w.length > 2 ? "… " + w.slice(-2).join(" ") : seg;
+      const w = seg.split(/\s+/).filter(Boolean), label = !seg ? `Blank ${j + 1}` : w.length > 2 && !line.includes(" | ") ? "… " + w.slice(-2).join(" ") : seg;
       cells.push({ i, j, label, line, ans: ans[i].split(" · ")[j], opts: [...new Set(parts.map(x => x[j]))] });
     }
   });
   const pickOf = (cl, src) => cl.j < 0 ? src[cl.i] : (src[cl.i] || "").split(" · ")[cl.j];
   cells.forEach((cl, ci) => {
-    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : [...cl.opts].sort().join() === "Contralateral,Ipsilateral" ? ["Ipsilateral", "Contralateral"] : [...cl.opts].sort().join() === "Involved,Spared" ? ["Spared", "Involved"] : [...cl.opts].sort().join() === "LMN,UMN" ? ["UMN", "LMN"] : shuf(cl.opts));
+    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : [...cl.opts].sort().join() === "Contralateral,Ipsilateral" ? ["Ipsilateral", "Contralateral"] : [...cl.opts].sort().join() === "Involved,Spared" ? ["Spared", "Involved"] : [...cl.opts].sort().join() === "LMN,UMN" ? ["UMN", "LMN"] : [...cl.opts].sort().join() === "CN 10,CN 9" ? ["CN 9", "CN 10"] : shuf(cl.opts));
     if (cl.opts.length === 1 && !done) st.first[ci] = st.cur[ci] = cl.ans;
     const pick = done ? pickOf(cl, pickedPos) : st.cur[ci];
     let r = document.createElement("div");

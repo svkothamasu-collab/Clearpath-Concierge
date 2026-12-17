@@ -899,12 +899,14 @@ QADD.append(["Brainstem & cranial nerves", _BPQ, _bpa(),
 QDROP.append(_BPO)
 QPOS[_BPQ] = _BPO
 
-# CN 9 / 10 palate question: add which nerve actually moves the palate
+# CN 9 / 10 palate question: add which nerve's lesion causes each finding
 _PLO = "Unilateral lesion of CN 9 or 10:\n1. Which side of the palate hangs low?\n2. Which way does the uvula deviate?"
-_PLQ = "Unilateral lesion of CN 9 or 10:\n1. Which side of the palate hangs low?\n2. Which way does the uvula deviate?\n3. Of the two, which nerve moves the palate?"
-_pla = lambda a="ipsilateral", b="normal side", c="CN 10 (vagus)": f"1. {a}\n2. {b}\n3. {c}"
+_PLF = [("Palate hangs low", "CN 10"), ("Gag/cough not triggered (afferent arc)", "CN 9"), ("Gag/cough not carried out (efferent arc)", "CN 10"),
+        ("Taste lost, back 1/3 of tongue", "CN 9"), ("Weak pharyngeal and laryngeal muscles", "CN 10")]
+_PLQ = _PLO + "\n3. Which nerve's lesion causes each? | " + " ".join(f"{a} _____" for a, _ in _PLF)
+_pla = lambda a="ipsilateral", b="normal side", ch={}: f"1. {a}\n2. {b}\n3. " + " · ".join(ch.get(j, n) for j, (_, n) in enumerate(_PLF))
 QADD.append(["Brainstem & cranial nerves", _PLQ, _pla(),
-             [_pla(a="contralateral"), _pla(b="weak side"), _pla(c="CN 9 (glossopharyngeal)")],
-             "1-2. Your card: a unilateral lesion of 9 or 10 makes the ipsilateral palate hang low, and the uvula deviates toward the normal side.\n3. CN 10 moves the palate: your CN 10 card gives it the pharyngeal and laryngeal muscles, and the gag reflex card makes CN 10 the efferent (motor) arc. CN 9's only muscle is the stylopharyngeus.\nNote: naming CN 10 alone comes from standard anatomy, not one card. If an exam question words it like your card (\"9 or 10\"), pick that.\nSources: your Cranial Neuropathies card (Exam 4) and CN 9 / CN 10 function cards (Exams 1 & 2)."])
+             [_pla(a="contralateral"), _pla(b="weak side")] + [_pla(ch={j: "CN 9" if n == "CN 10" else "CN 10"}) for j, (_, n) in enumerate(_PLF)],
+             "1-2. Your card: a unilateral lesion of 9 or 10 makes the ipsilateral palate hang low, and the uvula deviates toward the normal side.\n3. CN 9 senses, CN 10 moves:\nCN 9 = the afferent arc of the gag and cough reflex, taste from the back 1/3 of the tongue, sensation from the back of the throat. Its only muscle is the stylopharyngeus.\nCN 10 = the efferent arc of the gag and cough reflex and the pharyngeal and laryngeal muscles, so it is the one that lifts the palate.\nNote: naming CN 10 alone for the palate comes from standard anatomy, not one card. If an exam question words it like your card (\"9 or 10\"), pick that.\nSources: your Cranial Neuropathies cards (Exam 4) and CN 9 / CN 10 function cards (Exams 1 & 2)."])
 QDROP.append(_PLO)
 QPOS[_PLQ] = _PLO
