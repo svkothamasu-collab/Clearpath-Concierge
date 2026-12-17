@@ -814,3 +814,19 @@ QDROP += ["A cranial nerve motor nucleus lesion causes weakness on which side? _
 QPOS = {"Brainstem nucleus lesions:\n1. A cranial nerve motor nucleus lesion causes weakness on which side?\n2. What deficit does a lesion of the sensory nucleus of CN5 cause?": "A cranial nerve motor nucleus lesion causes weakness on which side? _____"}
 QPOS[_PDQ] = "Motor pathway deficit: _____"
 QDROP += ["Horner's syndrome: its three ipsilateral signs"]
+
+# Facial weakness: the two face-image questions (UMN / LMN) and the forehead rule question merged into one
+_FW = [("Face 1: which lesion?", "UMN", ["LMN", "UMN and LMN", "Neuromuscular junction"]),
+       ("Face 2: which lesion?", "LMN", ["UMN", "UMN and LMN", "Neuromuscular junction"]),
+       ("A UMN lesion: is the upper face (forehead) spared or involved?", "Spared", ["Involved"]),
+       ("An LMN lesion: is the upper face (forehead) spared or involved?", "Involved", ["Spared"]),
+       ("A UMN lesion: which side is the facial weakness on?", "Contralateral", ["Ipsilateral"]),
+       ("Why is the forehead spared? The upper face receives what kind of cortical input?", "Bilateral", ["Contralateral only"])]
+_FWQ = "Facial weakness (shaded = weak):\n" + "\n".join(f"{k}. {t}" for k, (t, _, _) in enumerate(_FW, 1))
+_fwa = lambda ch={}: "\n".join(f"{k}. {ch.get(k, a)}" for k, (_, a, _) in enumerate(_FW, 1))
+QADD.append(["Brainstem & cranial nerves", _FWQ, _fwa(), [_fwa({k: w}) for k, (_, _, ws) in enumerate(_FW, 1) for w in ws],
+             "The rule: UMN lesions cause contralateral facial weakness and spare the upper face (forehead), because the upper face receives bilateral cortical information (the lower part of the facial nucleus does not). LMN lesions involve the upper face, so the whole half of the face is weak.\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2), Neurological Exam card and Cranial Neuropathies card (Exam 4)."])
+QADDIMG = {_FWQ: "faces_umn_lmn.png"}
+QDROP += ["This region of weakness is consistent with an _____ lesion", "This region of weakness is consistent with an _____ lesion (card 2)",
+          "Facial weakness pattern:\nThe lower part of the facial nucleus does not receive bilateral cortical input\n1. Which type of lesion?\n2. Which side is the facial weakness on?\n3. Is the forehead involved or spared?"]
+QPOS[_FWQ] = "This region of weakness is consistent with an _____ lesion"

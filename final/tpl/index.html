@@ -1463,7 +1463,7 @@ function renderCombo(c, q, store, CB) {
   });
   const pickOf = (cl, src) => cl.j < 0 ? src[cl.i] : (src[cl.i] || "").split(" · ")[cl.j];
   cells.forEach((cl, ci) => {
-    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : [...cl.opts].sort().join() === "Contralateral,Ipsilateral" ? ["Ipsilateral", "Contralateral"] : shuf(cl.opts));
+    const o = qOrder[q.id + "~" + ci] ||= ([...cl.opts].sort().join() === "No,Yes" ? ["Yes", "No"] : [...cl.opts].sort().join() === "Contralateral,Ipsilateral" ? ["Ipsilateral", "Contralateral"] : [...cl.opts].sort().join() === "Involved,Spared" ? ["Spared", "Involved"] : shuf(cl.opts));
     if (cl.opts.length === 1 && !done) st.first[ci] = st.cur[ci] = cl.ans;
     const pick = done ? pickOf(cl, pickedPos) : st.cur[ci];
     let r = document.createElement("div");

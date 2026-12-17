@@ -584,6 +584,8 @@ for code, ex in EXAMS:
         assert not FCRW, ("FCRW matched nothing", [k[:60] for k in FCRW])
     for q_ in (RW2.get("QADD", []) if not ex else []):   # new questions written on request
         assert not any(q[1] == q_[1] for q in QS), ("QADD dup", q_[1][:50]); QS.append(list(q_))
+    for t_, f_ in (RW2.get("QADDIMG", {}).items() if not ex else []):   # images for new questions (files kept in specs/media)
+        k_ = enc_key(f_); IMGS[k_] = os.path.abspath(os.path.join(SPECS, "media", f_)); QIMG[t_] = k_
     QD_ = set(RW2.get("QDROP", [])) if not ex else set()   # questions merged into another (keyed by final text)
     if QD_:
         _r2 = {}; exec(open(f"{SPECS}/rewrites.py").read(), _r2); _ty2 = _r2.get("TYPO", {})
