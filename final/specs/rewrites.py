@@ -843,7 +843,7 @@ _EPD = ["Left third nerve palsy", "Right 6th nerve palsy", "Right fourth nerve p
 _EP = [("Left droopy eyelid; the left eye can't elevate, depress or adduct, but abduction is preserved | Diagnosis _____", [_EPD[0]]),
        ("Horizontal diplopia; worse looking right; the right eye can't abduct | Diagnosis _____", [_EPD[1]]),
        ("Vertical diplopia; the right eye sits higher (right hypertropia); worse in left gaze; worse in right head tilt | Diagnosis _____", [_EPD[2]]),
-       ("Horizontal diplopia worse at near; both eyes can't adduct; other eye movements spared | Diagnosis _____ Nerves _____ Linked by _____", [_EPD[3], "CN 3 (medial rectus) and CN 6 (lateral rectus)", "MLF"]),
+       ("Horizontal diplopia worse at near; both eyes can't adduct; other eye movements spared | Diagnosis _____ Nerves that work together _____ Damaged link between them _____", [_EPD[3], "CN 3 (medial rectus) and CN 6 (lateral rectus)", "MLF"]),
        ("Bulging left eye (proptosis); decreased light touch and pinprick in the forehead; otherwise normal eye exam | Diagnosis _____", ["Schwannoma of the left ophthalmic division (V1) of CN 5"]),
        ("Left eye: complete ptosis, dilated unreactive pupil, complete ophthalmoplegia; left forehead numbness | Nerves _____ Localizes to _____", ["3, 4, 5, and 6", "Cavernous sinus"]),
        ("Left ear: vertigo, decreased hearing; left facial pain; the left eye doesn't blink to corneal touch (efferent arc broken) | Nerves _____ Localizes to _____", ["7 and 8", "Cerebellopontine angle"]),
