@@ -911,3 +911,25 @@ QADD.append(["Brainstem & cranial nerves", _PLQ, _pla(),
              "1-2. Your card: a unilateral lesion of 9 or 10 makes the ipsilateral palate hang low, and the uvula deviates toward the normal side.\n3. CN 9 senses, CN 10 moves:\nCN 9 = the afferent arc of the gag and cough reflex, taste from the back 1/3 of the tongue, sensation from the back of the throat. Its only muscle is the stylopharyngeus.\nCN 10 = the efferent arc of the gag and cough reflex and the pharyngeal and laryngeal muscles, so it is the one that lifts the palate.\nNote: naming CN 10 alone for the palate comes from standard anatomy, not one card. If an exam question words it like your card (\"9 or 10\"), pick that.\nSources: your Cranial Neuropathies cards (Exam 4) and CN 9 / CN 10 function cards (Exams 1 & 2)."])
 QDROP.append(_PLO)
 QPOS[_PLQ] = _PLO
+
+# Spinal cord levels: the five "where are we located?" image questions merged into one
+_SLV = ["Lumbar cord", "Cervicomedullary junction", "Sacral cord", "Thoracic cord", "Cervical cord (C3-T1)"]
+_SLQ = "Label the spinal cord level of each cross-section"
+QADD.append(["Spinal cord & roots", _SLQ, " | ".join(_SLV), [],
+             "1. Lumbar cord\n2. Cervicomedullary junction: the pyramidal decussation is where the cord meets the medulla.\n3. Sacral cord\n4. Thoracic cord: the intermediolateral cell column (preganglionic sympathetics) and nucleus dorsalis of Clark.\n5. Cervical cord (C3-T1): lateral motor nuclei for the limb muscles.\nSource: your Spine Motor & Sensory cards (Exams 1 & 2).",
+             False, [[f"Image {k}", v] for k, v in enumerate(_SLV, 1)]])
+QADDIMG[_SLQ] = "spinal_levels.png"
+_SLX = ["where are we located?"] + [f"where are we located? (card {k})" for k in range(2, 6)]
+QDROP += _SLX
+QPOS[_SLQ] = _SLX[0]
+
+# UMN vs LMN lesion patterns merged into one
+_UL = [("Weakness ¶ 2. No atrophy or fasciculations ¶ 3. Increased reflexes and tone", "UMN"),
+       ("Weakness ¶ 2. Atrophy and fasciculations ¶ 3. Decreased reflexes and tone", "LMN")]
+_ULO = ["Weakness\nNo atrophy or fasciculations\nIncreased reflexes and tone", "Weakness\nAtrophy and fasciculations\nDecreased reflexes and tone"]
+_ULQ = "Lesion patterns: which lesion causes each?\n" + "\n".join(f"{k}. Signs: ¶ 1. {t} | Lesion _____" for k, (t, _) in enumerate(_UL, 1))
+_ula = lambda ch={}: "\n".join(f"{k}. " + ch.get(k, a) for k, (_, a) in enumerate(_UL, 1))
+QADD.append(["Spinal cord & roots", _ULQ, _ula(), [_ula({1: "LMN"}), _ula({2: "UMN"}), _ula({1: "LMN", 2: "UMN"})],
+             "1. UMN lesion: weakness with increased reflexes and tone, and no atrophy or fasciculations.\n2. LMN lesion: weakness with atrophy and fasciculations, and decreased reflexes and tone.\nSource: your Spine Motor & Sensory card (Exams 1 & 2)."])
+QDROP += _ULO
+QPOS[_ULQ] = _ULO[0]
