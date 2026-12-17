@@ -933,3 +933,24 @@ QADD.append(["Spinal cord & roots", _ULQ, _ula(), [_ula({1: "LMN"}), _ula({2: "U
              "1. UMN lesion: weakness with increased reflexes and tone, and no atrophy or fasciculations.\n2. LMN lesion: weakness with atrophy and fasciculations, and decreased reflexes and tone.\nSource: your Spine Motor & Sensory card (Exams 1 & 2)."])
 QDROP += _ULO
 QPOS[_ULQ] = _ULO[0]
+
+# Spinal cord syndromes: the three "_____: Symptoms" naming questions merged into one
+_CS = [(["Ipsilateral UMN weakness (lateral corticospinal tract)", "Ipsilateral vibration and proprioception loss (posterior column)", "Contralateral pain and temperature loss (anterolateral tract)"], "Hemicord lesion (Brown-Sequard syndrome)"),
+       (["Bilateral pain and temperature loss in a cape distribution"], "Small central cord lesion"),
+       (["All motor and sensory pathways partially or completely interrupted"], "Transverse cord lesion"),
+       (["LMN deficits (anterior horn cells)", "UMN deficits (corticospinal tract)", "Vibration and proprioception deficits (posterior column)"], "Large central cord lesion"),
+       (["Vibration and proprioception loss below the level of the lesion"], "Posterior cord syndrome")]
+_CSO = [a for _, a in _CS] + ["Anterior cord lesion"]
+_CSQ = "Spinal cord syndromes: name each\n" + "\n".join(
+    (f"{k}. Symptoms: ¶ " + " ¶ ".join(f"{i}. {c}" for i, c in enumerate(C, 1)) if len(C) > 1 else f"{k}. Symptom: ¶ {C[0]}") + " | Syndrome _____"
+    for k, (C, _) in enumerate(_CS, 1))
+_csa = lambda ch={}: "\n".join(f"{k}. " + ch.get(k, a) for k, (_, a) in enumerate(_CS, 1))
+QADD.append(["Spinal cord & roots", _CSQ, _csa(), [_csa({k: o}) for k, (_, a) in enumerate(_CS, 1) for o in _CSO if o != a],
+             "1. Hemicord (Brown-Sequard): one half of the cord. Motor and posterior column are ipsilateral (they haven't crossed yet); pain and temperature is contralateral (the anterolateral tract already crossed).\n2. Small central cord: only the crossing pain and temperature fibers in the middle are hit, so the loss is bilateral, in a cape distribution.\n3. Transverse: the whole cross-section, so every motor and sensory pathway is affected.\n4. Large central cord: spreads out from the center into the anterior horn cells (LMN), corticospinal tract (UMN) and posterior column.\n5. Posterior cord: only the posterior column, so only vibration and proprioception below the lesion.\nSource: your Spinal Cord Syndromes card (Exam 5)."])
+_CSX = [
+    '1. _____: Symptoms: Ipsilateral UMN weakness (Lateral corticospinal tract); Ipsilateral vibration and proprioception loss (Posterior column); Contralateral pain and temperature loss (Anterolateral tract)\n2. _____: Symptoms: Lower motor neuron deficits (anterior horn cell damage); Upper motor neuron deficits (corticospinal tract); Vibration and proprioception deficits (posterior column)',
+    '_____:\nSymptoms:\nAll motor and sensory pathways are either partially or completely interrupted',
+    '1. _____: Symptoms: Vibration and proprioception loss below the level of the lesion\n2. _____: Symptoms: Bilateral regions of sensory loss to pain and temperature (cape distribution)',
+]
+QDROP += _CSX
+QPOS[_CSQ] = _CSX[0]
