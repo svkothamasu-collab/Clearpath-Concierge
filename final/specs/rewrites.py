@@ -841,13 +841,14 @@ QPOS[_FWQ] = "This region of weakness is consistent with an _____ lesion"
 # Eye palsies: the 3rd, 6th and 4th nerve case questions and the head-tilt rule merged into one clue-only question
 _EPD = ["Left third nerve palsy", "Right 6th nerve palsy", "Right fourth nerve palsy", "Internuclear ophthalmoplegia"]
 _EP = [("Left droopy eyelid; the left eye can't elevate, depress or adduct, but abduction is preserved | Diagnosis _____", [_EPD[0]]),
-       ("Horizontal diplopia, worse looking right; the right eye can't abduct | Diagnosis _____", [_EPD[1]]),
-       ("Vertical diplopia; the right eye sits higher (right hypertropia), worse in left gaze and in right head tilt | Diagnosis _____", [_EPD[2]]),
+       ("Horizontal diplopia; worse looking right; the right eye can't abduct | Diagnosis _____", [_EPD[1]]),
+       ("Vertical diplopia; the right eye sits higher (right hypertropia); worse in left gaze; worse in right head tilt | Diagnosis _____", [_EPD[2]]),
        ("Horizontal diplopia worse at near; both eyes can't adduct; other eye movements spared | Diagnosis _____ Nerves _____ Linked by _____", [_EPD[3], "CN 3 (medial rectus) and CN 6 (lateral rectus)", "MLF"]),
        ("Bulging left eye (proptosis); decreased light touch and pinprick in the forehead; otherwise normal eye exam | Diagnosis _____", ["Schwannoma of the left ophthalmic division (V1) of CN 5"]),
        ("Left eye: complete ptosis, dilated unreactive pupil, complete ophthalmoplegia; left forehead numbness | Nerves _____ Localizes to _____", ["3, 4, 5, and 6", "Cavernous sinus"]),
        ("Left ear: vertigo, decreased hearing; left facial pain; the left eye doesn't blink to corneal touch (efferent arc broken) | Nerves _____ Localizes to _____", ["7 and 8", "Cerebellopontine angle"]),
        ("Left LMN facial weakness; can't turn either eye to the left | Facial weakness _____ Gaze palsy _____ Syndrome _____", ["7th nerve", "6th nerve", "Facial colliculus syndrome"])]
+_EP = [(("Clues: ¶ " + " ¶ ".join(f"{i}. {c}" for i, c in enumerate(t.split(" | ")[0].split("; "), 1)) + " | " + t.split(" | ")[1]) if "; " in t.split(" | ")[0] else t, A) for t, A in _EP]
 _EPQ = "Cranial nerve clues: what does each set point to?\n" + "\n".join(f"{k}. {t}" for k, (t, _) in enumerate(_EP, 1))
 _epa = lambda ch={}: "\n".join(f"{k}. " + " · ".join(ch.get((k, j), a) for j, a in enumerate(A)) for k, (_, A) in enumerate(_EP, 1))
 _epw = [_epa({(k, 0): d}) for k in (1, 2, 3) for d in _EPD if d != _EP[k - 1][1][0]]
