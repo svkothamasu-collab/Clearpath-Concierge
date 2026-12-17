@@ -1453,7 +1453,7 @@ function renderCombo(c, q, store, CB) {
     const pre = at > 0 ? flat.slice(0, at).replace(/\(\d+\) _____/g, "___").trim().split(/\s+/).slice(-3).join(" ") : "";
     const line = sep ? lines[own[i]] : (pre ? (flat.slice(0, at).trim().split(/\s+/).length > 3 ? "… " : "") + pre + ` (${k}) _____` : `(${k}) _____`), nb = (line.match(/_____/g) || []).length;
     const parts = opts[i].map(o => o.split(" · ")), m = parts[0].length;
-    const split = m > 1 && parts.every(x => x.length === m) && ans[i].split(" · ").length === m;
+    const split = (m > 1 || line.includes(" | ")) && parts.every(x => x.length === m) && ans[i].split(" · ").length === m;
     if (!split) { cells.push({ i, j: -1, label: line, ans: ans[i], opts: opts[i] }); return; }
     for (let j = 0; j < m; j++) {
       const seg = nb === m ? line.replace(/^.* \| /, "").split("_____")[j].replace(/^\(?\d+\)?\.?\s*/, j ? "" : "").trim() : "";
@@ -1472,7 +1472,7 @@ function renderCombo(c, q, store, CB) {
       if (!g) { g = document.createElement("div"); g.className = "mrow group"; g.dataset.g = cl.i; g.innerHTML = `<label>${fmt(cl.line.includes(" | ") ? cl.line.split(" | ")[0].replace(/ ¶ /g, "\n") : cl.line)}</label>`; box.appendChild(g); }
       g.appendChild(r);
     }
-    const dd = cl.j >= 0 && cl.line.includes(" | ") && o.length > 4;   // long pick lists in "label | Side ___ Pathway ___" rows use a dropdown
+    const dd = cl.j >= 0 && cl.line.includes(" | ") && o.length >= 4;   // long pick lists in "label | Side ___ Pathway ___" rows use a dropdown
     r.className = (cl.j >= 0 ? "sub" : "mrow") + (!dd && o.some(x => x.length > 34) ? " stack" : "") + (pick === undefined ? "" : pick === cl.ans ? " right" : " wrong");
     if (dd) r.innerHTML = `<label>${fmt(cl.label)}</label><select style="width:auto;max-width:80%;margin-left:auto"${done ? " disabled" : ""}><option value="">–</option>${o.map(ch => `<option${pick === ch ? " selected" : ""}>${esc(ch)}</option>`).join("")}</select>${done && pick !== cl.ans ? `<span class="mfix">Answer: ${fmt(cl.ans)}</span>` : ""}`;
     else r.innerHTML = `<label>${fmt(cl.label)}</label><span class="tbtns">${o.map(ch => `<button type="button" class="tb${pick === ch ? " on" : ""}"${done || cl.opts.length === 1 ? " disabled" : ""}>${lfmt(ch, o)}</button>`).join("")}</span>${done && pick !== cl.ans ? `<span class="mfix">Answer:${LISTY.has(cl.ans) ? "<br>" : " "}${lfmt(cl.ans)}</span>` : ""}`;

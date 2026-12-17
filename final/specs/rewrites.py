@@ -816,10 +816,10 @@ QPOS[_PDQ] = "Motor pathway deficit: _____"
 QDROP += ["Horner's syndrome: its three ipsilateral signs"]
 
 # Facial weakness: the two face-image questions (UMN / LMN) and the forehead rule question merged into one
-_FW = [("Face 1 | Lesion _____ Forehead _____", ["UMN", "Spared"], [["LMN", None], [None, "Involved"]]),
-       ("Face 2 | Lesion _____ Forehead _____", ["LMN", "Involved"], [["UMN", None], [None, "Spared"]]),
-       ("UMN | Tract _____ Weak side _____", ["Corticobulbar tract", "Contralateral"], [["Corticospinal tract", None], [None, "Ipsilateral"]]),
-       ("LMN | Nerve _____ Weak side _____", ["CN 7 (facial)", "Ipsilateral"], [["CN 5 (trigeminal)", None], [None, "Contralateral"]]),
+_FW = [("Face 1 | Lesion _____ Structure _____ Forehead _____ Weak side _____", ["UMN", "Corticobulbar tract", "Spared", "Contralateral"],
+        [["LMN", None, None, None], [None, "CN 7 (facial nerve)", None, None], [None, "Corticospinal tract", None, None], [None, None, "Involved", None], [None, None, None, "Ipsilateral"]]),
+       ("Face 2 | Lesion _____ Structure _____ Forehead _____ Weak side _____", ["LMN", "CN 7 (facial nerve)", "Involved", "Ipsilateral"],
+        [["UMN", None, None, None], [None, "Corticobulbar tract", None, None], [None, "Corticospinal tract", None, None], [None, None, "Spared", None], [None, None, None, "Contralateral"]]),
        ("Which part of the facial nucleus does NOT get bilateral cortical input?", ["Lower part (lower face)"], [["Upper part (forehead)"]])]
 _FWQ = "Facial weakness (shaded = weak):\n" + "\n".join(f"{k}. {t}" for k, (t, _, _) in enumerate(_FW, 1))
 _fwa = lambda ch={}: "\n".join(f"{k}. " + " · ".join(ch.get((k, j), a) for j, a in enumerate(A)) for k, (_, A, _) in enumerate(_FW, 1))
@@ -830,3 +830,50 @@ QADDIMG = {_FWQ: "faces_umn_lmn.png"}
 QDROP += ["This region of weakness is consistent with an _____ lesion", "This region of weakness is consistent with an _____ lesion (card 2)",
           "Facial weakness pattern:\nThe lower part of the facial nucleus does not receive bilateral cortical input\n1. Which type of lesion?\n2. Which side is the facial weakness on?\n3. Is the forehead involved or spared?"]
 QPOS[_FWQ] = "This region of weakness is consistent with an _____ lesion"
+
+# Eye palsies: the 3rd, 6th and 4th nerve case questions and the head-tilt rule merged into one clue-only question
+_EPD = ["Left third nerve palsy", "Right 6th nerve palsy", "Right fourth nerve palsy", "Internuclear ophthalmoplegia"]
+_EP = [("Left droopy eyelid; the left eye can't elevate, depress or adduct, but abduction is preserved | Diagnosis _____", [_EPD[0]]),
+       ("Horizontal diplopia, worse looking right; the right eye can't abduct | Diagnosis _____", [_EPD[1]]),
+       ("Vertical diplopia; the right eye sits higher (right hypertropia), worse in left gaze and in right head tilt | Diagnosis _____", [_EPD[2]]),
+       ("Normal head tilt (keeps the image vertical on the retina) | Ipsilateral eye _____ Contralateral eye _____", ["Incyclotorts", "Excyclotorts"]),
+       ("Horizontal diplopia worse at near; both eyes can't adduct; other eye movements spared | Diagnosis _____ Nerves _____ Linked by _____", [_EPD[3], "CN 3 (medial rectus) and CN 6 (lateral rectus)", "MLF"]),
+       ("Bulging left eye (proptosis); decreased light touch and pinprick in the forehead; otherwise normal eye exam | Diagnosis _____", ["Schwannoma of the left ophthalmic division (V1) of CN 5"]),
+       ("Left eye: complete ptosis, dilated unreactive pupil, complete ophthalmoplegia; left forehead numbness | Nerves _____ Localizes to _____", ["3, 4, 5, and 6", "Cavernous sinus"]),
+       ("Left ear: vertigo, decreased hearing; left facial pain; the left eye doesn't blink to corneal touch (efferent arc broken) | Nerves _____ Localizes to _____", ["7 and 8", "Cerebellopontine angle"]),
+       ("Left LMN facial weakness; can't turn either eye to the left | Facial weakness _____ Gaze palsy _____ Syndrome _____", ["7th nerve", "6th nerve", "Facial colliculus syndrome"])]
+_EPQ = "Cranial nerve clues: what does each set point to?\n" + "\n".join(f"{k}. {t}" for k, (t, _) in enumerate(_EP, 1))
+_epa = lambda ch={}: "\n".join(f"{k}. " + " · ".join(ch.get((k, j), a) for j, a in enumerate(A)) for k, (_, A) in enumerate(_EP, 1))
+_epw = [_epa({(k, 0): d}) for k in (1, 2, 3) for d in _EPD if d != _EP[k - 1][1][0]]
+_epw += [_epa({(4, 0): "Excyclotorts"}), _epa({(4, 1): "Incyclotorts"})]
+_epw += [_epa({(6, 0): d}) for d in ("Left third nerve palsy", "Pituitary adenoma")]
+_epw += [_epa({(7, 0): "3, 4, 6, V1, and V2"}), _epa({(7, 0): "3 only"}), _epa({(7, 1): "Cerebellopontine angle"})]
+_epw += [_epa({(8, 0): "5 and 6"}), _epa({(8, 0): "3, 4, 5, and 6"}), _epa({(8, 1): "Cavernous sinus"})]
+_epw += [_epa({(9, 0): "6th nerve nucleus"}), _epa({(9, 1): "6th nerve nucleus"}), _epa({(9, 2): "Medial medullary syndrome"})]
+_epw += [_epa({(5, 0): d}) for d in _EPD[:3]] + [_epa({(5, 1): "CN 4 and CN 6"}), _epa({(5, 2): "PPRF"})]
+QADD.append(["Brainstem & cranial nerves", _EPQ, _epa(), _epw,
+             "1. Third nerve palsy: CN 3 controls the medial, superior and inferior rectus. Abduction is still intact because CN 6 controls the lateral rectus.\n2. 6th nerve palsy: horizontal diplopia means the medial or lateral rectus is weak; worse to the right means the right lateral rectus or left medial rectus; the right eye can't abduct, so it's the right lateral rectus (CN 6).\n3. Fourth nerve palsy: vertical diplopia means a vertical muscle is weak; right hypertropia worse in left gaze means a depressor is weak (SO or IR); worse in right head tilt means the right eye can't incyclotort, so it's the right superior oblique (CN 4).\n4. Normal head tilt: the ipsilateral eye incyclotorts and the contralateral eye excyclotorts.\n5. Internuclear ophthalmoplegia (INO): impaired adduction in both eyes involves CN 3 (medial rectus) and CN 6 (lateral rectus), which communicate with one another through the medial longitudinal fasciculus (MLF).\n6. Schwannoma of the left ophthalmic division (V1) of CN 5: a bulging left eye (proptosis) plus decreased light touch and pinprick in the forehead (V1 territory), with an otherwise normal eye exam.\n7. Cavernous sinus: nerves 3, 4, 5 and 6 all run through it, so ptosis, a dilated unreactive pupil and ophthalmoplegia (3, 4, 6) come with forehead numbness (5).\n8. Cerebellopontine angle: nerves 7 and 8. Vertigo and hearing loss = 8; the corneal blink is the efferent arc of the corneal reflex = 7.\n9. Facial colliculus syndrome: the ipsilateral LMN facial weakness = 7th nerve and the ipsilateral gaze palsy = 6th nerve. The gaze palsy is what makes it not Bell's palsy.\nThe card cases: the 3rd nerve palsy was a 70-year-old man with diabetes and mild eye pain; the 6th nerve palsy turned out to be an aneurysm of the right cavernous carotid artery; the 4th nerve palsy followed head trauma (motorcycle accident, no helmet); the INO patient was a 36-year-old woman with a history of transverse myelitis; the V1 schwannoma was a 50-year-old man with no significant history; the cavernous sinus case was a 24-year-old woman with a resected pituitary adenoma who developed severe left headaches; the cerebellopontine angle case was a 41-year-old woman with 1 year of vertigo and 2 months of left hearing loss; the facial colliculus case was a 52-year-old man nearly discharged from the ED with \u201cBell's palsy\u201d until a medical student noticed the gaze palsy.\nSource: your Cranial Neuropathies card (Exam 4)."])
+_EPX = ["70 year old M with diabetes presents with a droopy eyelid on the left and some mild left eye pain. He complains of binocular diplopia.\nImpaired elevation, depression, and adduction with preservation of abduction.\nDx: _____",
+        "32-year-old woman presents with binocular horizontal diplopia that is worse to the right and at distance.\nHorizontal diplopia: thinking medial or lateral rectus are weak\nWorse to the right: thinking R lateral rectus or L medial rectus\nAppears that the right eye has impaired abduction → lateral rectus\nDx: _____",
+        "A 30-year-old man was in a motorocycle accident. He was not wearing a helmet, and became unconscious after hitting his head. Upon waking several days later he complained of binocular vertical diplopia. This was worse when he looked to the left.\nVertical diplopia: thinking superior or inferior rectus weakness\nOn exam he has a right hypertropia (pointed up relative to the other eye). Worse in left gaze.\nIndicates that one of the muscles responsible for depression is weak (SO or IR)\nWorse in right head tilt.\nThis means the right eye cannot incyclotort (right superior oblique muscle)\nDx: _____",
+        "Normal head tilt, to keep the image vertical on the retina:\n1. What does the ipsilateral eye do?\n2. What does the contralateral eye do?"]
+QDROP += _EPX
+QPOS[_EPQ] = _EPX[0]
+_EPX.append("A 36-year-old woman with a history of transverse myelitis presents with binocular horizontal diplopia, worse at near.\nShe has impaired adduction in both eyes. Her other eye movements are relatively spared.\n1. What nerves are involved?\n2. Where do these nerves communicate with one another?\n3. What is the diagnosis?")
+QDROP.append(_EPX[-1])
+_EPX.append("50-year-old man with no significant PMH presents for evaluation of a bulging left eye. He has mild proptosis OS (left eye). Otherwise normal eye exam. Cranial nerve exam shows decreased sensation to light touch and pinprick in the forehead.\nDx: _____")
+QDROP.append(_EPX[-1])
+_EPX += ["A 24-year-old woman with a history of a pituitary adenoma s/p resection was admitted with binocular horizontal diplopia. After admission, she developed severe left sided headaches, numbness of her forehead, her diplopia worsened, and she developed ptosis on the left eye.\nOn exam, you find her to have L eye complete ptosis, a dilated and unreactive L pupil, complete ophthalmoplegia on the L, and numbness of her L forehead. The rest of her eye and neurological exams are normal.\n1. What nerves are involved?\n2. Where does this localize?",
+          "41-year-old woman presents with 1 year of vertigo and 2 months of decreased hearing in the left ear. She also c/o left facial pain.\nExam: Normal exam of external ear and TM. Hearing decreased to finger rub on left. Decreased corneal reflex (when either cornea is touched the right eye blinks briskly but not the left eye)\nThis means the efferent arc of the corneal reflex is not intact\n1. What nerves are affected?\n2. Where does this localize to?",
+          "A 52-year-old man presented to the ED with left facial weakness. He was about to be discharged with \u201cBell\u2019s Palsy\u201d when an astute medical student noticed that he had difficulty turning either eye to the left.\n1. What does the ipsilateral LMN facial weakness indicate?\n2. What does the ipsilateral gaze palsy indicate?\n3. What syndrome is this?"]
+QDROP += _EPX[-3:]
+
+# Cranial neuropathy treatments: the two "treated with" questions and the diplopia treatments board merged into one
+_TX = [("Trigeminal neuralgia", "Carbamazepine"), ("Bell's palsy", "Prednisone and antivirals"),
+       ("Diplopia: not great for chronic problems", "Patching"), ("Diplopia: not really done", "Botox into EOM"),
+       ("Diplopia: best for chronic problems", "Strabismus surgery"), ("Diplopia: glasses option", "Prism glasses")]
+_TXQ = "Cranial neuropathy treatments: pick the treatment for each"
+QADD.append(["Brainstem & cranial nerves", _TXQ, " | ".join(t for _, t in _TX), [], "Source: your Cranial Neuropathies card (Exam 4).", False, [[c, t] for c, t in _TX]])
+_TXX = ["_____ is treated with Carbamazepine", "_____ is treated with prednisone and antivirals", "Diplopia treatments: which fits each?"]
+QDROP += _TXX
+QPOS[_TXQ] = _TXX[0]
