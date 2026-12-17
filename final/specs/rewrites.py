@@ -790,16 +790,21 @@ _PD = [("Motor pathway", "contralateral arm and leg weakness"), ("Medial lemnisc
 _PDL = {"contralateral loss of vibration and proprioception": "Loss of: ¶ 1. Vibration ¶ 2. Proprioception",
         "contralateral decreased pain and temp arm and leg": "Decreased, arm and leg: ¶ 1. Pain ¶ 2. Temp"}
 _PDR = [(n, d.split(" ", 1)[0].capitalize(), _PDL.get(d, d.split(" ", 1)[1][0].upper() + d.split(" ", 1)[1][1:])) for n, d in _PD]
-_PDQ = "Brainstem pathway deficits: for each deficit, pick the side and the pathway\n" + "\n".join(f"{k}. {lab} | Side _____ Pathway _____" + (" Signs _____" if lab == "Horner's" else "") for k, (_, _, lab) in enumerate(_PDR, 1))
 _HS = ["Ptosis (droopy eyelid), miosis (small pupil), anhidrosis (no sweating)", "Ptosis (droopy eyelid), mydriasis (large pupil), anhidrosis (no sweating)", "Ptosis (droopy eyelid), miosis (small pupil), hyperhidrosis (excess sweating)"]
-_pda = lambda ch={}: "\n".join(f"{k}. {ch.get((k, 0), sd)} · {ch.get((k, 1), n)}" + (f" · {ch.get((k, 2), _HS[0])}" if lab == "Horner's" else "") for k, (n, sd, lab) in enumerate(_PDR, 1))
-_pdw = []
-for k, (n, sd, _) in enumerate(_PDR, 1):
-    _pdw.append(_pda({(k, 0): "Contralateral" if sd == "Ipsilateral" else "Ipsilateral"}))
-    _pdw += [_pda({(k, 1): o}) for o, _x in _PD if o != n]
-    if n == "Sympathetic pathway": _pdw += [_pda({(k, 2): h}) for h in _HS[1:]]
+_CORD = {"Motor pathway": "Ipsilateral", "Medial lemniscus": "Ipsilateral", "Spinothalamic (anterolateral) pathway": "Contralateral"}   # spinal cord lesion side (Spinal Cord Syndromes card)
+_flip = lambda x: "Contralateral" if x == "Ipsilateral" else "Ipsilateral"
+_PDF = []   # per row: [(field label, answer, [wrong values])]
+for n, sd, lab in _PDR:
+    f = [("Brainstem lesion", sd, [_flip(sd)])]
+    if n in _CORD: f.append(("Cord lesion", _CORD[n], [_flip(_CORD[n])]))
+    f.append(("Pathway", n, [o for o, _x in _PD if o != n]))
+    if lab == "Horner's": f.append(("Signs", _HS[0], _HS[1:]))
+    _PDF.append(f)
+_PDQ = "Pathway deficits: for each deficit, pick the side of the lesion (brainstem, and spinal cord where it differs) and the pathway\n" + "\n".join(f"{k}. {lab} | " + " ".join(f"{fl} _____" for fl, _, _ in F) for k, ((_, _, lab), F) in enumerate(zip(_PDR, _PDF), 1))
+_pda = lambda ch={}: "\n".join(f"{k}. " + " · ".join(ch.get((k, j), a) for j, (_, a, _) in enumerate(F)) for k, F in enumerate(_PDF, 1))
+_pdw = [_pda({(k, j): w}) for k, F in enumerate(_PDF, 1) for j, (_, _, W) in enumerate(F) for w in W]
 QADD.append(["Brainstem & cranial nerves", _PDQ, _pda(), _pdw,
-             "Midline (the M's of the Rule of 4's):\n1. Motor pathway: contralateral arm and leg weakness\n2. Medial lemniscus: contralateral loss of vibration and proprioception\n3. MLF: ipsilateral internuclear ophthalmoplegia\nSide (the S's):\n1. Spinocerebellar pathway: ipsilateral ataxia of the arm and leg\n2. Spinothalamic (anterolateral) pathway: contralateral decreased pain and temp, arm and leg (it carries pain, temp and crude touch; it is sensory, not motor)\n3. Sympathetic pathway: ipsilateral Horner's: 1. ptosis (droopy eyelid), 2. miosis (constriction of the pupil), 3. anhidrosis (lack of sweating)\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2) and Neuro-ophthalmology card (Exam 5). (Mydriasis and hyperhidrosis are decoys, not on your cards.)"])
+             "Midline (the M's of the Rule of 4's):\n1. Motor pathway: contralateral arm and leg weakness\n2. Medial lemniscus: contralateral loss of vibration and proprioception\n3. MLF: ipsilateral internuclear ophthalmoplegia\nSide (the S's):\n1. Spinocerebellar pathway: ipsilateral ataxia of the arm and leg\n2. Spinothalamic (anterolateral) pathway: contralateral decreased pain and temp, arm and leg (it carries pain, temp and crude touch; it is sensory, not motor)\n3. Sympathetic pathway: ipsilateral Horner's: 1. ptosis (droopy eyelid), 2. miosis (constriction of the pupil), 3. anhidrosis (lack of sweating)\nSpinal cord vs brainstem: in a spinal cord lesion, vibration/proprioception and motor deficits are ipsilateral (the dorsal column crosses in the medulla), while pain and temperature is still contralateral.\nSources: your Brainstem, CNs, & Spine card (Exams 1 & 2), Spinal Cord Syndromes card (Exam 5) and Neuro-ophthalmology card (Exam 5). (Mydriasis and hyperhidrosis are decoys, not on your cards.)"])
 QDROP += ["Motor pathway deficit: _____", "Medial lemniscus deficit: _____", "Medial longitudinal fasciculus deficit: _____",
           "Spinocerebellar pathway deficit: _____", "Spinothalamic pathway deficit: _____", "Sympathetic pathway deficit: _____"]
 
@@ -877,3 +882,4 @@ QADD.append(["Brainstem & cranial nerves", _TXQ, " | ".join(t for _, t in _TX), 
 _TXX = ["_____ is treated with Carbamazepine", "_____ is treated with prednisone and antivirals", "Diplopia treatments: which fits each?"]
 QDROP += _TXX
 QPOS[_TXQ] = _TXX[0]
+QDROP.append("Spinal cord lesion \u2014 is each deficit on the same side (ipsi) or opposite side (contra) of the lesion?\nVibration and proprioception: \u27e6(1) _____\u27e7\nPain and temperature: \u27e6(3) _____\u27e7\nMotor: \u27e6(5) _____\u27e7")
