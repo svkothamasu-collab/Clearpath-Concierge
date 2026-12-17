@@ -954,3 +954,44 @@ _CSX = [
 ]
 QDROP += _CSX
 QPOS[_CSQ] = _CSX[0]
+
+# Radicular provocative tests: five test questions merged into one
+_RTN = ["Spurling test", "Shoulder abduction test", "Reverse straight leg test", "Slump test", "Bowstring sign", "Straight leg test", "Cervical distraction test"]
+_RT = [("Passive cervical extension with rotation to the affected side, plus axial compression of the nerve root | Test _____", ["Spurling test"], [None]),
+       ("Patient rests the hand on top of the head | Test _____ Positive result _____ Roots _____", ["Shoulder abduction test", "Relief of symptoms", "C5-7"], [None, "Worsening of symptoms", "L4-S1"]),
+       ("Prone, extend the hip and flex the knee | Test _____ Nerve stretched _____ Roots stretched _____", ["Reverse straight leg test", "Femoral", "L2-4"], [None, "Sciatic", "L5"]),
+       ("Seated, neck in full flexion and knees in full extension | Test _____", ["Slump test"], [None]),
+       ("During a positive straight leg raise, radicular pain is relieved | Sign _____ Knee position _____", ["Bowstring sign", "Flexed"], [None, "Extended"])]
+_RTQ = "Radicular tests: name each and answer its details\n" + "\n".join(f"{k}. {t}" for k, (t, _, _) in enumerate(_RT, 1))
+_rta = lambda ch={}: "\n".join(f"{k}. " + " · ".join(ch.get((k, j), a) for j, a in enumerate(A)) for k, (_, A, _) in enumerate(_RT, 1))
+_rtw = [_rta({(k, 0): o}) for k, (_, A, _) in enumerate(_RT, 1) for o in _RTN if o != A[0]]
+_rtw += [_rta({(k, j): d}) for k, (_, _, D) in enumerate(_RT, 1) for j, d in enumerate(D) if d]
+QADD.append(["Spinal cord & roots", _RTQ, _rta(), _rtw,
+             "1. Spurling test: reproduces symptoms by compressing the affected nerve root.\n2. Shoulder abduction test: hand on top of the head; a positive test RELIEVES symptoms; looks for C5-7 root compression.\n3. Reverse straight leg test: prone, hip extended, knee flexed; stretches the femoral nerve (L2-4).\n4. Slump test: seated, neck fully flexed, knees fully extended; reproduces radicular symptoms.\n5. Bowstring sign: during a positive straight leg raise, flexing the knee relieves the radicular pain.\nSource: your Spinal Root Syndromes card (Exam 5)."])
+_RTX = [
+    '_____: designed to reproduce symptoms by compression of the affected nerve root; passive cervical extension with rotation to the affected side and axial compression',
+    'A test is performed by asking the pt. to rest the hand on top of the head:\n1. What is the test?\n2. What does a positive test result in?\n3. Which nerve root compression does it look for?',
+    "The patient's symptoms are reproduced by extending the hip and flexing the knee with the patient in prone position:\n1. What is the test?\n2. Which nerve does it stretch?\n3. Which nerve roots does it stretch?",
+    '_____: reproduction of radicular symptoms can be produced by placing the patient in a seated position with the neck in full flexion and knees in full extension',
+    'During a positive straight leg raise, radicular pain is relieved:\n1. What is this sign?\n2. What position is the knee in?',
+]
+QDROP += _RTX
+QPOS[_RTQ] = _RTX[0]
+
+# Radiculopathy patterns: three "_____ radiculopathies present with" questions merged into one
+_RP = [("Pain crosses over the leg and goes down to the medial malleolus | Root _____", "L4"),
+       ("Pain in the medial thigh, with no foot involvement | Root _____", "L3"),
+       ("Clues: ¶ 1. Sacral or buttock pain radiating down the back of the leg or into the perineum ¶ 2. Minimal weakness ¶ 3. Urinary and fecal incontinence and sexual dysfunction | Root _____", "S2/3/4")]
+_RPO = ["L3", "L4", "L5", "S2/3/4"]
+_RPQ = "Radiculopathy patterns: which root?\n" + "\n".join(f"{k}. {t}" for k, (t, _) in enumerate(_RP, 1))
+_rpa = lambda ch={}: "\n".join(f"{k}. " + ch.get(k, a) for k, (_, a) in enumerate(_RP, 1))
+QADD.append(["Spinal cord & roots", _RPQ, _rpa(), [_rpa({k: o}) for k, (_, a) in enumerate(_RP, 1) for o in _RPO if o != a],
+             "1. L4: radicular pain crosses over the leg and goes down to the medial malleolus.\n2. L3: radicular pain in the medial thigh, no foot involvement.\n3. S2/3/4: sacral or buttock pain down the back of the leg or into the perineum; weakness is minimal; urinary and fecal incontinence and sexual dysfunction.\nSource: your Spinal Root Syndromes card (Exam 5)."])
+_RPX = [
+    '_____ radiculopathies present with radicular pain that crosses over the leg and goes down to the medial malleolus',
+    '_____ radiculopathies present with radicular pain in the medial thigh with no foot involvement',
+    '_____ radiculopathies present with sacral or buttock pain that radiates down the posterior aspect of the leg or into the perineum, weakness is minimal, urinary and fecal incontinence and sexual dysfunction are present',
+]
+QADDAIMG = {_RPQ: _RPX[0]}
+QDROP += _RPX
+QPOS[_RPQ] = _RPX[0]
