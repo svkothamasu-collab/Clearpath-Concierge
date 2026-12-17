@@ -898,3 +898,13 @@ QADD.append(["Brainstem & cranial nerves", _BPQ, _bpa(),
              "Bell's palsy is an idiopathic facial nerve (CN 7) disorder. The upper and lower face are both weak, and it is isolated: no other cranial nerves are involved.\nSource: your Cranial Neuropathies card (Exam 4)."])
 QDROP.append(_BPO)
 QPOS[_BPQ] = _BPO
+
+# CN 9 / 10 palate question: add which nerve actually moves the palate
+_PLO = "Unilateral lesion of CN 9 or 10:\n1. Which side of the palate hangs low?\n2. Which way does the uvula deviate?"
+_PLQ = "Unilateral lesion of CN 9 or 10:\n1. Which side of the palate hangs low?\n2. Which way does the uvula deviate?\n3. Of the two, which nerve moves the palate?"
+_pla = lambda a="ipsilateral", b="normal side", c="CN 10 (vagus)": f"1. {a}\n2. {b}\n3. {c}"
+QADD.append(["Brainstem & cranial nerves", _PLQ, _pla(),
+             [_pla(a="contralateral"), _pla(b="weak side"), _pla(c="CN 9 (glossopharyngeal)")],
+             "1-2. Your card: a unilateral lesion of 9 or 10 makes the ipsilateral palate hang low, and the uvula deviates toward the normal side.\n3. CN 10 moves the palate: your CN 10 card gives it the pharyngeal and laryngeal muscles, and the gag reflex card makes CN 10 the efferent (motor) arc. CN 9's only muscle is the stylopharyngeus.\nNote: naming CN 10 alone comes from standard anatomy, not one card. If an exam question words it like your card (\"9 or 10\"), pick that.\nSources: your Cranial Neuropathies card (Exam 4) and CN 9 / CN 10 function cards (Exams 1 & 2)."])
+QDROP.append(_PLO)
+QPOS[_PLQ] = _PLO
